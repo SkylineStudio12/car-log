@@ -1,4 +1,6 @@
-/* Design tokens, shared with Bike Log. Every color, spacing, radius and type
+/* Design tokens. Palette and type shared with Bike Log; layout language
+   (light cards, regular-weight titles, tags, black action buttons) from the
+   car-inspection concept. Every color, spacing, radius and type
    size used by the app lives here.
    Primitives (first block) are Bike Log's palette under the same names.
    Semantic tokens below reference them; components only use semantic tokens. */
@@ -7,7 +9,6 @@
   --paper: #f2f3f1;
   --ink: #0f110f;
   --ink-soft: #1b1e1b;
-  --ink-raised: #191c19;
   --mute: #878d87;
   --line: #e2e4e0;
   --tint: #ebeee8;
@@ -25,6 +26,7 @@
   --color-border: var(--line);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-ink);
+  --color-accent-text-soft: rgba(46, 51, 0, 0.12);
   --color-primary: var(--ink);
   --color-primary-text: var(--white);
   --color-danger: var(--warn);
@@ -33,24 +35,23 @@
   --color-focus: var(--accent-ink);
   --color-overlay: rgba(10, 12, 10, 0.55);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 10px 30px rgba(15, 17, 15, 0.06);
 
-  /* Dark surfaces: hero cards, stat blocks, tab bar, toast */
+  /* Buttons */
+  --color-icon-btn: var(--tint);
+  --color-action: var(--ink);
+  --color-action-text: var(--white);
+  --color-tag-bg: var(--paper);
+  --color-tag-text: #5f655f;
+  --color-photo-bg: linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
+
+  /* Dark surfaces: tab bar, toast */
   --color-dark: var(--ink);
-  --color-dark-raised: var(--ink-raised);
   --color-on-dark: var(--white);
   --color-on-dark-muted: rgba(255, 255, 255, 0.55);
-  --color-on-dark-faint: rgba(255, 255, 255, 0.22);
   --color-on-dark-line: rgba(255, 255, 255, 0.08);
-  --hero-gradient:
-    radial-gradient(120% 90% at 85% -10%, rgba(239, 255, 59, 0.12), transparent 55%),
-    linear-gradient(165deg, var(--ink-soft) 0%, var(--ink) 62%);
-  --hero-scrim: linear-gradient(180deg, transparent 35%, rgba(10, 12, 10, 0.55) 100%);
-  --glass: rgba(15, 17, 15, 0.34);
-  --glass-strong: rgba(15, 17, 15, 0.85);
-  --glass-blur: 22px;
   --tabbar-bg: rgba(18, 20, 18, 0.9);
   --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
-  --tab-plus-bg: rgba(255, 255, 255, 0.14);
 
   /* Entry type icon circles */
   --color-type-bg: var(--tint);
@@ -58,16 +59,18 @@
   --color-type-refuel-bg: var(--accent);
   --color-type-refuel-fg: var(--accent-ink);
 
-  /* Charts (drawn on dark stat blocks) */
-  --color-chart-1: var(--accent);
-  --color-chart-2: rgba(255, 255, 255, 0.55);
-  --color-chart-3: rgba(255, 255, 255, 0.28);
-  --color-chart-4: #9ba19b;
+  /* Charts (drawn on white cards) */
+  --color-chart-1: var(--ink);
+  --color-chart-2: #9ba19b;
+  --color-chart-3: #d6d9d3;
+  --color-chart-4: #5f655f;
   --color-chart-5: var(--warn);
-  --color-chart-6: #5f655f;
-  --color-chart-7: #d6d9d3;
-  --color-chart-grid: rgba(255, 255, 255, 0.08);
-  --color-chart-text: rgba(255, 255, 255, 0.55);
+  --color-chart-6: #b9beb8;
+  --color-chart-7: #3a3f3a;
+  --color-chart-accent: var(--accent);
+  --color-chart-grid: var(--line);
+  --color-chart-text: var(--mute);
+  --color-bar-track: var(--tint);
 
   /* ---------- Spacing ---------- */
   --space-1: 4px;
@@ -82,8 +85,9 @@
   /* ---------- Radius ---------- */
   --radius-sm: 8px;
   --radius-md: 14px;
-  --radius-panel: 18px;
-  --radius-lg: 24px;
+  --radius-panel: 22px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
 
   /* ---------- Type ---------- */
@@ -97,11 +101,13 @@
   --font-size-lg: 18px;
   --font-size-xl: 22px;
   --font-size-xxl: 28px;
-  --font-size-display: 42px;
+  --font-size-display: 36px;
+  --font-size-card-title: 26px;
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
+  --font-weight-display: 400;
   --line-height: 1.35;
   --letter-display: -0.02em;
   --letter-tight: -0.01em;
@@ -118,7 +124,10 @@
   --focus-ring-width: 2px;
   --disabled-opacity: 0.45;
   --photo-size: 72px;
-  --hero-min-height: 260px;
+  --photo-panel-height: 200px;
+  --donut-size: 150px;
+  --bar-height: 4px;
+  --count-size: 20px;
   --content-max-width: 430px;
   --border-width: 1px;
   --switch-width: 48px;

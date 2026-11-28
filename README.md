@@ -20,7 +20,7 @@ test/           node:test unit tests, synthetic fixture and its generator
 ```
 
 ## Design
-The visual language is shared with Bike Log: the Lufga typeface (`src/fonts/`, same files as Bike Log), Bike Log's palette (`--paper`, `--ink`, `--accent`, `--warn`, ...), display titles, white 24px cards, pill buttons, dark hero and stat blocks with frosted glass, and the floating tab bar.
+Palette, type and the floating tab bar are shared with Bike Log: the Lufga typeface (`src/fonts/`, same files as Bike Log) and Bike Log's palette (`--paper`, `--ink`, `--accent`, `--warn`, ...). Layout follows a light car-inspection concept: regular-weight titles, white cards with large radii, grey round buttons, black ↗ action buttons, small grey tags, a vehicle card with an inset photo panel, tabs with counts, and light stat cards with a donut and thin bars. The accent is used sparingly.
 
 Every visual value is a CSS custom property in `src/styles/tokens.css`. The first block holds Bike Log's primitives under the same names; semantic tokens reference them, and components only reference semantic tokens.
 

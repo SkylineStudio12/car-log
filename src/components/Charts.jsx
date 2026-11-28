@@ -124,3 +124,39 @@ export function Legend({ items }) {
     </div>
   );
 }
+
+/** Ring chart: segments [{ value, color }], content in the middle. */
+export function Donut({ segments, children, stroke = 10 }) {
+  const r = 50 - stroke / 2;
+  const c = 2 * Math.PI * r;
+  const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+  let offset = 0;
+  return (
+    <div className="donut">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r={r} fill="none" style={{ stroke: 'var(--color-bar-track)' }} strokeWidth={stroke} />
+        {segments.map((s, i) => {
+          const len = (s.value / total) * c;
+          const gap = segments.length > 1 ? Math.min(1.5, len / 2) : 0;
+          const el = (
+            <circle
+              key={i}
+              cx="50"
+              cy="50"
+              r={r}
+              fill="none"
+              style={{ stroke: s.color }}
+              strokeWidth={stroke}
+              strokeDasharray={`${Math.max(0, len - gap)} ${c}`}
+              strokeDashoffset={-offset}
+              strokeLinecap="round"
+            />
+          );
+          offset += len;
+          return el;
+        })}
+      </svg>
+      <div className="donut-center">{children}</div>
+    </div>
+  );
+}

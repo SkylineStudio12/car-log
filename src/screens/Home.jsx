@@ -7,7 +7,15 @@ import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
-import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel } from '../domain/enums.js';
+import { costOfOwnership } from '../domain/cost.js';
+import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
+
+const FILTERS = [
+  { key: 'all', label: 'Toate' },
+  { key: 'refuel', label: 'Alimentări' },
+  { key: 'service', label: 'Service' },
+  { key: 'expense', label: 'Cheltuieli' },
+];
 import {
   formatDate,
   formatKm,
@@ -20,7 +28,7 @@ import {
 } from '../domain/format.js';
 
 export function Home() {
-  const { entries } = useData();
+  const { entries, vehicles } = useData();
   const [vehicle] = useActiveVehicle();
   const [choosing, setChoosing] = useState(false);
 
@@ -34,19 +42,22 @@ export function Home() {
   const segments = useMemo(() => consumptionSegments(own), [own]);
   const consumption = useMemo(() => consumptionByEndId(segments), [segments]);
   const overall = useMemo(() => overallConsumption(segments), [segments]);
-  const groups = useMemo(() => groupByMonth(own), [own]);
+  const [filter, setFilter] = useState('all');
+  const shown = useMemo(() => (filter === 'all' ? own : own.filter((e) => e.type === filter)), [own, filter]);
+  const groups = useMemo(() => groupByMonth(shown), [shown]);
+  const cost = useMemo(() => (vehicle ? costOfOwnership(vehicle, own) : null), [vehicle, own]);
 
   if (!vehicle) {
     return (
       <main className="screen">
         <h1 className="screen-title">Car Log</h1>
         <p className="screen-sub">Nicio mașină încă</p>
-        <section className="hero hero-empty">
+        <section className="card intro-card">
           <p>Fiecare plin, fiecare revizie, fiecare leu. Totul într-un singur loc.</p>
-          <a className="btn btn-accent" href="#/vehicle/new">
+          <a className="btn btn-primary btn-block" href="#/vehicle/new">
             <Icon name="plus" /> Adaugă o mașină
           </a>
-          <a className="btn btn-dark-soft" href="#/settings">
+          <a className="btn btn-block" href="#/settings">
             Importă un backup
           </a>
         </section>
@@ -59,46 +70,63 @@ export function Home() {
 
   return (
     <main className="screen">
-      <section className={`hero${sold ? ' hero-sold' : ''}`}>
-        {vehicle.photo && <img className="hero-photo" src={vehicle.photo} alt="" />}
-        <div className="hero-scrim" />
-        <span className="hero-note">{sold ? `Vândută ${formatDate(vehicle.sale?.date)}` : vehicle.model || ''}</span>
-        <div className="glass">
-          <div className="glass-wide">
-            <VehiclePicker />
+      <div className={`stack${vehicles.length > 1 ? ' stack-more' : ''}`}>
+        <section className={`vehicle-card${sold ? ' vehicle-sold' : ''}`}>
+          <div className="vehicle-card-head">
+            <div className="row-main">
+              <VehiclePicker />
+              <div className="vehicle-meta">
+                {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
+                {sold && ` · vândută ${formatDate(vehicle.sale?.date)}`}
+              </div>
+            </div>
+            <a
+              className="circle circle-action"
+              href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
+              aria-label="Detalii mașină"
+            >
+              <Icon name="arrow" />
+            </a>
           </div>
-          <div>
-            <div className="stat-label">Kilometraj</div>
-            <div className="stat-value">
+          <div className="tags">
+            <span className="tag">
               {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
-              {formatNumber(odo)}
-              <small>km</small>
-            </div>
+              {formatKm(odo)}
+            </span>
+            {overall.lPer100 != null && <span className="tag">{formatConsumption(overall.lPer100)}</span>}
+            {cost.perKm != null && <span className="tag">{formatNumber(cost.perKm, 2, 2)} lei/km</span>}
           </div>
-          <div>
-            <div className="stat-label">Consum mediu</div>
-            <div className="stat-value stat-accent">
-              {formatNumber(overall.lPer100, 2, 2)}
-              <small>L/100</small>
-            </div>
+          <div className="photo-panel">
+            {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <BackupBanner />
 
       {!sold && (
         <div className="btn-row">
-          <a className="btn btn-accent" href="#/entry/new/refuel">
+          <a className="btn btn-primary" href="#/entry/new/refuel">
             <Icon name="refuel" /> Alimentare
           </a>
-          <button type="button" className="btn btn-primary" onClick={() => setChoosing(true)}>
+          <button type="button" className="btn btn-light" onClick={() => setChoosing(true)}>
             <Icon name="plus" /> Altceva
           </button>
         </div>
       )}
 
       {!sold && <ComingUp vehicle={vehicle} />}
+
+      {own.length > 0 && (
+        <div className="tabs" role="group" aria-label="Filtru">
+          {FILTERS.map((f) => (
+            <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+              {f.label}
+              <span className="count">{f.key === 'all' ? own.length : own.filter((e) => e.type === f.key).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {own.length === 0 && <p className="empty">Nicio înregistrare încă.</p>}
       {groups.map(([key, list]) => (

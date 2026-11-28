@@ -1,5 +1,6 @@
-/* Layout and components, following Bike Log's patterns (display titles, white
-   flat cards, pill buttons, dark hero and stat blocks, floating tab bar).
+/* Layout and components. Bike Log's palette, type and floating tab bar; the
+   car-inspection concept's light cards, regular-weight titles, tags, black
+   action buttons, tabs with counts and light stat cards.
    Values come from tokens.css. */
 
 /* ---------- Shell ---------- */
@@ -34,8 +35,8 @@
 .screen-title {
   font-family: var(--font-display);
   font-size: var(--font-size-display);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.04;
+  font-weight: var(--font-weight-display);
+  line-height: 1.1;
   letter-spacing: var(--letter-display);
 }
 
@@ -53,7 +54,7 @@
 .section-title {
   font-family: var(--font-display);
   font-size: var(--font-size-input);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-tight);
   margin: var(--space-4) 0 0;
 }
@@ -94,12 +95,26 @@
   align-items: center;
   justify-content: center;
   flex: none;
-  background: var(--color-surface);
+  background: var(--color-icon-btn);
   color: var(--color-text);
-  box-shadow: var(--shadow-soft);
   cursor: pointer;
   text-decoration: none;
   transition: transform var(--duration-fast) ease;
+}
+
+/* Black action button with an arrow, as on the concept's cards. */
+.circle-action {
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+
+.circle-sm {
+  width: var(--circle-sm);
+  height: var(--circle-sm);
+}
+
+.circle-white {
+  background: var(--color-surface);
 }
 
 .circle:active {
@@ -178,9 +193,18 @@
   font-size: var(--font-size-sm);
 }
 
-.banner-warning {
+.banner-warning::before {
+  content: '';
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
-  color: var(--color-accent-text);
+  box-shadow: 0 0 0 4px var(--color-accent-text-soft);
+}
+
+.banner-warning > span {
+  flex: 1;
 }
 
 .banner .btn,
@@ -352,102 +376,178 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Vehicle hero (Home) ---------- */
-.hero {
+/* ---------- Vehicle card (Home) ---------- */
+.stack {
   position: relative;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--hero-gradient);
-  min-height: var(--hero-min-height);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: var(--space-3);
-  color: var(--color-on-dark);
+  padding-top: var(--space-3);
 }
 
-.hero-photo {
+/* Cards peeking out behind the vehicle card when there are more vehicles. */
+.stack-more::before,
+.stack-more::after {
+  content: '';
   position: absolute;
-  inset: 0;
+  left: var(--space-5);
+  right: var(--space-5);
+  top: 0;
+  height: var(--space-6);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-surface);
+  opacity: 0.6;
+}
+
+.stack-more::after {
+  left: var(--space-3);
+  right: var(--space-3);
+  top: calc(var(--space-3) / 2);
+  opacity: 0.8;
+}
+
+.vehicle-card {
+  position: relative;
+  z-index: 1;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5) var(--space-3) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.vehicle-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+}
+
+.vehicle-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--letter-display);
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.vehicle-title sup {
+  font-size: var(--font-size-sm);
+  letter-spacing: 0;
+  margin-left: var(--space-1);
+  vertical-align: super;
+}
+
+.vehicle-meta {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-light);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.tag {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-tag-bg);
+  color: var(--color-tag-text);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.photo-panel {
+  position: relative;
+  height: var(--photo-panel-height);
+  border-radius: var(--radius-lg);
+  background: var(--color-photo-bg);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-chart-3);
+}
+
+.photo-panel img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.hero-sold .hero-photo {
+.photo-panel svg {
+  width: 35%;
+  height: 35%;
+}
+
+.vehicle-sold .photo-panel img {
   filter: grayscale(1);
-  opacity: 0.75;
 }
 
-.hero-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--hero-scrim);
+/* ---------- Tabs with counts ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 calc(var(--pad) * -1);
+  padding: 0 var(--pad);
 }
 
-.hero-note {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: var(--circle-sm);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.tabs button[aria-pressed='true'] {
+  background: var(--color-surface);
+}
+
+.count {
+  min-width: var(--count-size);
+  height: var(--count-size);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
   font-size: var(--font-size-xxs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-caps);
-  text-transform: uppercase;
-  color: var(--color-on-dark-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.glass {
-  position: relative;
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: var(--border-width) solid var(--color-on-dark-line);
-  border-radius: var(--radius-panel);
-  padding: var(--card-pad-x);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
-}
-
-.glass-wide {
-  grid-column: 1 / -1;
-}
-
-.stat-label {
-  font-size: var(--font-size-xxs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-caps);
-  text-transform: uppercase;
-  color: var(--color-on-dark-muted);
-  margin-bottom: var(--space-1);
-}
-
-.stat-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-display);
-  color: var(--color-on-dark);
-  white-space: nowrap;
-}
-
-.stat-value small {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-on-dark-muted);
-  margin-left: 2px;
-}
-
-.stat-accent {
-  color: var(--color-accent);
+.tabs button[aria-pressed='true'] .count {
+  background: var(--color-action);
+  color: var(--color-action-text);
 }
 
 /* Vehicle switcher: a select styled as text. */
 .vehicle-select,
 .vehicle-name {
   font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-display);
   letter-spacing: var(--letter-display);
 }
 
@@ -483,7 +583,7 @@
   height: var(--photo-size);
   border-radius: var(--radius-panel);
   object-fit: cover;
-  background: var(--hero-gradient);
+  background: var(--color-photo-bg);
   flex: none;
 }
 
@@ -519,7 +619,7 @@
 .month-header {
   font-family: var(--font-display);
   font-size: var(--font-size-input);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   letter-spacing: var(--letter-tight);
   padding: var(--space-3) 0 var(--space-3);
   margin: 0;
@@ -769,24 +869,16 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   background: var(--color-bg);
 }
 
-/* ---------- Stats (dark frozen-glass blocks) ---------- */
+/* ---------- Stats (light cards) ---------- */
 .kpis {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
-.kpi,
-.stat-block {
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: var(--border-width) solid var(--color-on-dark-line);
-  border-radius: var(--radius-panel);
-  color: var(--color-on-dark);
-}
-
 .kpi {
+  background: var(--color-surface);
+  border-radius: var(--radius-panel);
   padding: var(--space-4);
   display: flex;
   flex-direction: column-reverse;
@@ -796,65 +888,138 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 
 .kpi-value {
   font-family: var(--font-display);
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-regular);
   letter-spacing: var(--letter-display);
 }
 
 .kpi-label {
-  font-size: var(--font-size-xxs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-caps);
-  text-transform: uppercase;
-  color: var(--color-on-dark-muted);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
 }
 
-.kpi-accent .kpi-value {
-  color: var(--color-accent);
+.kpi-accent {
+  background: var(--color-accent);
+}
+
+.kpi-accent .kpi-label {
+  color: var(--color-accent-text);
 }
 
 .stat-block {
-  padding: var(--space-4);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5) var(--card-pad-x) var(--space-4);
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
 }
 
-.stat-block .section-title {
+.stat-block .section-title,
+.card-head .section-title {
   margin: 0;
-  color: var(--color-on-dark);
-}
-
-.stat-block .muted,
-.stat-block .table th {
-  color: var(--color-on-dark-muted);
-}
-
-.stat-block .table th,
-.stat-block .table td {
-  border-bottom-color: var(--color-on-dark-line);
 }
 
 .stat-block .list {
-  background: transparent;
   padding: 0;
 }
 
-.stat-block .list > li + li {
-  border-top-color: var(--color-on-dark-line);
+/* Donut with the total in the middle */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-.stat-block .segmented {
-  background: var(--color-on-dark-line);
+.donut {
+  position: relative;
+  width: var(--donut-size);
+  height: var(--donut-size);
+  flex: none;
 }
 
-.stat-block .segmented button {
-  color: var(--color-on-dark-muted);
+.donut svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
 }
 
-.stat-block .segmented button[aria-pressed='true'] {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.donut-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-display);
+}
+
+.donut-label {
+  font-size: var(--font-size-xxs);
+  color: var(--color-text-muted);
+}
+
+/* Thin percentage bars */
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+}
+
+.bar-name {
+  font-size: var(--font-size-sm);
+}
+
+.bar-value {
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.bar-value small {
+  color: var(--color-text-muted);
+  margin-left: var(--space-2);
+}
+
+.bar-track {
+  grid-column: 1 / -1;
+  height: var(--bar-height);
+  border-radius: var(--radius-pill);
+  background: var(--color-bar-track);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-chart-1);
+}
+
+.bar-fill-accent {
+  background: var(--color-chart-accent);
 }
 
 .chart {
@@ -878,7 +1043,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   font-size: var(--font-size-xs);
-  color: var(--color-on-dark-muted);
+  color: var(--color-text-muted);
 }
 
 .legend-swatch {
@@ -951,31 +1116,16 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   }
 }
 
-.hero-empty {
+/* Empty state card (no vehicles yet) */
+.intro-card {
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  padding: var(--space-5);
   text-align: center;
+  padding: var(--space-6) var(--space-5);
+  gap: var(--space-4);
 }
 
-.hero-empty p {
+.intro-card p {
   max-width: 260px;
-  font-size: var(--font-size-md);
+  color: var(--color-text-muted);
   line-height: 1.5;
-  color: var(--color-on-dark-muted);
-}
-
-.btn-dark-soft {
-  background: var(--tab-plus-bg);
-  color: var(--color-on-dark);
-}
-
-.hero .vehicle-select,
-.hero .vehicle-name {
-  color: var(--color-on-dark);
-}
-
-.hero .vehicle-select {
-  min-height: auto;
 }
