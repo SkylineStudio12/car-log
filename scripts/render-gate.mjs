@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { JSDOM, VirtualConsole } from 'jsdom';
+import * as fakeIDB from 'fake-indexeddb';
+import { openDB } from 'idb';
+import { DB_NAME, DB_VERSION, SETTINGS_KEY, upgrade } from '../src/db/schema.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -13,6 +16,35 @@ const DIST = join(ROOT, 'dist');
 // Threshold: the app shell (tab bar, header, empty screen) renders ~1,570
 // chars of #root HTML. A failed mount renders 0. 1,000 sits well clear of both.
 const MIN_RENDER = 1000;
+
+// Seed a fake IndexedDB with the synthetic fixture, then hand the same
+// factory to the jsdom window so the real bundle reads it.
+const IDB_GLOBALS = [
+  'indexedDB',
+  'IDBKeyRange',
+  'IDBRequest',
+  'IDBOpenDBRequest',
+  'IDBTransaction',
+  'IDBDatabase',
+  'IDBObjectStore',
+  'IDBIndex',
+  'IDBCursor',
+  'IDBCursorWithValue',
+  'IDBVersionChangeEvent',
+  'IDBFactory',
+];
+for (const k of IDB_GLOBALS) globalThis[k] = fakeIDB[k];
+const fixture = JSON.parse(readFileSync(join(ROOT, 'test/fixtures/synthetic.json'), 'utf8'));
+{
+  const db = await openDB(DB_NAME, DB_VERSION, { upgrade });
+  const tx = db.transaction(['vehicles', 'entries', 'reminders', 'meta'], 'readwrite');
+  for (const v of fixture.vehicles) tx.objectStore('vehicles').put(v);
+  for (const e of fixture.entries) tx.objectStore('entries').put(e);
+  for (const r of fixture.reminders) tx.objectStore('reminders').put(r);
+  tx.objectStore('meta').put(fixture.settings, SETTINGS_KEY);
+  await tx.done;
+  db.close();
+}
 
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const errors = [];
@@ -28,6 +60,7 @@ const dom = new JSDOM(html, {
 });
 const { window } = dom;
 window.scrollTo = () => {};
+for (const k of IDB_GLOBALS) window[k] = fakeIDB[k];
 for (const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)) {
   window.eval(readFileSync(join(DIST, m[1]), 'utf8'));
 }

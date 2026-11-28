@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatNumber, formatMoney, formatKm, formatDate, formatConsumption, parseDecimal, toIsoLocal, toInputNumber } from '../src/domain/format.js';
+import {
+  formatNumber,
+  formatMoney,
+  formatKm,
+  formatDate,
+  formatConsumption,
+  parseDecimal,
+  toIsoLocal,
+  toInputNumber,
+} from '../src/domain/format.js';
 
 test('Romanian number formatting', () => {
   assert.equal(formatNumber(1234.5, 2, 0), '1.234,5');

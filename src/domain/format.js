@@ -14,7 +14,8 @@ export function formatNumber(n, decimals = 0, minDecimals = decimals) {
 export const formatKm = (n) => (n == null ? '–' : `${formatNumber(Math.round(n))} km`);
 export const formatLiters = (n) => (n == null ? '–' : `${formatNumber(n, 2)} L`);
 export const formatConsumption = (n) => (n == null ? '–' : `${formatNumber(n, 2, 2)} L/100 km`);
-export const formatUnitPrice = (n, currency = 'RON') => (n == null ? '–' : `${formatNumber(n, 3, 2)} ${currencyLabel(currency)}/L`);
+export const formatUnitPrice = (n, currency = 'RON') =>
+  n == null ? '–' : `${formatNumber(n, 3, 2)} ${currencyLabel(currency)}/L`;
 
 export function currencyLabel(c) {
   return c === 'RON' ? 'lei' : c;
@@ -42,7 +43,20 @@ export function formatTime(iso) {
 
 export const formatDateTime = (iso) => (iso ? `${formatDate(iso)} ${formatTime(iso)}` : '–');
 
-const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+const MONTHS = [
+  'ianuarie',
+  'februarie',
+  'martie',
+  'aprilie',
+  'mai',
+  'iunie',
+  'iulie',
+  'august',
+  'septembrie',
+  'octombrie',
+  'noiembrie',
+  'decembrie',
+];
 const MONTHS_SHORT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 export const monthName = (m) => MONTHS[m];
 export const monthShort = (m) => MONTHS_SHORT[m];

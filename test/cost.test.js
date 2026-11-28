@@ -60,7 +60,9 @@ test('foreign amount without a rate is reported, not guessed', () => {
 });
 
 test('missing purchase odometer gives null cost per km', () => {
-  const c = costOfOwnership({ id: 'v', status: 'active', purchase: null }, [{ vehicleId: 'v', odometer: 10, amount: 5 }]);
+  const c = costOfOwnership({ id: 'v', status: 'active', purchase: null }, [
+    { vehicleId: 'v', odometer: 10, amount: 5 },
+  ]);
   assert.equal(c.km, null);
   assert.equal(c.perKm, null);
 });

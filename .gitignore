@@ -11,5 +11,6 @@ mycar-*.json
 *.json
 !package.json
 !package-lock.json
+!.prettierrc
 !test/fixtures/*.json
 !public/*.webmanifest

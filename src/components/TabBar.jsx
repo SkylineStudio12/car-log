@@ -9,7 +9,10 @@ const TABS = [
 ];
 
 export function TabBar({ path }) {
-  const active = (t) => (t.path === '/' ? path === '/' || path.startsWith('/entry') : path.startsWith(t.path) || path.startsWith(t.path.slice(0, -1) + '/'));
+  const active = (t) =>
+    t.path === '/'
+      ? path === '/' || path.startsWith('/entry')
+      : path.startsWith(t.path) || path.startsWith(t.path.slice(0, -1) + '/');
   return (
     <nav className="tabbar">
       {TABS.map((t) => (

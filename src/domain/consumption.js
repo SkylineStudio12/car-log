@@ -26,7 +26,10 @@ const byDate = (a, b) => {
  * @returns {Array<{startId, endId, startOdometer, endOdometer, endDate, km, liters, lPer100}>}
  */
 export function consumptionSegments(refuels) {
-  const list = refuels.filter((e) => e.type === 'refuel').slice().sort(byDate);
+  const list = refuels
+    .filter((e) => e.type === 'refuel')
+    .slice()
+    .sort(byDate);
   const segments = [];
   let start = null;
   let liters = 0;

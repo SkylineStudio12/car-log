@@ -73,7 +73,13 @@ function indexHtml() {
 }
 writeFileSync(join(DIST, 'index.html'), indexHtml());
 
-const assets = ['./', 'index.html', ...readdirSync(DIST).filter((f) => f !== 'index.html').sort()];
+const assets = [
+  './',
+  'index.html',
+  ...readdirSync(DIST)
+    .filter((f) => f !== 'index.html')
+    .sort(),
+];
 const sw =
   `const BUILD = ${JSON.stringify(BUILD)};\n` +
   `const ASSETS = ${JSON.stringify(assets)};\n` +

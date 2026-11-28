@@ -6,7 +6,14 @@ import { fixture, near } from './helpers.js';
 const wagon = () => fixture().entries.filter((e) => e.vehicleId === 'veh-wagon');
 let n = 0;
 const r = (odometer, liters, isFull = true, extra = {}) => ({
-  id: `r${++n}`, type: 'refuel', date: new Date(Date.UTC(2024, 0, 1) + n * 86400000).toISOString(), odometer, liters, isFull, missedPrevious: false, ...extra,
+  id: `r${++n}`,
+  type: 'refuel',
+  date: new Date(Date.UTC(2024, 0, 1) + n * 86400000).toISOString(),
+  odometer,
+  liters,
+  isFull,
+  missedPrevious: false,
+  ...extra,
 });
 
 test('fixture: segments match the hand-computed values', () => {
@@ -20,7 +27,10 @@ test('fixture: segments match the hand-computed values', () => {
       ['w-r6', 'w-r8', 1000, 55],
     ],
   );
-  assert.deepEqual(segs.map((s) => Math.round(s.lPer100 * 100) / 100), [6, 7, 7, 5.5]);
+  assert.deepEqual(
+    segs.map((s) => Math.round(s.lPer100 * 100) / 100),
+    [6, 7, 7, 5.5],
+  );
 });
 
 test('fixture: overall consumption is total liters over total km', () => {
@@ -39,12 +49,23 @@ test('partial fills count toward liters but are never boundaries', () => {
 
 test('missedPrevious breaks the chain and restarts at a full fill', () => {
   const segs = consumptionSegments([r(1000, 40), r(1500, 30, true, { missedPrevious: true }), r(2000, 35)]);
-  assert.deepEqual(segs.map((s) => [s.startOdometer, s.endOdometer, s.liters]), [[1500, 2000, 35]]);
+  assert.deepEqual(
+    segs.map((s) => [s.startOdometer, s.endOdometer, s.liters]),
+    [[1500, 2000, 35]],
+  );
 });
 
 test('missedPrevious on a partial fill leaves no open chain', () => {
-  const segs = consumptionSegments([r(1000, 40), r(1500, 10, false, { missedPrevious: true }), r(2000, 35), r(2500, 30)]);
-  assert.deepEqual(segs.map((s) => [s.startOdometer, s.endOdometer]), [[2000, 2500]]);
+  const segs = consumptionSegments([
+    r(1000, 40),
+    r(1500, 10, false, { missedPrevious: true }),
+    r(2000, 35),
+    r(2500, 30),
+  ]);
+  assert.deepEqual(
+    segs.map((s) => [s.startOdometer, s.endOdometer]),
+    [[2000, 2500]],
+  );
 });
 
 test('unknown liters after the last full fill is ignored', () => {
@@ -55,17 +76,26 @@ test('unknown liters after the last full fill is ignored', () => {
 
 test('unknown liters inside a segment drops only that segment', () => {
   const segs = consumptionSegments([r(1000, 40), r(1200, null, false), r(1500, 30), r(2000, 32)]);
-  assert.deepEqual(segs.map((s) => [s.startOdometer, s.endOdometer]), [[1500, 2000]]);
+  assert.deepEqual(
+    segs.map((s) => [s.startOdometer, s.endOdometer]),
+    [[1500, 2000]],
+  );
 });
 
 test('a full fill with unknown liters starts a new chain', () => {
   const segs = consumptionSegments([r(1000, 40), r(1500, null), r(2000, 32)]);
-  assert.deepEqual(segs.map((s) => [s.startOdometer, s.endOdometer, s.liters]), [[1500, 2000, 32]]);
+  assert.deepEqual(
+    segs.map((s) => [s.startOdometer, s.endOdometer, s.liters]),
+    [[1500, 2000, 32]],
+  );
 });
 
 test('a full fill with null odometer cannot be a boundary', () => {
   const segs = consumptionSegments([r(1000, 40), r(null, 30), r(2000, 32), r(2500, 30)]);
-  assert.deepEqual(segs.map((s) => [s.startOdometer, s.endOdometer]), [[2000, 2500]]);
+  assert.deepEqual(
+    segs.map((s) => [s.startOdometer, s.endOdometer]),
+    [[2000, 2500]],
+  );
 });
 
 test('input order does not matter (sorted by date)', () => {

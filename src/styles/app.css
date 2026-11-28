@@ -544,3 +544,12 @@ textarea.input {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-medium);
 }
+
+.dialog-actions {
+  position: sticky;
+  bottom: calc(var(--space-4) * -1);
+  margin: 0 calc(var(--space-4) * -1) calc(var(--space-4) * -1);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--color-surface);
+  border-top: var(--border-width) solid var(--color-border);
+}

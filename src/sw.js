@@ -9,9 +9,7 @@ const CACHE = 'car-log-' + BUILD;
 self.addEventListener('install', (event) => {
   // cache: 'reload' bypasses the HTTP cache, so a stale index.html held by
   // GitHub Pages' max-age never ends up in a new build's cache.
-  event.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))),
-  );
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('message', (event) => {
@@ -22,7 +20,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('car-log-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith('car-log-') && k !== CACHE).map((k) => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -34,9 +34,17 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.open(CACHE).then((c) => c.match('index.html')).then((r) => r || fetch(req)),
+      caches
+        .open(CACHE)
+        .then((c) => c.match('index.html'))
+        .then((r) => r || fetch(req)),
     );
     return;
   }
-  event.respondWith(caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: true })).then((r) => r || fetch(req)));
+  event.respondWith(
+    caches
+      .open(CACHE)
+      .then((c) => c.match(req, { ignoreSearch: true }))
+      .then((r) => r || fetch(req)),
+  );
 });

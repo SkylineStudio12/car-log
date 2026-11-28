@@ -9,7 +9,8 @@
     "serve": "node scripts/serve.mjs",
     "test": "TZ=Europe/Bucharest node --test \"test/**/*.test.js\"",
     "gate": "node scripts/render-gate.mjs",
-    "check": "npm test && npm run build && npm run gate"
+    "check": "npm test && npm run build && npm run gate",
+    "format": "prettier --write src scripts test"
   },
   "dependencies": {
     "idb": "^8.0.4",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.8",
-    "jsdom": "^26.1.0"
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.1"
   }
 }

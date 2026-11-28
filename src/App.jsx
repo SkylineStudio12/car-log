@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useRoute } from './router.js';
 import { registerServiceWorker } from './sw-register.js';
+import { DataProvider, useData } from './store.jsx';
 import { TabBar } from './components/TabBar.jsx';
 import { Home } from './screens/Home.jsx';
 import { Stats } from './screens/Stats.jsx';
@@ -9,6 +10,14 @@ import { Vehicles } from './screens/Vehicles.jsx';
 import { Settings } from './screens/Settings.jsx';
 
 function Screen({ path }) {
+  const { ready, error } = useData();
+  if (error)
+    return (
+      <main className="screen">
+        <div className="banner banner-warning">Nu pot deschide baza de date: {error}</div>
+      </main>
+    );
+  if (!ready) return null;
   if (path.startsWith('/stats')) return <Stats />;
   if (path.startsWith('/reminder')) return <Reminders />;
   if (path.startsWith('/vehicle')) return <Vehicles />;
@@ -29,14 +38,16 @@ export function App() {
   }, [path]);
 
   return (
-    <div className="app">
-      <Screen path={path} />
-      {applyUpdate && (
-        <button type="button" className="update-banner" onClick={applyUpdate}>
-          Actualizare disponibilă. Atinge pentru a reîncărca.
-        </button>
-      )}
-      <TabBar path={path} />
-    </div>
+    <DataProvider>
+      <div className="app">
+        <Screen path={path} />
+        {applyUpdate && (
+          <button type="button" className="update-banner" onClick={applyUpdate}>
+            Actualizare disponibilă. Atinge pentru a reîncărca.
+          </button>
+        )}
+        <TabBar path={path} />
+      </div>
+    </DataProvider>
   );
 }
