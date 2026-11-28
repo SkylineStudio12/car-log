@@ -66,3 +66,18 @@ test('missing purchase odometer gives null cost per km', () => {
   assert.equal(c.km, null);
   assert.equal(c.perKm, null);
 });
+
+test('sale details on an active vehicle are ignored', () => {
+  const v = {
+    id: 'v',
+    status: 'active',
+    purchase: { price: 10000, currency: 'RON', odometer: 1000 },
+    sale: { price: 2000, currency: 'EUR', rateToRon: 5, odometer: 9000 },
+  };
+  const e = [{ vehicleId: 'v', odometer: 2000, amount: 1000, currency: 'RON' }];
+  assert.equal(currentOdometer(v, e), 2000);
+  const c = costOfOwnership(v, e);
+  assert.equal(c.saleRon, 0);
+  assert.equal(c.km, 1000);
+  assert.equal(c.perKm, 11);
+});

@@ -16,7 +16,7 @@ Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup 
 - `status` (active | sold)
 - `purchase`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `notes`
 - `sale`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `odometerEstimated`, `notes`
-- `photo` (optional, JPEG data URL string, resized to max 600 px; included in the backup as-is)
+- `photo` (optional, JPEG data URL string, resized to max 1600 px; included in the backup as-is)
 
 ## Entry
 Common fields:

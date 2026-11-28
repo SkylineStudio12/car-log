@@ -1,8 +1,10 @@
-// Vehicle photo: resized to max 600 px and stored as a JPEG data URL
+// Vehicle photo: resized to max 1600 px and stored as a JPEG data URL
 // (docs/data-model.md), so it travels inside the JSON backup.
-export const PHOTO_MAX = 600;
+// 1600 px covers the full-width photo panel at 3x on iPhone (~1050 px wide)
+// with room for cropping; a typical result is 150-400 KB.
+export const PHOTO_MAX = 1600;
 
-export function resizePhoto(file, max = PHOTO_MAX, quality = 0.8) {
+export function resizePhoto(file, max = PHOTO_MAX, quality = 0.88) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -13,7 +15,13 @@ export function resizePhoto(file, max = PHOTO_MAX, quality = 0.8) {
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const ctx = canvas.getContext('2d');
+      // JPEG has no transparency: put cut-out PNGs on the page color, not black.
+      ctx.fillStyle = '#f2f3f1';
+      ctx.fillRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
       URL.revokeObjectURL(url);
       resolve(canvas.toDataURL('image/jpeg', quality));
     };
