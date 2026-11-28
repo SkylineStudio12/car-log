@@ -13,9 +13,17 @@ import { DB_NAME, DB_VERSION, SETTINGS_KEY, upgrade } from '../src/db/schema.js'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 
-// Threshold: the app shell (tab bar, header, empty screen) renders ~1,570
-// chars of #root HTML. A failed mount renders 0. 1,000 sits well clear of both.
-const MIN_RENDER = 1000;
+// Thresholds. With the synthetic fixture, Home shows the active vehicle
+// ("Test Hatch", 55 entries) and renders ~39,000 chars of #root HTML.
+// Failure modes and their sizes:
+// - bundle crashes or never mounts: 0 chars
+// - mounts but the database read fails or the timeline is empty: ~2,500 chars
+//   (header, banner, buttons, tab bar)
+// 15,000 sits far above both, and leaves room for the visual redesign to make
+// the markup ~60% smaller before the gate needs adjusting. The row count check
+// catches a timeline that renders but drops entries.
+const MIN_RENDER = 15000;
+const MIN_ROWS = 40;
 
 // Seed a fake IndexedDB with the synthetic fixture, then hand the same
 // factory to the jsdom window so the real bundle reads it.
@@ -76,8 +84,13 @@ if (fatal.length) {
   process.exit(1);
 }
 if (len < MIN_RENDER) {
-  console.error(`render gate: #root rendered ${len} chars, need > ${MIN_RENDER}. App did not mount properly.`);
+  console.error(`render gate: #root rendered ${len} chars, need > ${MIN_RENDER}. App did not mount or the timeline is empty.`);
   process.exit(1);
 }
-console.log(`render gate: OK, #root rendered ${len} chars (> ${MIN_RENDER})`);
+const rows = window.document.querySelectorAll('.list li').length;
+if (rows < MIN_ROWS) {
+  console.error(`render gate: timeline has ${rows} rows, need >= ${MIN_ROWS}.`);
+  process.exit(1);
+}
+console.log(`render gate: OK, #root rendered ${len} chars (> ${MIN_RENDER}), ${rows} timeline rows (>= ${MIN_ROWS})`);
 process.exit(0);

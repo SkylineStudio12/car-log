@@ -1,4 +1,6 @@
 // Romanian formatting: comma decimal separator, dot grouping, dd.mm.yyyy.
+// Units are joined with a no-break space so values never wrap mid-number.
+const NBSP = '\u00a0';
 const nf = new Map();
 function numberFormat(min, max) {
   const k = min + ':' + max;
@@ -11,11 +13,11 @@ export function formatNumber(n, decimals = 0, minDecimals = decimals) {
   return numberFormat(minDecimals, decimals).format(n);
 }
 
-export const formatKm = (n) => (n == null ? '–' : `${formatNumber(Math.round(n))} km`);
-export const formatLiters = (n) => (n == null ? '–' : `${formatNumber(n, 2)} L`);
-export const formatConsumption = (n) => (n == null ? '–' : `${formatNumber(n, 2, 2)} L/100 km`);
+export const formatKm = (n) => (n == null ? '–' : `${formatNumber(Math.round(n))}${NBSP}km`);
+export const formatLiters = (n) => (n == null ? '–' : `${formatNumber(n, 2)}${NBSP}L`);
+export const formatConsumption = (n) => (n == null ? '–' : `${formatNumber(n, 2, 2)}${NBSP}L/100${NBSP}km`);
 export const formatUnitPrice = (n, currency = 'RON') =>
-  n == null ? '–' : `${formatNumber(n, 3, 2)} ${currencyLabel(currency)}/L`;
+  n == null ? '–' : `${formatNumber(n, 3, 2)}${NBSP}${currencyLabel(currency)}/L`;
 
 export function currencyLabel(c) {
   return c === 'RON' ? 'lei' : c;
@@ -23,7 +25,7 @@ export function currencyLabel(c) {
 
 export function formatMoney(n, currency = 'RON', decimals = 2) {
   if (n == null || Number.isNaN(n)) return '–';
-  return `${formatNumber(n, decimals, decimals)} ${currencyLabel(currency)}`;
+  return `${formatNumber(n, decimals, decimals)}${NBSP}${currencyLabel(currency)}`;
 }
 
 const pad = (n) => String(n).padStart(2, '0');

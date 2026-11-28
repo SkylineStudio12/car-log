@@ -13,10 +13,10 @@ import {
 
 test('Romanian number formatting', () => {
   assert.equal(formatNumber(1234.5, 2, 0), '1.234,5');
-  assert.equal(formatMoney(1234.5), '1.234,50 lei');
-  assert.equal(formatMoney(8500, 'EUR'), '8.500,00 EUR');
-  assert.equal(formatKm(146773), '146.773 km');
-  assert.equal(formatConsumption(6.806), '6,81 L/100 km');
+  assert.equal(formatMoney(1234.5), '1.234,50\u00a0lei');
+  assert.equal(formatMoney(8500, 'EUR'), '8.500,00\u00a0EUR');
+  assert.equal(formatKm(146773), '146.773\u00a0km');
+  assert.equal(formatConsumption(6.806), '6,81\u00a0L/100\u00a0km');
   assert.equal(formatNumber(null), '–');
 });
 

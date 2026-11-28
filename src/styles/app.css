@@ -553,3 +553,9 @@ textarea.input {
   background: var(--color-surface);
   border-top: var(--border-width) solid var(--color-border);
 }
+
+.btn svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+  flex: none;
+}
