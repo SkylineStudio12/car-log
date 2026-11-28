@@ -84,7 +84,9 @@ if (fatal.length) {
   process.exit(1);
 }
 if (len < MIN_RENDER) {
-  console.error(`render gate: #root rendered ${len} chars, need > ${MIN_RENDER}. App did not mount or the timeline is empty.`);
+  console.error(
+    `render gate: #root rendered ${len} chars, need > ${MIN_RENDER}. App did not mount or the timeline is empty.`,
+  );
   process.exit(1);
 }
 const rows = window.document.querySelectorAll('.list li').length;

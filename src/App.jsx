@@ -8,6 +8,7 @@ import { Stats } from './screens/Stats.jsx';
 import { Reminders } from './screens/Reminders.jsx';
 import { Vehicles } from './screens/Vehicles.jsx';
 import { Settings } from './screens/Settings.jsx';
+import { EntryRoute } from './screens/EntryForm.jsx';
 
 function Screen({ path }) {
   const { ready, error } = useData();
@@ -18,6 +19,7 @@ function Screen({ path }) {
       </main>
     );
   if (!ready) return null;
+  if (path.startsWith('/entry/')) return <EntryRoute />;
   if (path.startsWith('/stats')) return <Stats />;
   if (path.startsWith('/reminder')) return <Reminders />;
   if (path.startsWith('/vehicle')) return <Vehicles />;

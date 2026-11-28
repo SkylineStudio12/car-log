@@ -2,14 +2,17 @@
 // "53," survives while typing) and are parsed with parseDecimal on save.
 import { CURRENCIES } from '../domain/enums.js';
 
-export function Field({ label, hint, error, children }) {
+/** `group` renders a div instead of a label, for chip groups (a label would
+ * forward taps on its text to the first button). */
+export function Field({ label, hint, error, group = false, children }) {
+  const Tag = group ? 'div' : 'label';
   return (
-    <label className="field">
+    <Tag className="field" role={group ? 'group' : undefined} aria-label={group ? label : undefined}>
       <span className="field-label">{label}</span>
       {children}
       {hint && <span className="field-hint">{hint}</span>}
       {error && <span className="field-error">{error}</span>}
-    </label>
+    </Tag>
   );
 }
 
