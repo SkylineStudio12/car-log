@@ -5,7 +5,7 @@ export function currentOdometer(vehicle, entries) {
     if (v != null && (max == null || v > max)) max = v;
   };
   see(vehicle?.purchase?.odometer);
-  see(vehicle?.sale?.odometer);
+  if (vehicle?.status === 'sold') see(vehicle.sale?.odometer);
   for (const e of entries) if (e.vehicleId === vehicle?.id || vehicle == null) see(e.odometer);
   return max;
 }

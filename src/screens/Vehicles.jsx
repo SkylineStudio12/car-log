@@ -130,15 +130,16 @@ function fromForm(f, original) {
     odometer: purchaseOdometer,
     notes: f.purchaseNotes.trim() || null,
   };
-  const sale = f.sold
-    ? {
-        date: keepDate(original?.sale?.date, f.saleDate),
-        ...moneyOut(f.saleMoney, errors, 'saleMoney'),
-        odometer: saleOdometer,
-        odometerEstimated: f.saleOdometerEstimated,
-        notes: f.saleNotes.trim() || null,
-      }
-    : null;
+  // Sale details are kept even when "sold" is switched off, so switching it
+  // back on restores them. Only `status` decides whether the sale counts.
+  const sale = {
+    date: keepDate(original?.sale?.date, f.saleDate),
+    ...moneyOut(f.saleMoney, f.sold ? errors : {}, 'saleMoney'),
+    odometer: saleOdometer,
+    odometerEstimated: f.saleOdometerEstimated,
+    notes: f.saleNotes.trim() || null,
+  };
+  const saleEmpty = sale.date == null && sale.price == null && sale.odometer == null && sale.notes == null;
 
   const vehicle = {
     ...(original || {}),
@@ -151,7 +152,7 @@ function fromForm(f, original) {
     tankCapacityL: f.tankCapacityL ? parseDecimal(f.tankCapacityL) : null,
     status: f.sold ? 'sold' : 'active',
     purchase,
-    sale,
+    sale: saleEmpty ? null : sale,
   };
   if (f.photo) vehicle.photo = f.photo;
   else delete vehicle.photo;
