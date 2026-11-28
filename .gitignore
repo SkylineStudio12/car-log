@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+.claude/
+
+# Privacy: never commit real data
+data/
+*.backup.json
+car-log-backup*.json
+mycar-*.json
+*.json
+!package.json
+!package-lock.json
+!.prettierrc
+!test/fixtures/*.json
+!public/*.webmanifest

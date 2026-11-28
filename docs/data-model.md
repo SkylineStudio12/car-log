@@ -1,0 +1,60 @@
+# Car Log PWA: data model v1
+
+Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup is a JSON file exported through the iOS share sheet.
+
+## Principles
+- One `entries` table for everything that happens to a car, with a `type` field. Same shape as My Car's timeline.
+- Store raw facts only. Consumption, cost/km and totals are always computed, never stored.
+- Every money value keeps its original currency plus the rate to RON used at the time.
+- Unknown is `null`, never `0`. My Car stored missing odometer as 0; that must not survive import.
+
+## Vehicle
+- `id`
+- `name`, `make`, `model`, `year`
+- `fuelType` (diesel | petrol | lpg | electric | hybrid)
+- `tankCapacityL`
+- `status` (active | sold)
+- `purchase`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `notes`
+- `sale`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `odometerEstimated`, `notes`
+- `photo` (optional, JPEG data URL string, resized to max 600 px; included in the backup as-is)
+
+## Entry
+Common fields:
+- `id`, `vehicleId`
+- `type`: refuel | service | expense | odometer | note
+- `date` (ISO 8601 with offset)
+- `odometer` (nullable), `odometerEstimated` (bool)
+- `amount` (nullable), `currency` (default RON), `rateToRon` (null when RON)
+- `category` (service and expense only, see below)
+- `brand` (refuel only, nullable): Lukoil | Petrom | OMV | MOL | Rompetrol | BP | other
+- `place` (nullable, free text, normalized)
+- `notes` (multiline)
+- `source`: app | mycar-import
+
+Refuel-only fields:
+- `liters` (nullable), `unitPrice` (nullable)
+- `isFull` (bool)
+- `missedPrevious` (bool)
+
+## Categories
+Service: oil-service, tires, brakes, suspension, repair, maintenance, other
+Expense: insurance, tax, itp, vignette, parts, accessories, other
+
+## Reminder
+- `id`, `vehicleId`, `title`, `category`
+- `intervalKm` (nullable), `intervalMonths` (nullable)
+- `lastDoneDate`, `lastDoneOdometer`
+- Next due date and km are computed. v1 shows them in-app only, no push.
+
+## Settings
+- `baseCurrency` (RON; fixed to RON in v1 and shown read-only, because only `rateToRon` is stored)
+- `lastBackupAt` (drives the "backup older than 14 days" banner)
+
+## Backup file
+`{ schemaVersion, exportedAt, vehicles, entries, reminders, settings }`
+
+Current `schemaVersion`: 1.
+
+## Computed values
+- Consumption: full-to-full. Sum liters of all refuels after a full fill up to and including the next full fill, divide by km between the two full fills. Partial fills are included in the liters, never used as boundaries. A `missedPrevious` refuel breaks the chain. A refuel with unknown liters after the last full fill is ignored for consumption.
+- Cost per km: (purchase − sale + all entry amounts in RON) / (sale or current odometer − purchase odometer).
