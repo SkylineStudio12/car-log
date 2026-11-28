@@ -160,3 +160,142 @@ export function Donut({ segments, children, stroke = 10 }) {
     </div>
   );
 }
+
+// Monotone cubic path (Fritsch-Carlson): smooth, never overshoots, so a
+// rising cumulative line never dips.
+function monotonePath(pts) {
+  const n = pts.length;
+  if (n < 2) return '';
+  const dx = [];
+  const m = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(pts[i + 1].x - pts[i].x);
+    m.push(dx[i] === 0 ? 0 : (pts[i + 1].y - pts[i].y) / dx[i]);
+  }
+  const t = [m[0]];
+  for (let i = 1; i < n - 1; i++) t.push(m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2);
+  t.push(m[n - 2]);
+  for (let i = 0; i < n - 1; i++) {
+    if (m[i] === 0) {
+      t[i] = 0;
+      t[i + 1] = 0;
+      continue;
+    }
+    const a = t[i] / m[i];
+    const b = t[i + 1] / m[i];
+    const h = a * a + b * b;
+    if (h > 9) {
+      const s = 3 / Math.sqrt(h);
+      t[i] = s * a * m[i];
+      t[i + 1] = s * b * m[i];
+    }
+  }
+  let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d +=
+      `C${(pts[i].x + h).toFixed(1)},${(pts[i].y + t[i] * h).toFixed(1)} ` +
+      `${(pts[i + 1].x - h).toFixed(1)},${(pts[i + 1].y - t[i + 1] * h).toFixed(1)} ` +
+      `${pts[i + 1].x.toFixed(1)},${pts[i + 1].y.toFixed(1)}`;
+  }
+  return d;
+}
+
+/**
+ * Smooth area chart with a value bubble on the last point and a dashed line
+ * at its level. points: [{ t, y }]; ticks: [{ t, label }] shown on top.
+ */
+export function AreaChart({ points, ticks = [], format = (v) => String(Math.round(v)) }) {
+  const AW = 340;
+  const AH = 200;
+  const pad = { l: 4, r: 52, t: 26, b: 8 };
+  if (points.length < 2) return null;
+  const t0 = points[0].t;
+  const t1 = points[points.length - 1].t;
+  const maxY = niceMax(Math.max(...points.map((p) => p.y)) * 1.08);
+  const x = (t) => pad.l + (AW - pad.l - pad.r) * (t1 > t0 ? (t - t0) / (t1 - t0) : 1);
+  const y = (v) => pad.t + (AH - pad.t - pad.b) * (1 - v / maxY);
+  const pts = points.map((p) => ({ x: x(p.t), y: y(p.y) }));
+  const line = monotonePath(pts);
+  const last = pts[pts.length - 1];
+  const area = `${line}L${last.x.toFixed(1)},${AH - pad.b}L${pts[0].x.toFixed(1)},${AH - pad.b}Z`;
+  const grid = [0.25, 0.5, 0.75, 1].map((f) => maxY * f);
+  const label = format(points[points.length - 1].y);
+  const bw = Math.max(36, label.length * 7 + 14);
+  const by = Math.min(Math.max(last.y, pad.t + 9), AH - pad.b - 9);
+  return (
+    <svg className="chart area-chart" viewBox={`0 0 ${AW} ${AH}`} role="img">
+      <defs>
+        <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style={{ stopColor: 'var(--color-chart-line)', stopOpacity: 0.22 }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-chart-line)', stopOpacity: 0 }} />
+        </linearGradient>
+      </defs>
+      {grid.map((g) => (
+        <g key={g}>
+          <line className="grid" x1={pad.l} x2={AW - pad.r} y1={y(g)} y2={y(g)} />
+          <text x={AW - 2} y={y(g) + 4} textAnchor="end">
+            {format(g)}
+          </text>
+        </g>
+      ))}
+      {ticks
+        .filter((tk) => tk.t >= t0 && tk.t <= t1)
+        .map((tk) => (
+          <text key={tk.t} x={x(tk.t)} y={12} textAnchor="middle">
+            {tk.label}
+          </text>
+        ))}
+      <path d={area} fill="url(#area-fill)" />
+      <line
+        x1={pad.l}
+        x2={AW - pad.r}
+        y1={last.y}
+        y2={last.y}
+        style={{ stroke: 'var(--color-chart-line)' }}
+        strokeDasharray="3 3"
+        strokeWidth="1"
+        opacity="0.6"
+      />
+      <path
+        d={line}
+        fill="none"
+        style={{ stroke: 'var(--color-chart-line)' }}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <g className="chart-bubble">
+        <rect x={AW - bw} y={by - 10} width={bw} height={20} rx={10} />
+        <text x={AW - bw / 2} y={by + 4} textAnchor="middle">
+          {label}
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Month columns: rounded bars, hatched when not selected, the selected one
+ * solid in the accent color. rows: [{ key, label, total }].
+ */
+export function MonthColumns({ rows, selected, onSelect }) {
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  return (
+    <div className="month-cols" role="group" aria-label="Months">
+      {rows.map((r) => (
+        <button
+          key={r.key}
+          type="button"
+          className="month-col"
+          aria-pressed={r.key === selected}
+          onClick={() => onSelect(r.key)}
+        >
+          <span className="month-col-track">
+            <span className="month-col-bar" style={{ height: `${Math.max(14, (r.total / max) * 100)}%` }} />
+          </span>
+          <span className="month-col-label">{r.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

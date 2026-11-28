@@ -61,3 +61,40 @@ test('fuel totals ignore unknown liters but keep the amount', () => {
   assert.equal(t.liters, 250);
   assert.equal(t.cost, 1850);
 });
+
+import { statsEnd, periodStart, cumulativeCost, lastMonths } from '../src/domain/stats.js';
+
+test('stats end: sale date for a sold vehicle, now for an active one', () => {
+  const f = fixture();
+  const sold = f.vehicles.find((v) => v.id === 'veh-wagon');
+  assert.equal(statsEnd(sold, wagon()).toISOString(), new Date('2022-04-15T12:00:00+03:00').toISOString());
+  const now = new Date('2026-01-01T00:00:00Z');
+  assert.equal(statsEnd({ status: 'active' }, [], now), now);
+});
+
+test('period start goes back whole months; ALL starts at the first entry', () => {
+  const end = new Date('2022-04-15T12:00:00+03:00');
+  assert.equal(periodStart('3M', end, wagon()).getMonth(), 0);
+  assert.equal(periodStart('ALL', end, wagon()).toISOString(), new Date('2022-01-11T10:00:00+02:00').toISOString());
+});
+
+test('cumulative cost adds up entries in the period, in RON', () => {
+  const end = new Date('2022-04-15T12:00:00+03:00');
+  const all = cumulativeCost(wagon(), periodStart('ALL', end, wagon()), end);
+  assert.equal(all.total, 4500);
+  assert.equal(all.points[0].y, 0);
+  assert.equal(all.points[all.points.length - 1].y, 4500);
+  assert.ok(all.points.every((p, i) => i === 0 || p.y >= all.points[i - 1].y));
+  const feb = cumulativeCost(wagon(), new Date('2022-02-01T00:00:00+02:00'), new Date('2022-03-01T00:00:00+02:00'));
+  assert.equal(feb.total, 294 + 800 + 150);
+});
+
+test('last months fills empty months and ends at the end month', () => {
+  const rows = lastMonths(wagon(), new Date('2022-04-15T12:00:00+03:00'), 6);
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    ['2021-11', '2021-12', '2022-01', '2022-02', '2022-03', '2022-04'],
+  );
+  assert.equal(rows[0].total, 0);
+  assert.equal(rows[3].total, 1244);
+});

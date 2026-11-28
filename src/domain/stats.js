@@ -121,3 +121,71 @@ export function fuelTotals(entries) {
   }
   return { liters, cost };
 }
+
+// ---------- Period views (Stats header chart and month columns) ----------
+
+export const PERIODS = [
+  { key: '1M', label: '1M', months: 1 },
+  { key: '3M', label: '3M', months: 3 },
+  { key: '6M', label: '6M', months: 6 },
+  { key: '1Y', label: '1Y', months: 12 },
+  { key: 'ALL', label: 'All', months: null },
+];
+
+/** End of the Stats timeline: the sale for a sold vehicle, otherwise now. */
+export function statsEnd(vehicle, entries, now = new Date()) {
+  if (vehicle.status === 'sold') {
+    const last = Math.max(
+      vehicle.sale?.date ? Date.parse(vehicle.sale.date) : -Infinity,
+      ...entries.map((e) => Date.parse(e.date)),
+    );
+    if (Number.isFinite(last)) return new Date(last);
+  }
+  return now;
+}
+
+/** Start of a period ending at `end`. 'ALL' starts at the first entry. */
+export function periodStart(key, end, entries) {
+  const p = PERIODS.find((x) => x.key === key);
+  if (!p || p.months == null) {
+    const first = Math.min(...entries.map((e) => Date.parse(e.date)));
+    return Number.isFinite(first) ? new Date(first) : new Date(end);
+  }
+  const d = new Date(end);
+  d.setMonth(d.getMonth() - p.months);
+  return d;
+}
+
+/**
+ * Running costs added up over [start, end]: [{ t, y }] starting at 0, one
+ * point per entry with an amount, ending at `end`.
+ */
+export function cumulativeCost(entries, start, end) {
+  const s = start.getTime();
+  const e = end.getTime();
+  const list = entries
+    .filter((x) => x.amount != null)
+    .map((x) => ({ t: Date.parse(x.date), ron: entryRon(x) }))
+    .filter((x) => x.ron != null && x.t >= s && x.t <= e)
+    .sort((a, b) => a.t - b.t);
+  const points = [{ t: s, y: 0 }];
+  let y = 0;
+  for (const x of list) {
+    y += x.ron;
+    points.push({ t: x.t, y });
+  }
+  points.push({ t: e, y });
+  return { points, total: y, count: list.length };
+}
+
+/** Totals for the last `n` months ending with the month of `end`. */
+export function lastMonths(entries, end, n = 6) {
+  const endKey = monthKey(end.toISOString());
+  const d = new Date(end);
+  d.setDate(1);
+  d.setMonth(d.getMonth() - (n - 1));
+  const keys = monthRange(monthKey(d.toISOString()), endKey);
+  const { rows } = costsByPeriod(entries, 'month');
+  const byKey = new Map(rows.map((r) => [r.key, r]));
+  return keys.map((k) => byKey.get(k) || { key: k, total: 0, groups: { fuel: 0, service: 0, expense: 0 } });
+}

@@ -72,6 +72,12 @@
   --color-chart-6: #b9beb8;
   --color-chart-7: #3a3f3a;
   --color-chart-accent: var(--accent);
+  --color-chart-line: var(--ink);
+  --color-bubble-bg: var(--ink);
+  --color-bubble-text: var(--white);
+  --color-hatch: rgba(15, 17, 15, 0.12);
+  --color-col-selected: var(--accent);
+  --color-col-selected-text: var(--accent-ink);
   --color-chart-grid: var(--line);
   --color-chart-text: var(--mute);
   --color-bar-track: var(--tint);
@@ -137,6 +143,8 @@
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;
+  --month-col-height: 140px;
+  --font-size-hero: 44px;
   --content-max-width: 430px;
   --border-width: 1px;
   --switch-width: 48px;

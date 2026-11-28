@@ -1,15 +1,26 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
-import { BarChart, LineChart, Legend, Donut } from '../components/Charts.jsx';
+import { LineChart, Legend, Donut, AreaChart, MonthColumns } from '../components/Charts.jsx';
+import { Avatar } from '../components/Avatar.jsx';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
-import { costsByPeriod, categorySplit, consumptionByYear, fuelTotals, GROUPS, GROUP_LABELS } from '../domain/stats.js';
+import {
+  costsByPeriod,
+  categorySplit,
+  consumptionByYear,
+  GROUPS,
+  GROUP_LABELS,
+  PERIODS,
+  statsEnd,
+  periodStart,
+  cumulativeCost,
+  lastMonths,
+} from '../domain/stats.js';
 import {
   formatMoney,
   formatKm,
   formatConsumption,
-  formatLiters,
   formatNumber,
   formatMonthKey,
   monthShort,
@@ -21,11 +32,46 @@ const GROUP_COLORS = {
   expense: 'var(--color-chart-accent)',
 };
 const SERIES = GROUPS.map((g) => ({ key: g, label: GROUP_LABELS[g], color: GROUP_COLORS[g] }));
+const PERIOD_LABELS = {
+  '1M': 'last month',
+  '3M': 'last 3 months',
+  '6M': 'last 6 months',
+  '1Y': 'last year',
+  ALL: 'all time',
+};
+
+/** 12.3K style axis labels. */
+const compact = (v) => (v >= 1000 ? `${formatNumber(v / 1000, 1, 0)}K` : formatNumber(v, 0));
+
+/** Month labels for spans up to ~14 months, year labels beyond. */
+function timeTicks(points) {
+  if (points.length < 2) return [];
+  const t0 = points[0].t;
+  const t1 = points[points.length - 1].t;
+  const months = (t1 - t0) / (30.4 * 86400000);
+  const out = [];
+  const d = new Date(t0);
+  if (months <= 14) {
+    d.setDate(15);
+    const step = months > 7 ? 2 : 1;
+    for (let i = 0; d.getTime() <= t1; i++) {
+      if (d.getTime() >= t0 && i % step === 0) out.push({ t: d.getTime(), label: monthShort(d.getMonth()) });
+      d.setMonth(d.getMonth() + 1);
+    }
+  } else {
+    d.setMonth(6, 1);
+    for (; d.getTime() <= t1; d.setFullYear(d.getFullYear() + 1)) {
+      if (d.getTime() >= t0) out.push({ t: d.getTime(), label: String(d.getFullYear()) });
+    }
+  }
+  return out;
+}
 
 export function Stats() {
-  const { entries } = useData();
+  const { entries, settings } = useData();
   const [vehicle] = useActiveVehicle();
-  const [period, setPeriod] = useState('year');
+  const [range, setRange] = useState('1Y');
+  const [selMonth, setSelMonth] = useState(null);
 
   const own = useMemo(() => (vehicle ? entries.filter((e) => e.vehicleId === vehicle.id) : []), [entries, vehicle]);
   const s = useMemo(() => {
@@ -36,10 +82,8 @@ export function Stats() {
       overall: overallConsumption(segments),
       byYear: consumptionByYear(segments),
       cost: costOfOwnership(vehicle, own),
-      months: costsByPeriod(own, 'month'),
       years: costsByPeriod(own, 'year'),
       split: categorySplit(own),
-      fuel: fuelTotals(own),
     };
   }, [vehicle, own]);
 
@@ -52,9 +96,12 @@ export function Stats() {
     );
   }
 
-  const { segments, overall, byYear, cost, months, years, split, fuel } = s;
-  const rows = (period === 'year' ? years : months).rows.map((r) => ({ key: r.key, values: r.groups, total: r.total }));
-  const monthlyAvg = months.rows.length ? months.rows.reduce((a, r) => a + r.total, 0) / months.rows.length : null;
+  const { segments, overall, byYear, cost, years, split } = s;
+  const end = statsEnd(vehicle, own);
+  const run = cumulativeCost(own, periodStart(range, end, own), end);
+  const ticks = timeTicks(run.points);
+  const cols = lastMonths(own, end, 6);
+  const month = cols.find((r) => r.key === selMonth) || cols[cols.length - 1];
   const unconverted = cost.unconverted;
 
   const groupTotals = years.rows.reduce(
@@ -78,17 +125,64 @@ export function Stats() {
 
   return (
     <main className="screen">
-      <h1 className="screen-title">Stats</h1>
-      <VehiclePicker sub />
+      <header className="stats-head">
+        <Avatar src={settings.avatar} />
+        <div className="row-main">
+          <VehiclePicker />
+          <span className="muted small">Statistics</span>
+        </div>
+      </header>
 
-      <div className="kpis">
-        <Kpi label="Total cost of ownership" value={formatMoney(cost.total, 'RON', 0)} />
-        <Kpi accent label="Cost per km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} RON/km` : '–'} />
-        <Kpi label="Average consumption" value={formatConsumption(overall.lPer100)} />
-        <Kpi label="Distance driven" value={formatKm(cost.km)} />
-        <Kpi label="Fuel" value={formatMoney(fuel.cost, 'RON', 0)} sub={formatLiters(fuel.liters)} />
-        <Kpi label="Monthly average" value={formatMoney(monthlyAvg, 'RON', 0)} />
-      </div>
+      <section className="stats-hero">
+        <div className="stats-hero-label">Running costs · {PERIOD_LABELS[range]}</div>
+        <div className="stats-hero-value">
+          {formatNumber(run.total, 0)}
+          <small>RON</small>
+        </div>
+        <div className="stats-hero-sub">
+          <span className="stats-hero-pill">{run.count} entries</span>
+          {cost.perKm != null && <span>{formatNumber(cost.perKm, 2, 2)} RON/km</span>}
+          {overall.lPer100 != null && <span>{formatConsumption(overall.lPer100)}</span>}
+        </div>
+        {run.points.length > 2 ? (
+          <AreaChart points={run.points} ticks={ticks} format={compact} />
+        ) : (
+          <p className="empty">No costs in this period.</p>
+        )}
+        <div className="periods" role="group" aria-label="Period">
+          {PERIODS.map((p) => (
+            <button key={p.key} type="button" aria-pressed={range === p.key} onClick={() => setRange(p.key)}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="stat-block">
+        <div className="card-head">
+          <div>
+            <div className="muted small">{formatMonthKey(month.key)}</div>
+            <div className="month-total">
+              {formatNumber(month.total, 0)}
+              <small>RON</small>
+            </div>
+          </div>
+          <span className="muted small">Monthly costs</span>
+        </div>
+        <MonthColumns
+          rows={cols.map((r) => ({ ...r, label: monthShort(Number(r.key.slice(5)) - 1) }))}
+          selected={month.key}
+          onSelect={setSelMonth}
+        />
+        <div className="chips">
+          {SERIES.map((x) => (
+            <span key={x.key} className="tag">
+              <span className="legend-swatch" style={{ background: x.color }} />
+              {x.label} {formatNumber(month.groups[x.key], 0)}
+            </span>
+          ))}
+        </div>
+      </section>
 
       <section className="stat-block">
         <h2 className="section-title">Cost of ownership</h2>
@@ -192,34 +286,13 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <div className="screen-header">
-          <h2 className="section-title">Costs</h2>
-          <div className="segmented">
-            <button type="button" aria-pressed={period === 'month'} onClick={() => setPeriod('month')}>
-              Monthly
-            </button>
-            <button type="button" aria-pressed={period === 'year'} onClick={() => setPeriod('year')}>
-              Yearly
-            </button>
-          </div>
-        </div>
-        {rows.length ? (
+        <h2 className="section-title">By year</h2>
+        {years.rows.length ? (
           <>
-            <BarChart
-              rows={rows}
-              series={SERIES}
-              xLabel={(r) => {
-                if (period === 'year') return r.key;
-                const [y, m] = r.key.split('-');
-                if (rows.length <= 12) return monthShort(Number(m) - 1);
-                return m === '01' ? y : null;
-              }}
-            />
-            <Legend items={SERIES} />
             <table className="table">
               <thead>
                 <tr>
-                  <th>{period === 'year' ? 'Year' : 'Month'}</th>
+                  <th>Year</th>
                   {SERIES.map((x) => (
                     <th key={x.key}>{x.label}</th>
                   ))}
@@ -227,14 +300,14 @@ export function Stats() {
                 </tr>
               </thead>
               <tbody>
-                {rows
+                {years.rows
                   .slice()
                   .reverse()
                   .map((r) => (
                     <tr key={r.key}>
-                      <td>{period === 'year' ? r.key : formatMonthKey(r.key)}</td>
+                      <td>{r.key}</td>
                       {SERIES.map((x) => (
-                        <td key={x.key}>{formatNumber(r.values[x.key], 0)}</td>
+                        <td key={x.key}>{formatNumber(r.groups[x.key], 0)}</td>
                       ))}
                       <td>
                         <strong>{formatNumber(r.total, 0)}</strong>
@@ -275,17 +348,5 @@ export function Stats() {
         )}
       </section>
     </main>
-  );
-}
-
-function Kpi({ label, value, sub, accent = false }) {
-  return (
-    <div className={accent ? 'kpi kpi-accent' : 'kpi'}>
-      <span className="kpi-value">{value}</span>
-      <span className="kpi-label">
-        {label}
-        {sub ? ` · ${sub}` : ''}
-      </span>
-    </div>
   );
 }
