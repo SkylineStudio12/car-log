@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { useRoute, match, navigate, back } from '../router.js';
 import { FUEL_TYPES, FUEL_TYPE_LABELS } from '../domain/enums.js';
 import { formatKm, formatDate, parseDecimal, toInputNumber, toInputDate, fromInputDate } from '../domain/format.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { newId } from '../id.js';
-import { resizePhoto } from '../photo.js';
+import { resizePhoto, imageSize } from '../photo.js';
+
+// The Home photo is ~1170 px wide on a 3x iPhone; below this it looks soft.
+const LOW_RES_WIDTH = 1000;
 import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -166,6 +169,15 @@ function VehicleForm({ id }) {
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [photoError, setPhotoError] = useState(null);
+  const [photoSize, setPhotoSize] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (f.photo) imageSize(f.photo).then((sz) => live && setPhotoSize(sz));
+    else setPhotoSize(null);
+    return () => {
+      live = false;
+    };
+  }, [f.photo]);
   const [, setActive] = useActiveVehicle();
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
 
@@ -239,6 +251,13 @@ function VehicleForm({ id }) {
             </div>
           </div>
           {photoError && <span className="field-error">{photoError}</span>}
+          {f.photo && photoSize && (
+            <span className={photoSize.width < LOW_RES_WIDTH ? 'field-error' : 'field-hint'}>
+              Stored at {photoSize.width} × {photoSize.height} px
+              {photoSize.width < LOW_RES_WIDTH &&
+                '. Low resolution: pick the photo again or a larger one for a sharp Home screen.'}
+            </span>
+          )}
           <Field label="Name" error={errors.name}>
             <TextInput value={f.name} onChange={set('name')} placeholder="e.g. BMW" />
           </Field>
