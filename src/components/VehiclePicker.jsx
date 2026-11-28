@@ -13,12 +13,12 @@ export function VehiclePicker({ sub = false }) {
       className={sub ? 'vehicle-select vehicle-select-sub' : 'vehicle-select'}
       value={vehicle.id}
       onChange={(e) => setActive(e.target.value)}
-      aria-label="Alege mașina"
+      aria-label="Choose vehicle"
     >
       {vehicles.map((v) => (
         <option key={v.id} value={v.id}>
           {v.name}
-          {v.status === 'sold' ? ' (vândută)' : ''}
+          {v.status === 'sold' ? ' (sold)' : ''}
         </option>
       ))}
     </select>

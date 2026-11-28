@@ -23,7 +23,7 @@ test('buildBackup has the documented top-level shape', () => {
 
 test('rejects wrong or missing schemaVersion', () => {
   assert.equal(validateBackup({ ...fixture(), schemaVersion: 2 }).ok, false);
-  assert.match(validateBackup({ ...fixture(), schemaVersion: 2 }).errors[0], /mai nouă/);
+  assert.match(validateBackup({ ...fixture(), schemaVersion: 2 }).errors[0], /newer version/);
   assert.equal(validateBackup({ vehicles: [], entries: [], reminders: [] }).ok, false);
   assert.equal(validateBackup(null).ok, false);
   assert.equal(validateBackup([]).ok, false);
@@ -33,11 +33,11 @@ test('rejects broken structure', () => {
   const f = fixture();
   assert.equal(validateBackup({ ...f, entries: 'x' }).ok, false);
   const badEntry = { ...f, entries: [...f.entries, { ...f.entries[0], id: 'zz', vehicleId: 'nope' }] };
-  assert.match(validateBackup(badEntry).errors.join(), /mașină inexistentă/);
+  assert.match(validateBackup(badEntry).errors.join(), /unknown vehicle/);
   const dup = { ...f, entries: [...f.entries, f.entries[0]] };
-  assert.match(validateBackup(dup).errors.join(), /duplicat/);
+  assert.match(validateBackup(dup).errors.join(), /duplicate id/);
   const badCat = { ...f, entries: [{ ...f.entries[0], type: 'service', category: 'insurance' }] };
-  assert.match(validateBackup(badCat).errors.join(), /categorie/);
+  assert.match(validateBackup(badCat).errors.join(), /category/);
   const badType = { ...f, entries: [{ ...f.entries[0], type: 'trip' }] };
   assert.equal(validateBackup(badType).ok, false);
 });
@@ -48,7 +48,7 @@ test('odometer 0 becomes null with a warning', () => {
   const v = validateBackup({ ...f, entries: [e] });
   assert.equal(v.ok, true);
   assert.equal(v.data.entries[0].odometer, null);
-  assert.match(v.warnings.join(), /kilometraj 0/);
+  assert.match(v.warnings.join(), /odometer 0/);
 });
 
 test('summary counts entries per type and the date range', () => {

@@ -1,7 +1,7 @@
 {
   "name": "Car Log",
   "short_name": "Car Log",
-  "lang": "ro",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -15,7 +15,7 @@ function Screen({ path }) {
   if (error)
     return (
       <main className="screen">
-        <div className="banner banner-warning">Nu pot deschide baza de date: {error}</div>
+        <div className="banner banner-warning">Can't open the database: {error}</div>
       </main>
     );
   if (!ready) return null;
@@ -45,7 +45,7 @@ export function App() {
         <Screen path={path} />
         {applyUpdate && (
           <button type="button" className="update-banner" onClick={applyUpdate}>
-            Actualizare disponibilă. Atinge pentru a reîncărca.
+            Update available. Tap to reload.
           </button>
         )}
         <TabBar path={path} />

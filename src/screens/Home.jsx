@@ -11,10 +11,10 @@ import { costOfOwnership } from '../domain/cost.js';
 import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
 
 const FILTERS = [
-  { key: 'all', label: 'Toate' },
-  { key: 'refuel', label: 'Alimentări' },
+  { key: 'all', label: 'All' },
+  { key: 'refuel', label: 'Refuels' },
   { key: 'service', label: 'Service' },
-  { key: 'expense', label: 'Cheltuieli' },
+  { key: 'expense', label: 'Expenses' },
 ];
 import {
   formatDate,
@@ -51,14 +51,14 @@ export function Home() {
     return (
       <main className="screen">
         <h1 className="screen-title">Car Log</h1>
-        <p className="screen-sub">Nicio mașină încă</p>
+        <p className="screen-sub">No vehicles yet</p>
         <section className="card intro-card">
-          <p>Fiecare plin, fiecare revizie, fiecare leu. Totul într-un singur loc.</p>
+          <p>Every fill-up, every service, every expense. All in one place.</p>
           <a className="btn btn-primary btn-block" href="#/vehicle/new">
-            <Icon name="plus" /> Adaugă o mașină
+            <Icon name="plus" /> Add a vehicle
           </a>
           <a className="btn btn-block" href="#/settings">
-            Importă un backup
+            Import a backup
           </a>
         </section>
       </main>
@@ -77,13 +77,13 @@ export function Home() {
               <VehiclePicker />
               <div className="vehicle-meta">
                 {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
-                {sold && ` · vândută ${formatDate(vehicle.sale?.date)}`}
+                {sold && ` · sold ${formatDate(vehicle.sale?.date)}`}
               </div>
             </div>
             <a
               className="circle circle-action"
               href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
-              aria-label="Detalii mașină"
+              aria-label="Vehicle details"
             >
               <Icon name="arrow" />
             </a>
@@ -94,7 +94,7 @@ export function Home() {
               {formatKm(odo)}
             </span>
             {overall.lPer100 != null && <span className="tag">{formatConsumption(overall.lPer100)}</span>}
-            {cost.perKm != null && <span className="tag">{formatNumber(cost.perKm, 2, 2)} lei/km</span>}
+            {cost.perKm != null && <span className="tag">{formatNumber(cost.perKm, 2, 2)} RON/km</span>}
           </div>
           <div className="photo-panel">
             {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
@@ -107,10 +107,10 @@ export function Home() {
       {!sold && (
         <div className="btn-row">
           <a className="btn btn-primary" href="#/entry/new/refuel">
-            <Icon name="refuel" /> Alimentare
+            <Icon name="refuel" /> Refuel
           </a>
           <button type="button" className="btn btn-light" onClick={() => setChoosing(true)}>
-            <Icon name="plus" /> Altceva
+            <Icon name="plus" /> Other
           </button>
         </div>
       )}
@@ -118,7 +118,7 @@ export function Home() {
       {!sold && <ComingUp vehicle={vehicle} />}
 
       {own.length > 0 && (
-        <div className="tabs" role="group" aria-label="Filtru">
+        <div className="tabs" role="group" aria-label="Filter">
           {FILTERS.map((f) => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
               {f.label}
@@ -128,7 +128,7 @@ export function Home() {
         </div>
       )}
 
-      {own.length === 0 && <p className="empty">Nicio înregistrare încă.</p>}
+      {own.length === 0 && <p className="empty">No entries yet.</p>}
       {groups.map(([key, list]) => (
         <section key={key}>
           <h2 className="month-header">{formatMonthKey(key)}</h2>
@@ -141,7 +141,7 @@ export function Home() {
       ))}
 
       {choosing && (
-        <Dialog title="Adaugă" onClose={() => setChoosing(false)}>
+        <Dialog title="Add" onClose={() => setChoosing(false)}>
           <ul className="list">
             {ENTRY_TYPES.map((t) => (
               <li key={t}>
@@ -173,12 +173,12 @@ function groupByMonth(list) {
 }
 
 export function entryTitle(e) {
-  if (e.type === 'refuel') return [e.brand && brandLabel(e.brand), e.place].filter(Boolean).join(' · ') || 'Alimentare';
+  if (e.type === 'refuel') return [e.brand && brandLabel(e.brand), e.place].filter(Boolean).join(' · ') || 'Refuel';
   if (e.type === 'service' || e.type === 'expense') {
     const cat = e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type];
     return [cat, e.place].filter(Boolean).join(' · ');
   }
-  if (e.type === 'note') return (e.notes || 'Notă').split('\n')[0];
+  if (e.type === 'note') return (e.notes || 'Note').split('\n')[0];
   return ENTRY_TYPE_LABELS[e.type];
 }
 
@@ -190,7 +190,7 @@ function EntryRow({ entry: e, consumption }) {
           e.liters != null && formatLiters(e.liters),
           e.unitPrice != null && formatUnitPrice(e.unitPrice, e.currency),
           consumption != null && formatConsumption(consumption),
-          !e.isFull && 'parțial',
+          !e.isFull && 'partial',
         ]
           .filter(Boolean)
           .join(' · ')

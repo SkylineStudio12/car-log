@@ -11,9 +11,9 @@ import {
   toInputNumber,
 } from '../src/domain/format.js';
 
-test('Romanian number formatting', () => {
+test('number formatting: comma decimals, dot grouping', () => {
   assert.equal(formatNumber(1234.5, 2, 0), '1.234,5');
-  assert.equal(formatMoney(1234.5), '1.234,50\u00a0lei');
+  assert.equal(formatMoney(1234.5), '1.234,50\u00a0RON');
   assert.equal(formatMoney(8500, 'EUR'), '8.500,00\u00a0EUR');
   assert.equal(formatKm(146773), '146.773\u00a0km');
   assert.equal(formatConsumption(6.806), '6,81\u00a0L/100\u00a0km');

@@ -30,11 +30,11 @@ function VehicleList() {
         {v.photo ? <img className="vehicle-photo" src={v.photo} alt="" /> : <div className="vehicle-photo" />}
         <span className="row-main">
           <span className="row-title">
-            {v.name} {active && active.id === v.id && <span className="badge">selectată</span>}
+            {v.name} {active && active.id === v.id && <span className="badge">selected</span>}
           </span>
           <span className="row-sub">
             {[v.make, v.model, v.year].filter(Boolean).join(' · ')}
-            {v.status === 'sold' && v.sale?.date ? ` · vândută ${formatDate(v.sale.date)}` : ''}
+            {v.status === 'sold' && v.sale?.date ? ` · sold ${formatDate(v.sale.date)}` : ''}
           </span>
         </span>
         <span className="row-end small muted">{formatKm(currentOdometer(v, entries))}</span>
@@ -46,23 +46,23 @@ function VehicleList() {
     <main className="screen">
       <header className="screen-header">
         <span />
-        <a className="circle" href="#/vehicle/new" aria-label="Adaugă mașină">
+        <a className="circle" href="#/vehicle/new" aria-label="Add vehicle">
           <Icon name="plus" />
         </a>
       </header>
-      <h1 className="screen-title">Mașini</h1>
-      {vehicles.length === 0 && <p className="empty">Nicio mașină. Adaugă una sau importă un backup din Setări.</p>}
+      <h1 className="screen-title">Vehicles</h1>
+      {vehicles.length === 0 && <p className="empty">No vehicles. Add one or import a backup in Settings.</p>}
       {current.length > 0 && <ul className="list">{current.map(row)}</ul>}
       {sold.length > 0 && (
         <>
-          <h2 className="section-title">Arhivă (vândute)</h2>
+          <h2 className="section-title">Archive (sold)</h2>
           <ul className="list">{sold.map(row)}</ul>
         </>
       )}
       {vehicles.length > 1 && active && (
         <p className="muted small">
-          Mașina afișată pe Acasă se schimbă din cardul de pe Acasă.
-          {current.length === 0 && ' Toate mașinile sunt vândute, sunt afișate din arhivă.'}
+          Switch the vehicle shown on Home from the card on Home.
+          {current.length === 0 && ' All vehicles are sold; they are shown from the archive.'}
         </p>
       )}
     </main>
@@ -103,8 +103,8 @@ function moneyOut(m, errors, key) {
   const price = parseDecimal(m.amount);
   const currency = m.currency || 'RON';
   const rateToRon = currency === 'RON' ? null : parseDecimal(m.rateToRon);
-  if (m.amount && price == null) errors[key] = 'Sumă invalidă.';
-  if (currency !== 'RON' && price != null && rateToRon == null) errors[key] = `Completează cursul ${currency} → RON.`;
+  if (m.amount && price == null) errors[key] = 'Invalid amount.';
+  if (currency !== 'RON' && price != null && rateToRon == null) errors[key] = `Enter the ${currency} → RON rate.`;
   return { price, currency, rateToRon };
 }
 
@@ -116,13 +116,13 @@ function keepDate(original, inputValue) {
 
 function fromForm(f, original) {
   const errors = {};
-  if (!f.name.trim()) errors.name = 'Numele e obligatoriu.';
+  if (!f.name.trim()) errors.name = 'Name is required.';
   const year = f.year ? parseDecimal(f.year) : null;
-  if (f.year && (year == null || year < 1900 || year > 2100)) errors.year = 'An invalid.';
+  if (f.year && (year == null || year < 1900 || year > 2100)) errors.year = 'Invalid year.';
   const purchaseOdometer = f.purchaseOdometer ? parseDecimal(f.purchaseOdometer) : null;
   const saleOdometer = f.saleOdometer ? parseDecimal(f.saleOdometer) : null;
   if (f.sold && purchaseOdometer != null && saleOdometer != null && saleOdometer < purchaseOdometer)
-    errors.saleOdometer = 'Mai mic decât kilometrajul la cumpărare.';
+    errors.saleOdometer = 'Lower than the purchase odometer.';
 
   const purchase = {
     date: keepDate(original?.purchase?.date, f.purchaseDate),
@@ -214,12 +214,12 @@ function VehicleForm({ id }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="circle" aria-label="Înapoi" onClick={() => back('/vehicles')}>
+        <button type="button" className="circle" aria-label="Back" onClick={() => back('/vehicles')}>
           <Icon name="back" />
         </button>
         <span />
       </header>
-      <h1 className="screen-title screen-title-md">{original ? 'Editează mașina' : 'Mașină nouă'}</h1>
+      <h1 className="screen-title screen-title-md">{original ? 'Edit vehicle' : 'New vehicle'}</h1>
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
@@ -227,22 +227,22 @@ function VehicleForm({ id }) {
             {f.photo ? <img className="vehicle-photo" src={f.photo} alt="" /> : <div className="vehicle-photo" />}
             <div className="btn-row">
               <label className="btn btn-small">
-                {f.photo ? 'Schimbă poza' : 'Adaugă poză'}
+                {f.photo ? 'Change photo' : 'Add photo'}
                 <input type="file" accept="image/*" hidden onChange={onPhoto} />
               </label>
               {f.photo && (
                 <button type="button" className="btn btn-small btn-danger" onClick={() => set('photo')(null)}>
-                  Șterge
+                  Delete
                 </button>
               )}
             </div>
           </div>
           {photoError && <span className="field-error">{photoError}</span>}
-          <Field label="Nume" error={errors.name}>
-            <TextInput value={f.name} onChange={set('name')} placeholder="ex. BMW" />
+          <Field label="Name" error={errors.name}>
+            <TextInput value={f.name} onChange={set('name')} placeholder="e.g. BMW" />
           </Field>
           <div className="field-row">
-            <Field label="Marcă">
+            <Field label="Make">
               <TextInput value={f.make} onChange={set('make')} />
             </Field>
             <Field label="Model">
@@ -250,26 +250,26 @@ function VehicleForm({ id }) {
             </Field>
           </div>
           <div className="field-row field-row-3">
-            <Field label="An" error={errors.year}>
+            <Field label="Year" error={errors.year}>
               <NumInput integer value={f.year} onChange={set('year')} />
             </Field>
-            <Field label="Combustibil">
+            <Field label="Fuel">
               <Select
                 value={f.fuelType}
                 onChange={set('fuelType')}
                 options={FUEL_TYPES.map((t) => ({ value: t, label: FUEL_TYPE_LABELS[t] }))}
               />
             </Field>
-            <Field label="Rezervor (L)">
+            <Field label="Tank (L)">
               <NumInput value={f.tankCapacityL} onChange={set('tankCapacityL')} />
             </Field>
           </div>
         </section>
 
-        <h2 className="section-title">Cumpărare</h2>
+        <h2 className="section-title">Purchase</h2>
         <section className="card">
           <div className="field-row">
-            <Field label="Data">
+            <Field label="Date">
               <input
                 className="input"
                 type="date"
@@ -277,12 +277,12 @@ function VehicleForm({ id }) {
                 onChange={(e) => set('purchaseDate')(e.target.value)}
               />
             </Field>
-            <Field label="Kilometraj">
+            <Field label="Odometer">
               <NumInput integer value={f.purchaseOdometer} onChange={set('purchaseOdometer')} />
             </Field>
           </div>
           <MoneyFields
-            label="Preț"
+            label="Price"
             value={f.purchaseMoney}
             onChange={set('purchaseMoney')}
             error={errors.purchaseMoney}
@@ -292,13 +292,13 @@ function VehicleForm({ id }) {
           </Field>
         </section>
 
-        <h2 className="section-title">Vânzare</h2>
+        <h2 className="section-title">Sale</h2>
         <section className="card">
-          <Toggle label="Mașina a fost vândută" checked={f.sold} onChange={toggleSold} />
+          <Toggle label="Vehicle has been sold" checked={f.sold} onChange={toggleSold} />
           {f.sold && (
             <>
               <div className="field-row">
-                <Field label="Data">
+                <Field label="Date">
                   <input
                     className="input"
                     type="date"
@@ -306,16 +306,16 @@ function VehicleForm({ id }) {
                     onChange={(e) => set('saleDate')(e.target.value)}
                   />
                 </Field>
-                <Field label="Kilometraj" error={errors.saleOdometer}>
+                <Field label="Odometer" error={errors.saleOdometer}>
                   <NumInput integer value={f.saleOdometer} onChange={set('saleOdometer')} />
                 </Field>
               </div>
               <Toggle
-                label="Kilometraj estimat"
+                label="Estimated odometer"
                 checked={f.saleOdometerEstimated}
                 onChange={set('saleOdometerEstimated')}
               />
-              <MoneyFields label="Preț" value={f.saleMoney} onChange={set('saleMoney')} error={errors.saleMoney} />
+              <MoneyFields label="Price" value={f.saleMoney} onChange={set('saleMoney')} error={errors.saleMoney} />
               <Field label="Note">
                 <TextArea value={f.saleNotes} onChange={set('saleNotes')} />
               </Field>
@@ -324,27 +324,26 @@ function VehicleForm({ id }) {
         </section>
 
         <button type="submit" className="btn btn-primary btn-block">
-          Salvează
+          Save
         </button>
         {original && (
           <button type="button" className="btn btn-danger btn-block" onClick={() => setConfirmDelete(true)}>
-            Șterge mașina
+            Delete vehicle
           </button>
         )}
       </form>
 
       {confirmDelete && (
-        <Dialog title="Ștergi mașina?" onClose={() => setConfirmDelete(false)}>
+        <Dialog title="Delete vehicle?" onClose={() => setConfirmDelete(false)}>
           <p>
-            Se șterg „{original.name}” și toate cele {entryCount} înregistrări ale ei. Nu se poate anula, decât din
-            backup.
+            Deletes “{original.name}” and all its {entryCount} entries. This can only be undone from a backup.
           </p>
           <div className="btn-row">
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
-              Anulează
+              Cancel
             </button>
             <button type="button" className="btn btn-primary" onClick={remove}>
-              Șterge
+              Delete
             </button>
           </div>
         </Dialog>
@@ -356,9 +355,9 @@ function VehicleForm({ id }) {
 function NotFound() {
   return (
     <main className="screen">
-      <p className="empty">Mașina nu există.</p>
+      <p className="empty">Vehicle not found.</p>
       <a className="btn" href="#/vehicles">
-        Înapoi la mașini
+        Back to vehicles
       </a>
     </main>
   );

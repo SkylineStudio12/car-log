@@ -44,47 +44,47 @@ export function validateBackup(raw) {
     if (errors.length < 30) errors.push(m);
   };
 
-  if (!isObj(raw)) return { ok: false, errors: ['Fișierul nu conține un obiect JSON.'], warnings };
+  if (!isObj(raw)) return { ok: false, errors: ['The file does not contain a JSON object.'], warnings };
   if (raw.schemaVersion !== SCHEMA_VERSION) {
     const msg =
       typeof raw.schemaVersion === 'number' && raw.schemaVersion > SCHEMA_VERSION
-        ? `Fișierul e dintr-o versiune mai nouă (schemaVersion ${raw.schemaVersion}). Actualizează aplicația.`
-        : `schemaVersion lipsă sau necunoscut (${JSON.stringify(raw.schemaVersion)}), aștept ${SCHEMA_VERSION}.`;
+        ? `The file is from a newer version (schemaVersion ${raw.schemaVersion}). Update the app.`
+        : `Missing or unknown schemaVersion (${JSON.stringify(raw.schemaVersion)}), expected ${SCHEMA_VERSION}.`;
     return { ok: false, errors: [msg], warnings };
   }
   for (const k of ['vehicles', 'entries', 'reminders']) {
-    if (!Array.isArray(raw[k])) err(`Lipsește lista „${k}”.`);
+    if (!Array.isArray(raw[k])) err(`Missing list "${k}".`);
   }
-  if (raw.settings != null && !isObj(raw.settings)) err('„settings” nu e un obiect.');
+  if (raw.settings != null && !isObj(raw.settings)) err('"settings" is not an object.');
   if (errors.length) return { ok: false, errors, warnings };
 
   // Vehicles
   const vehicleIds = new Set();
   const vehicles = raw.vehicles.map((v, i) => {
-    const at = `Mașina #${i + 1}`;
-    if (!isObj(v)) return (err(`${at}: nu e un obiect.`), v);
-    if (!isStr(v.id)) err(`${at}: id lipsă.`);
-    else if (vehicleIds.has(v.id)) err(`${at}: id duplicat „${v.id}”.`);
+    const at = `Vehicle #${i + 1}`;
+    if (!isObj(v)) return (err(`${at}: not an object.`), v);
+    if (!isStr(v.id)) err(`${at}: missing id.`);
+    else if (vehicleIds.has(v.id)) err(`${at}: duplicate id "${v.id}".`);
     else vehicleIds.add(v.id);
-    if (!isStr(v.name)) err(`${at}: nume lipsă.`);
-    if (v.fuelType != null && !FUEL_TYPES.includes(v.fuelType)) err(`${at}: fuelType necunoscut „${v.fuelType}”.`);
-    if (!VEHICLE_STATUSES.includes(v.status)) err(`${at}: status necunoscut „${v.status}”.`);
-    for (const k of ['year', 'tankCapacityL']) if (!isNumOrNull(v[k])) err(`${at}: ${k} nu e număr.`);
+    if (!isStr(v.name)) err(`${at}: missing name.`);
+    if (v.fuelType != null && !FUEL_TYPES.includes(v.fuelType)) err(`${at}: unknown fuelType "${v.fuelType}".`);
+    if (!VEHICLE_STATUSES.includes(v.status)) err(`${at}: unknown status "${v.status}".`);
+    for (const k of ['year', 'tankCapacityL']) if (!isNumOrNull(v[k])) err(`${at}: ${k} is not a number.`);
     for (const part of ['purchase', 'sale']) {
       const p = v[part];
       if (p == null) continue;
       if (!isObj(p)) {
-        err(`${at}: ${part} nu e un obiect.`);
+        err(`${at}: ${part} is not an object.`);
         continue;
       }
-      if (!isDateOrNull(p.date)) err(`${at}: ${part}.date invalid.`);
+      if (!isDateOrNull(p.date)) err(`${at}: invalid ${part}.date.`);
       for (const k of ['price', 'rateToRon', 'odometer'])
-        if (!isNumOrNull(p[k])) err(`${at}: ${part}.${k} nu e număr.`);
+        if (!isNumOrNull(p[k])) err(`${at}: ${part}.${k} is not a number.`);
       if (p.currency != null && p.currency !== 'RON' && p.price != null && p.rateToRon == null)
-        warnings.push(`${v.name || at}: ${part} în ${p.currency} fără curs, nu intră în costuri.`);
+        warnings.push(`${v.name || at}: ${part} in ${p.currency} has no rate, left out of costs.`);
     }
     if (v.photo != null && !(typeof v.photo === 'string' && v.photo.startsWith('data:image/')))
-      err(`${at}: photo trebuie să fie data URL.`);
+      err(`${at}: photo must be a data URL.`);
     return {
       ...v,
       fuelType: v.fuelType ?? null,
@@ -100,21 +100,21 @@ export function validateBackup(raw) {
   let zeroOdo = 0;
   let unconverted = 0;
   const entries = raw.entries.map((e, i) => {
-    const at = `Înregistrarea #${i + 1}`;
-    if (!isObj(e)) return (err(`${at}: nu e un obiect.`), e);
-    if (!isStr(e.id)) err(`${at}: id lipsă.`);
-    else if (entryIds.has(e.id)) err(`${at}: id duplicat „${e.id}”.`);
+    const at = `Entry #${i + 1}`;
+    if (!isObj(e)) return (err(`${at}: not an object.`), e);
+    if (!isStr(e.id)) err(`${at}: missing id.`);
+    else if (entryIds.has(e.id)) err(`${at}: duplicate id "${e.id}".`);
     else entryIds.add(e.id);
-    if (!vehicleIds.has(e.vehicleId)) err(`${at}: mașină inexistentă „${e.vehicleId}”.`);
-    if (!ENTRY_TYPES.includes(e.type)) err(`${at}: tip necunoscut „${e.type}”.`);
-    if (!isDate(e.date)) err(`${at}: dată invalidă.`);
+    if (!vehicleIds.has(e.vehicleId)) err(`${at}: unknown vehicle "${e.vehicleId}".`);
+    if (!ENTRY_TYPES.includes(e.type)) err(`${at}: unknown type "${e.type}".`);
+    if (!isDate(e.date)) err(`${at}: invalid date.`);
     for (const k of ['odometer', 'amount', 'rateToRon', 'liters', 'unitPrice'])
-      if (!isNumOrNull(e[k])) err(`${at}: ${k} nu e număr.`);
+      if (!isNumOrNull(e[k])) err(`${at}: ${k} is not a number.`);
     if (e.category != null && !categoriesFor(e.type).includes(e.category))
-      err(`${at}: categorie „${e.category}” invalidă pentru ${e.type}.`);
+      err(`${at}: category "${e.category}" is not valid for ${e.type}.`);
     if (e.brand != null && (e.type !== 'refuel' || !BRANDS.includes(e.brand)))
-      err(`${at}: brand „${e.brand}” invalid.`);
-    if (e.source != null && !ENTRY_SOURCES.includes(e.source)) err(`${at}: source „${e.source}” invalid.`);
+      err(`${at}: invalid brand "${e.brand}".`);
+    if (e.source != null && !ENTRY_SOURCES.includes(e.source)) err(`${at}: invalid source "${e.source}".`);
     const currency = e.currency || 'RON';
     if (currency !== 'RON' && e.amount != null && e.rateToRon == null) unconverted++;
     let odometer = e.odometer ?? null;
@@ -146,19 +146,19 @@ export function validateBackup(raw) {
     }
     return out;
   });
-  if (zeroOdo) warnings.push(`${zeroOdo} înregistrări cu kilometraj 0 vor fi importate cu kilometraj necunoscut.`);
-  if (unconverted) warnings.push(`${unconverted} sume în altă monedă fără curs, nu intră în costuri.`);
+  if (zeroOdo) warnings.push(`${zeroOdo} entries with odometer 0 will be imported with an unknown odometer.`);
+  if (unconverted) warnings.push(`${unconverted} amounts in another currency have no rate and are left out of costs.`);
 
   // Reminders
   const reminders = raw.reminders.map((r, i) => {
-    const at = `Mementoul #${i + 1}`;
-    if (!isObj(r)) return (err(`${at}: nu e un obiect.`), r);
-    if (!isStr(r.id)) err(`${at}: id lipsă.`);
-    if (!vehicleIds.has(r.vehicleId)) err(`${at}: mașină inexistentă „${r.vehicleId}”.`);
-    if (!isStr(r.title)) err(`${at}: titlu lipsă.`);
+    const at = `Reminder #${i + 1}`;
+    if (!isObj(r)) return (err(`${at}: not an object.`), r);
+    if (!isStr(r.id)) err(`${at}: missing id.`);
+    if (!vehicleIds.has(r.vehicleId)) err(`${at}: unknown vehicle "${r.vehicleId}".`);
+    if (!isStr(r.title)) err(`${at}: missing title.`);
     for (const k of ['intervalKm', 'intervalMonths', 'lastDoneOdometer'])
-      if (!isNumOrNull(r[k])) err(`${at}: ${k} nu e număr.`);
-    if (!isDateOrNull(r.lastDoneDate)) err(`${at}: lastDoneDate invalid.`);
+      if (!isNumOrNull(r[k])) err(`${at}: ${k} is not a number.`);
+    if (!isDateOrNull(r.lastDoneDate)) err(`${at}: invalid lastDoneDate.`);
     return {
       id: r.id,
       vehicleId: r.vehicleId,

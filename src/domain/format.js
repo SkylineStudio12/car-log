@@ -1,4 +1,5 @@
-// Romanian formatting: comma decimal separator, dot grouping, dd.mm.yyyy.
+// Number and date formatting: comma decimal separator, dot grouping, dd.mm.yyyy
+// (Romanian conventions, kept with the English UI).
 // Units are joined with a no-break space so values never wrap mid-number.
 const NBSP = '\u00a0';
 const nf = new Map();
@@ -20,7 +21,7 @@ export const formatUnitPrice = (n, currency = 'RON') =>
   n == null ? '–' : `${formatNumber(n, 3, 2)}${NBSP}${currencyLabel(currency)}/L`;
 
 export function currencyLabel(c) {
-  return c === 'RON' ? 'lei' : c;
+  return c;
 }
 
 export function formatMoney(n, currency = 'RON', decimals = 2) {
@@ -46,24 +47,24 @@ export function formatTime(iso) {
 export const formatDateTime = (iso) => (iso ? `${formatDate(iso)} ${formatTime(iso)}` : '–');
 
 const MONTHS = [
-  'ianuarie',
-  'februarie',
-  'martie',
-  'aprilie',
-  'mai',
-  'iunie',
-  'iulie',
-  'august',
-  'septembrie',
-  'octombrie',
-  'noiembrie',
-  'decembrie',
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
 ];
-const MONTHS_SHORT = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export const monthName = (m) => MONTHS[m];
 export const monthShort = (m) => MONTHS_SHORT[m];
 
-/** "noiembrie 2026" from "2026-11". */
+/** "November 2026" from "2026-11". */
 export function formatMonthKey(key) {
   const [y, m] = key.split('-').map(Number);
   return `${MONTHS[m - 1]} ${y}`;
@@ -105,7 +106,7 @@ export function parseDecimal(input) {
   if (input == null) return null;
   let s = String(input).trim().replace(/\s/g, '');
   if (!s) return null;
-  // A comma means Romanian input: dots are grouping. Without a comma, a dot is
+  // A comma means comma-decimal input: dots are grouping. Without a comma, a dot is
   // the decimal separator ("5.89" from an English keyboard).
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
   const n = Number(s);

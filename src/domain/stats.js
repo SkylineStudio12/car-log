@@ -4,7 +4,7 @@ import { entryRon } from './money.js';
 import { CATEGORY_LABELS } from './enums.js';
 
 export const GROUPS = ['fuel', 'service', 'expense'];
-export const GROUP_LABELS = { fuel: 'Combustibil', service: 'Service', expense: 'Cheltuieli' };
+export const GROUP_LABELS = { fuel: 'Fuel', service: 'Service', expense: 'Expenses' };
 
 const pad = (n) => String(n).padStart(2, '0');
 export const monthKey = (iso) => {
@@ -20,10 +20,10 @@ export function categoryKey(e) {
 }
 
 export function categoryLabel(key) {
-  if (key === 'fuel') return 'Combustibil';
+  if (key === 'fuel') return 'Fuel';
   const [type, cat] = key.split(':');
   const base = CATEGORY_LABELS[cat] || cat;
-  return cat === 'other' ? `${base} (${type === 'service' ? 'service' : 'cheltuieli'})` : base;
+  return cat === 'other' ? `${base} (${type === 'service' ? 'service' : 'expenses'})` : base;
 }
 
 const groupOf = (e) => (e.type === 'refuel' ? 'fuel' : e.type);

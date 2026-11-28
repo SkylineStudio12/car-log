@@ -46,8 +46,8 @@ export function Stats() {
   if (!vehicle) {
     return (
       <main className="screen">
-        <h1 className="screen-title">Statistici</h1>
-        <p className="empty">Nicio mașină.</p>
+        <h1 className="screen-title">Stats</h1>
+        <p className="empty">No vehicles.</p>
       </main>
     );
   }
@@ -67,10 +67,10 @@ export function Stats() {
   );
   const depreciation = cost.purchaseRon - cost.saleRon;
   const donut = [
-    { label: 'Depreciere', value: Math.max(0, depreciation), color: 'var(--color-chart-3)' },
-    { label: 'Combustibil', value: groupTotals.fuel, color: 'var(--color-chart-1)' },
+    { label: 'Depreciation', value: Math.max(0, depreciation), color: 'var(--color-chart-3)' },
+    { label: 'Fuel', value: groupTotals.fuel, color: 'var(--color-chart-1)' },
     { label: 'Service', value: groupTotals.service, color: 'var(--color-chart-2)' },
-    { label: 'Cheltuieli', value: groupTotals.expense, color: 'var(--color-chart-accent)' },
+    { label: 'Expenses', value: groupTotals.expense, color: 'var(--color-chart-accent)' },
   ].filter((d) => d.value > 0);
 
   const linePoints = segments.map((x) => ({ t: Date.parse(x.endDate), y: x.lPer100 }));
@@ -78,24 +78,24 @@ export function Stats() {
 
   return (
     <main className="screen">
-      <h1 className="screen-title">Statistici</h1>
+      <h1 className="screen-title">Stats</h1>
       <VehiclePicker sub />
 
       <div className="kpis">
-        <Kpi label="Cost total de deținere" value={formatMoney(cost.total, 'RON', 0)} />
-        <Kpi accent label="Cost pe km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} lei/km` : '–'} />
-        <Kpi label="Consum mediu" value={formatConsumption(overall.lPer100)} />
-        <Kpi label="Km parcurși" value={formatKm(cost.km)} />
-        <Kpi label="Combustibil" value={formatMoney(fuel.cost, 'RON', 0)} sub={formatLiters(fuel.liters)} />
-        <Kpi label="Medie lunară" value={formatMoney(monthlyAvg, 'RON', 0)} />
+        <Kpi label="Total cost of ownership" value={formatMoney(cost.total, 'RON', 0)} />
+        <Kpi accent label="Cost per km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} RON/km` : '–'} />
+        <Kpi label="Average consumption" value={formatConsumption(overall.lPer100)} />
+        <Kpi label="Distance driven" value={formatKm(cost.km)} />
+        <Kpi label="Fuel" value={formatMoney(fuel.cost, 'RON', 0)} sub={formatLiters(fuel.liters)} />
+        <Kpi label="Monthly average" value={formatMoney(monthlyAvg, 'RON', 0)} />
       </div>
 
       <section className="stat-block">
-        <h2 className="section-title">Cost de deținere</h2>
+        <h2 className="section-title">Cost of ownership</h2>
         <div className="donut-wrap">
           <Donut segments={donut}>
             <span className="donut-value">{formatNumber(cost.total, 0)}</span>
-            <span className="donut-label">lei total</span>
+            <span className="donut-label">RON total</span>
           </Donut>
           <div className="chips">
             {donut.map((d) => (
@@ -109,17 +109,17 @@ export function Stats() {
         <table className="table">
           <tbody>
             <tr>
-              <td>Preț cumpărare</td>
+              <td>Purchase price</td>
               <td>{formatMoney(cost.purchaseRon)}</td>
             </tr>
             {vehicle.status === 'sold' && (
               <tr>
-                <td>Preț vânzare</td>
+                <td>Sale price</td>
                 <td>−{formatMoney(cost.saleRon)}</td>
               </tr>
             )}
             <tr>
-              <td>Toate înregistrările</td>
+              <td>All entries</td>
               <td>{formatMoney(cost.entriesRon)}</td>
             </tr>
             <tr>
@@ -131,34 +131,36 @@ export function Stats() {
               </td>
             </tr>
             <tr>
-              <td>Km ({vehicle.status === 'sold' ? 'vânzare' : 'actual'} − cumpărare)</td>
+              <td>Km ({vehicle.status === 'sold' ? 'sale' : 'current'} − purchase)</td>
               <td>{formatKm(cost.km)}</td>
             </tr>
           </tbody>
         </table>
-        {unconverted > 0 && <p className="field-error">{unconverted} sume în altă monedă fără curs nu sunt incluse.</p>}
+        {unconverted > 0 && (
+          <p className="field-error">{unconverted} amounts in another currency without a rate are not included.</p>
+        )}
         {vehicle.purchase?.odometer == null && (
-          <p className="muted small">Completează kilometrajul la cumpărare pentru costul pe km.</p>
+          <p className="muted small">Enter the purchase odometer to get the cost per km.</p>
         )}
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">Consum (plin la plin)</h2>
+        <h2 className="section-title">Consumption (full to full)</h2>
         {linePoints.length ? (
           <>
             <LineChart points={linePoints} reference={overall.lPer100} xTicks={yearTicks} />
             <Legend
               items={[
-                { label: 'Fiecare plin', color: 'var(--color-chart-1)' },
-                { label: `Media ${formatConsumption(overall.lPer100)}`, color: 'var(--color-chart-5)' },
+                { label: 'Each full tank', color: 'var(--color-chart-1)' },
+                { label: `Average ${formatConsumption(overall.lPer100)}`, color: 'var(--color-chart-5)' },
               ]}
             />
             <table className="table">
               <thead>
                 <tr>
-                  <th>An</th>
+                  <th>Year</th>
                   <th>Km</th>
-                  <th>Litri</th>
+                  <th>Liters</th>
                   <th>L/100 km</th>
                 </tr>
               </thead>
@@ -185,19 +187,19 @@ export function Stats() {
             </table>
           </>
         ) : (
-          <p className="muted small">Ai nevoie de cel puțin două plinuri cu kilometraj.</p>
+          <p className="muted small">You need at least two full tanks with an odometer reading.</p>
         )}
       </section>
 
       <section className="stat-block">
         <div className="screen-header">
-          <h2 className="section-title">Costuri</h2>
+          <h2 className="section-title">Costs</h2>
           <div className="segmented">
             <button type="button" aria-pressed={period === 'month'} onClick={() => setPeriod('month')}>
-              Lunar
+              Monthly
             </button>
             <button type="button" aria-pressed={period === 'year'} onClick={() => setPeriod('year')}>
-              Anual
+              Yearly
             </button>
           </div>
         </div>
@@ -217,7 +219,7 @@ export function Stats() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>{period === 'year' ? 'An' : 'Lună'}</th>
+                  <th>{period === 'year' ? 'Year' : 'Month'}</th>
                   {SERIES.map((x) => (
                     <th key={x.key}>{x.label}</th>
                   ))}
@@ -241,15 +243,15 @@ export function Stats() {
                   ))}
               </tbody>
             </table>
-            <p className="muted small">Sume în lei. Prețul de cumpărare și vânzare nu sunt incluse aici.</p>
+            <p className="muted small">Amounts in RON. Purchase and sale prices are not included here.</p>
           </>
         ) : (
-          <p className="muted small">Nicio cheltuială încă.</p>
+          <p className="muted small">No expenses yet.</p>
         )}
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">Pe categorii</h2>
+        <h2 className="section-title">By category</h2>
         {split.length ? (
           <ul className="bars">
             {split.map((c, i) => (
@@ -269,7 +271,7 @@ export function Stats() {
             ))}
           </ul>
         ) : (
-          <p className="muted small">Nicio cheltuială încă.</p>
+          <p className="muted small">No expenses yet.</p>
         )}
       </section>
     </main>
