@@ -376,81 +376,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Vehicle card (Home) ---------- */
-.stack {
-  position: relative;
-  padding-top: var(--space-3);
-}
-
-/* Cards peeking out behind the vehicle card when there are more vehicles. */
-.stack-more::before,
-.stack-more::after {
-  content: '';
-  position: absolute;
-  left: var(--space-5);
-  right: var(--space-5);
-  top: 0;
-  height: var(--space-6);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--color-surface);
-  opacity: 0.6;
-}
-
-.stack-more::after {
-  left: var(--space-3);
-  right: var(--space-3);
-  top: calc(var(--space-3) / 2);
-  opacity: 0.8;
-}
-
-.vehicle-card {
-  position: relative;
-  z-index: 1;
-  background: var(--color-surface);
-  border-radius: var(--radius-xl);
-  padding: var(--space-5) var(--space-3) var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  box-shadow: var(--shadow-card);
-}
-
-.vehicle-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: 0 var(--space-3);
-}
-
-.vehicle-title {
-  font-family: var(--font-display);
-  font-size: var(--font-size-card-title);
-  font-weight: var(--font-weight-display);
-  letter-spacing: var(--letter-display);
-  line-height: 1.15;
-  min-width: 0;
-}
-
-.vehicle-title sup {
-  font-size: var(--font-size-sm);
-  letter-spacing: 0;
-  margin-left: var(--space-1);
-  vertical-align: super;
-}
-
 .vehicle-meta {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-light);
   color: var(--color-text-muted);
   margin-top: var(--space-1);
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0 var(--space-1);
 }
 
 .tag {
@@ -460,33 +390,6 @@
   color: var(--color-tag-text);
   font-size: var(--font-size-xs);
   white-space: nowrap;
-}
-
-.photo-panel {
-  position: relative;
-  height: var(--photo-panel-height);
-  border-radius: var(--radius-lg);
-  background: var(--color-photo-bg);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-chart-3);
-}
-
-.photo-panel img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.photo-panel svg {
-  width: 35%;
-  height: 35%;
-}
-
-.vehicle-sold .photo-panel img {
-  filter: grayscale(1);
 }
 
 /* ---------- Tabs with counts ---------- */
@@ -1130,38 +1033,81 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   line-height: 1.5;
 }
 
-/* Vehicle card: photo fills the card, name and stats on a frosted panel. */
-.vehicle-card {
-  padding: var(--space-2);
+/* Vehicle hero: the photo sits directly on the page, full width, fading
+   into the page color at the top and bottom; the frosted panel overlaps its
+   lower edge at content width. */
+.vehicle-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
-.photo-hero {
-  height: var(--photo-hero-height);
-  border-radius: calc(var(--radius-xl) - var(--space-2));
-  align-items: flex-start;
-  padding-top: var(--space-6);
+.vehicle-hero-photo {
+  position: relative;
+  margin: calc(var(--space-5) * -1 - env(safe-area-inset-top)) calc(var(--pad) * -1) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-chart-3);
 }
 
-.photo-hero > svg {
+.vehicle-hero-photo img {
+  /* Full width at the photo's own ratio, so the whole car shows and the
+     fades sit on the photo's edges. Tall photos are capped and cropped. */
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: var(--photo-hero-max-height);
+  object-fit: cover;
+  object-position: center var(--photo-hero-focus);
+}
+
+/* No photo: a placeholder area with the car icon. */
+.vehicle-hero-empty {
+  height: calc(var(--photo-hero-height) + env(safe-area-inset-top));
+}
+
+.vehicle-hero-photo > svg {
   width: 30%;
   height: 30%;
+  margin-top: env(safe-area-inset-top);
 }
 
-.photo-hero > img {
+.vehicle-sold .vehicle-hero-photo img {
+  filter: grayscale(1);
+}
+
+/* Fades into the page color */
+.vehicle-hero-photo::before,
+.vehicle-hero-photo::after {
+  content: '';
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  /* Landscape area above the panel: a side-view car shows whole, and the
-     frosted panel overlaps its lower edge. */
-  height: var(--photo-hero-image-share);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.vehicle-hero-photo::before {
+  top: 0;
+  height: var(--photo-fade-top);
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
+}
+
+.vehicle-hero-photo::after {
+  bottom: 0;
+  height: var(--photo-fade-bottom);
+  background: linear-gradient(0deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
+}
+
+.vehicle-hero .photo-glass {
+  z-index: 2;
+  margin-top: calc(var(--photo-glass-overlap) * -1);
 }
 
 .photo-glass {
-  position: absolute;
-  left: var(--space-2);
-  right: var(--space-2);
-  bottom: var(--space-2);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
