@@ -7,6 +7,24 @@ Personal car log PWA, used from the iPhone home screen. Local-only (IndexedDB), 
 ## Privacy
 Never commit real data. Fixtures under `test/fixtures/` are synthetic. Backup files and anything under `data/` are gitignored.
 
+## Structure
+```
+src/domain/     pure functions: consumption, cost, stats, reminders, formatting, enums
+src/db/         IndexedDB schema and wrapper (idb), backup build/validate/summary
+src/screens/    Home, EntryForm, Stats, Reminders, Vehicles, Settings
+src/components/ tab bar, fields, charts (SVG), dialogs, banners
+src/styles/     tokens.css (all colors, spacing, radii, type sizes), base.css, app.css
+src/sw.js       service worker template
+scripts/        build, render gate, local server
+test/           node:test unit tests, synthetic fixture and its generator
+```
+
+## Restyling
+Every visual value is a CSS custom property in `src/styles/tokens.css`. Components only reference tokens.
+
+## Render gate
+`scripts/render-gate.mjs` fills a fake IndexedDB with `test/fixtures/synthetic.json`, runs the built bundle in jsdom and requires more than 15,000 chars of rendered HTML and at least 40 timeline rows. The Home timeline of the fixture's active vehicle renders ~39,000 chars; a crash renders 0 and an empty timeline ~2,600. The script has the full reasoning.
+
 ## Develop
 ```
 npm ci
