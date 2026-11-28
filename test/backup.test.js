@@ -17,7 +17,7 @@ test('buildBackup has the documented top-level shape', () => {
   assert.deepEqual(Object.keys(b), ['schemaVersion', 'exportedAt', 'vehicles', 'entries', 'reminders', 'settings']);
   assert.equal(b.schemaVersion, 1);
   assert.equal(b.exportedAt, '2026-11-28T09:00:00+02:00');
-  assert.deepEqual(b.settings, { baseCurrency: 'RON', lastBackupAt: null });
+  assert.deepEqual(b.settings, { baseCurrency: 'RON', lastBackupAt: null, avatar: null });
   assert.equal(backupFileName(new Date('2026-11-28T07:00:00Z')), 'car-log-backup-2026-11-28.json');
 });
 
@@ -59,4 +59,10 @@ test('summary counts entries per type and the date range', () => {
   assert.equal(s.byType.note, 1);
   assert.equal(s.from, '2022-01-11T10:00:00+02:00');
   assert.equal(s.byType.refuel + s.byType.service + s.byType.expense + s.byType.odometer + s.byType.note, 73);
+});
+
+test('settings.avatar must be a data URL when present', () => {
+  const f = fixture();
+  assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'data:image/jpeg;base64,AAAA' } }).ok, true);
+  assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'https://example.com/a.jpg' } }).ok, false);
 });

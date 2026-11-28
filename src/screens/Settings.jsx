@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useData } from '../store.jsx';
-import { buildBackup, backupFileName, validateBackup, summarize } from '../db/backup.js';
+import { validateBackup, summarize } from '../db/backup.js';
 import { isPersisted } from '../db/db.js';
-import { shareFile } from '../share.js';
-import { formatDate, formatDateTime, toIsoLocal } from '../domain/format.js';
+import { exportBackup } from '../backupExport.js';
+import { formatDate, formatDateTime } from '../domain/format.js';
 import { ENTRY_TYPES, ENTRY_TYPE_LABELS } from '../domain/enums.js';
 import { buildId } from '../sw-register.js';
 import { Dialog } from '../components/Dialog.jsx';
+import { Avatar } from '../components/Avatar.jsx';
+import { resizePhoto, AVATAR_MAX } from '../photo.js';
 
 export function Settings() {
   const data = useData();
@@ -20,19 +22,20 @@ export function Settings() {
     isPersisted().then(setPersisted);
   }, []);
 
-  async function exportBackup() {
-    // Built synchronously from in-memory data so the share sheet opens within
-    // the tap gesture.
-    const now = new Date();
-    const json = JSON.stringify(
-      buildBackup({ vehicles, entries, reminders, settings: { ...settings, lastBackupAt: toIsoLocal(now) } }, now),
-      null,
-      2,
-    );
-    const result = await shareFile(json, backupFileName(now));
-    if (result === 'cancelled') return;
-    await data.saveSettings({ lastBackupAt: toIsoLocal(now) });
-    setMessage(result === 'shared' ? 'Backup saved.' : 'Backup downloaded.');
+  async function onAvatar(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      await data.saveSettings({ avatar: await resizePhoto(file, AVATAR_MAX) });
+    } catch (err) {
+      setMessage(err.message);
+    }
+  }
+
+  async function onExport() {
+    const result = await exportBackup(data);
+    if (result !== 'cancelled') setMessage(result === 'shared' ? 'Backup saved.' : 'Backup downloaded.');
   }
 
   async function onFile(e) {
@@ -71,13 +74,35 @@ export function Settings() {
         </div>
       )}
 
+      <h2 className="section-title">Profile</h2>
+      <section className="card">
+        <div className="vehicle-header">
+          <Avatar src={settings.avatar} className="avatar-lg" />
+          <div className="btn-row">
+            <label className="btn btn-small">
+              {settings.avatar ? 'Change photo' : 'Add photo'}
+              <input type="file" accept="image/*" hidden onChange={onAvatar} />
+            </label>
+            {settings.avatar && (
+              <button
+                type="button"
+                className="btn btn-small btn-danger"
+                onClick={() => data.saveSettings({ avatar: null })}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
       <h2 className="section-title">Backup</h2>
       <section className="card">
         <div>
-          <div>Ultimul backup</div>
+          <div>Last backup</div>
           <div className="muted small">{settings.lastBackupAt ? formatDateTime(settings.lastBackupAt) : 'Never'}</div>
         </div>
-        <button type="button" className="btn btn-primary btn-block" onClick={exportBackup}>
+        <button type="button" className="btn btn-primary btn-block" onClick={onExport}>
           Export backup
         </button>
         <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
