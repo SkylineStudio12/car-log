@@ -19,6 +19,7 @@
 
   /* ---------- Color ---------- */
   --color-bg: var(--paper);
+  --color-bg-transparent: rgba(242, 243, 241, 0);
   --color-surface: var(--white);
   --color-surface-muted: var(--tint);
   --color-text: var(--ink);
@@ -127,9 +128,12 @@
   --focus-ring-width: 2px;
   --disabled-opacity: 0.45;
   --photo-size: 72px;
-  --photo-panel-height: 200px;
-  --photo-hero-height: 340px;
-  --photo-hero-image-share: 70%;
+  --photo-hero-height: 220px;
+  --photo-hero-max-height: 60vh;
+  --photo-hero-focus: 60%;
+  --photo-fade-top: 30%;
+  --photo-fade-bottom: 30%;
+  --photo-glass-overlap: 40px;
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;
