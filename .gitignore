@@ -14,3 +14,7 @@ mycar-*.json
 !.prettierrc
 !test/fixtures/*.json
 !public/*.webmanifest
+
+# Stray screenshots from local checks (app icons live in public/)
+/*.png
+/*.jpg

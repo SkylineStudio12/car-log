@@ -49,6 +49,7 @@ Expense: insurance, tax, itp, vignette, parts, accessories, other
 ## Settings
 - `baseCurrency` (RON; fixed to RON in v1 and shown read-only, because only `rateToRon` is stored)
 - `lastBackupAt` (drives the "backup older than 14 days" banner)
+- `avatar` (optional, JPEG data URL string, resized to max 256 px; shown on Home; included in the backup as-is)
 
 ## Backup file
 `{ schemaVersion, exportedAt, vehicles, entries, reminders, settings }`

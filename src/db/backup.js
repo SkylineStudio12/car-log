@@ -56,6 +56,9 @@ export function validateBackup(raw) {
     if (!Array.isArray(raw[k])) err(`Missing list "${k}".`);
   }
   if (raw.settings != null && !isObj(raw.settings)) err('"settings" is not an object.');
+  const avatar = raw.settings && raw.settings.avatar;
+  if (avatar != null && !(typeof avatar === 'string' && avatar.startsWith('data:image/')))
+    err('settings.avatar must be a data URL.');
   if (errors.length) return { ok: false, errors, warnings };
 
   // Vehicles

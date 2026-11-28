@@ -3,6 +3,8 @@
 // 1600 px covers the full-width photo panel at 3x on iPhone (~1050 px wide)
 // with room for cropping; a typical result is 150-400 KB.
 export const PHOTO_MAX = 1600;
+// Profile photo: shown at most ~48 pt, so 256 px covers 3x screens.
+export const AVATAR_MAX = 256;
 
 export function resizePhoto(file, max = PHOTO_MAX, quality = 0.88) {
   return new Promise((resolve, reject) => {

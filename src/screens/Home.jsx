@@ -5,6 +5,9 @@ import { Icon } from '../components/Icons.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
+import { Avatar } from '../components/Avatar.jsx';
+import { useDueReminders } from './Reminders.jsx';
+import { exportBackup } from '../backupExport.js';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -28,7 +31,8 @@ import {
 } from '../domain/format.js';
 
 export function Home() {
-  const { entries } = useData();
+  const data = useData();
+  const { entries, settings } = data;
   const [vehicle] = useActiveVehicle();
   const [choosing, setChoosing] = useState(false);
 
@@ -42,6 +46,7 @@ export function Home() {
   const segments = useMemo(() => consumptionSegments(own), [own]);
   const consumption = useMemo(() => consumptionByEndId(segments), [segments]);
   const overall = useMemo(() => overallConsumption(segments), [segments]);
+  const due = useDueReminders(vehicle);
   const [filter, setFilter] = useState('all');
   const shown = useMemo(() => (filter === 'all' ? own : own.filter((e) => e.type === filter)), [own, filter]);
   const groups = useMemo(() => groupByMonth(shown), [shown]);
@@ -66,11 +71,26 @@ export function Home() {
   }
 
   const sold = vehicle.status === 'sold';
+  const dueCount = due.filter((r) => r.due.status === 'overdue' || r.due.status === 'soon').length;
   const odo = currentOdometer(vehicle, own);
 
   return (
     <main className="screen">
       <section className={`vehicle-hero${sold ? ' vehicle-sold' : ''}`}>
+        <div className="home-topbar">
+          <a className="circle" href="#/reminders" aria-label={dueCount ? `Reminders, ${dueCount} due` : 'Reminders'}>
+            <Icon name="bell" />
+            {dueCount > 0 && <span className="notif-badge">{dueCount}</span>}
+          </a>
+          <div className="home-topbar-group">
+            <button type="button" className="circle" aria-label="Export backup" onClick={() => exportBackup(data)}>
+              <Icon name="upload" />
+            </button>
+            <a className="avatar-link" href="#/settings" aria-label="Settings">
+              <Avatar src={settings.avatar} />
+            </a>
+          </div>
+        </div>
         <div className={`vehicle-hero-photo${vehicle.photo ? '' : ' vehicle-hero-empty'}`}>
           {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
         </div>
