@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
-    "test": "node --test \"test/**/*.test.js\"",
+    "test": "TZ=Europe/Bucharest node --test \"test/**/*.test.js\"",
     "gate": "node scripts/render-gate.mjs",
     "check": "npm test && npm run build && npm run gate"
   },
