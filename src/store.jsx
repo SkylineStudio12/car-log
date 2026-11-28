@@ -5,6 +5,17 @@ import { DEFAULT_SETTINGS } from './db/schema.js';
 
 const Ctx = createContext(null);
 
+// The selected vehicle is UI state, not data: kept in localStorage, not in
+// the backup.
+const ACTIVE_KEY = 'car-log:activeVehicle';
+function readActive() {
+  try {
+    return localStorage.getItem(ACTIVE_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function DataProvider({ children }) {
   const [state, setState] = useState({
     ready: false,
@@ -14,6 +25,16 @@ export function DataProvider({ children }) {
     reminders: [],
     settings: DEFAULT_SETTINGS,
   });
+
+  const [activeVehicleId, setActiveVehicleId] = useState(readActive);
+  const selectVehicle = useCallback((id) => {
+    setActiveVehicleId(id);
+    try {
+      localStorage.setItem(ACTIVE_KEY, id);
+    } catch {
+      /* private mode: the selection just isn't remembered */
+    }
+  }, []);
 
   const reload = useCallback(async () => {
     try {
@@ -50,36 +71,19 @@ export function DataProvider({ children }) {
     };
   }, [reload]);
 
-  const value = useMemo(() => ({ ...state, ...actions }), [state, actions]);
+  const value = useMemo(
+    () => ({ ...state, ...actions, activeVehicleId, selectVehicle }),
+    [state, actions, activeVehicleId, selectVehicle],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export const useData = () => useContext(Ctx);
 
-// The selected vehicle is UI state, not data: kept in localStorage, not in
-// the backup.
-const ACTIVE_KEY = 'car-log:activeVehicle';
-const readActive = () => {
-  try {
-    return localStorage.getItem(ACTIVE_KEY);
-  } catch {
-    return null;
-  }
-};
-
 export function useActiveVehicle() {
-  const { vehicles } = useData();
-  const [id, setId] = useState(readActive);
-  const select = useCallback((next) => {
-    setId(next);
-    try {
-      localStorage.setItem(ACTIVE_KEY, next);
-    } catch {
-      /* private mode: selection just isn't remembered */
-    }
-  }, []);
-  const vehicle = vehicles.find((v) => v.id === id) || defaultVehicle(vehicles);
-  return [vehicle || null, select];
+  const { vehicles, activeVehicleId, selectVehicle } = useData();
+  const vehicle = vehicles.find((v) => v.id === activeVehicleId) || defaultVehicle(vehicles);
+  return [vehicle || null, selectVehicle];
 }
 
 function defaultVehicle(vehicles) {

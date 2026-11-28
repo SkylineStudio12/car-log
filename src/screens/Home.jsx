@@ -3,6 +3,7 @@ import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { consumptionSegments, consumptionByEndId } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
@@ -18,8 +19,8 @@ import {
 } from '../domain/format.js';
 
 export function Home() {
-  const { vehicles, entries } = useData();
-  const [vehicle, setActive] = useActiveVehicle();
+  const { entries } = useData();
+  const [vehicle] = useActiveVehicle();
   const [choosing, setChoosing] = useState(false);
 
   const own = useMemo(
@@ -62,23 +63,7 @@ export function Home() {
           <div className="vehicle-photo" />
         )}
         <div className="row-main">
-          {vehicles.length > 1 ? (
-            <select
-              className="vehicle-select"
-              value={vehicle.id}
-              onChange={(e) => setActive(e.target.value)}
-              aria-label="Alege mașina"
-            >
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                  {v.status === 'sold' ? ' (vândută)' : ''}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div className="vehicle-name">{vehicle.name}</div>
-          )}
+          <VehiclePicker />
           <div className="muted small">
             {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
             {formatKm(odo)}
