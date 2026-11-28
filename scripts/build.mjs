@@ -24,6 +24,8 @@ const result = await build({
   entryPoints: [join(ROOT, 'src/main.jsx')],
   outdir: DIST,
   entryNames: 'app.[hash]',
+  assetNames: '[name].[hash]',
+  loader: { '.woff2': 'file' },
   bundle: true,
   minify: true,
   sourcemap: false,

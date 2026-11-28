@@ -1,75 +1,141 @@
-/* Design tokens. Every color, spacing, radius and type size used by the app
-   lives here, so the visual design can change without touching components. */
+/* Design tokens. Palette and type shared with Bike Log; layout language
+   (light cards, regular-weight titles, tags, black action buttons) from the
+   car-inspection concept. Every color, spacing, radius and type
+   size used by the app lives here.
+   Primitives (first block) are Bike Log's palette under the same names.
+   Semantic tokens below reference them; components only use semantic tokens. */
 :root {
-  /* Color */
-  --color-bg: #f4f5f6;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eceef0;
-  --color-text: #1b1f23;
-  --color-text-muted: #5f6870;
-  --color-border: #d9dde1;
-  --color-accent: #2f5d8a;
-  --color-accent-text: #ffffff;
-  --color-danger: #b3261e;
-  --color-warning-bg: #fff4d6;
-  --color-warning-text: #5c4400;
-  --color-info-bg: #e3edf7;
-  --color-info-text: #1d3d5c;
-  --color-overlay: rgba(0, 0, 0, 0.4);
+  /* ---------- Primitives (Bike Log) ---------- */
+  --paper: #f2f3f1;
+  --ink: #0f110f;
+  --ink-soft: #1b1e1b;
+  --mute: #878d87;
+  --line: #e2e4e0;
+  --tint: #ebeee8;
+  --white: #ffffff;
+  --accent: #efff3b;
+  --accent-ink: #2e3300;
+  --warn: #e5654e;
 
-  /* Entry type colors (timeline icon backgrounds) */
-  --color-type-refuel: #2f5d8a;
-  --color-type-service: #6b4e9b;
-  --color-type-expense: #8a5a2f;
-  --color-type-odometer: #4f6b4a;
-  --color-type-note: #6b6f73;
+  /* ---------- Color ---------- */
+  --color-bg: var(--paper);
+  --color-surface: var(--white);
+  --color-surface-muted: var(--tint);
+  --color-text: var(--ink);
+  --color-text-muted: var(--mute);
+  --color-border: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-ink);
+  --color-accent-text-soft: rgba(46, 51, 0, 0.12);
+  --color-primary: var(--ink);
+  --color-primary-text: var(--white);
+  --color-danger: var(--warn);
+  --color-danger-text: var(--white);
+  --color-danger-soft: rgba(229, 101, 78, 0.14);
+  --color-focus: var(--accent-ink);
+  --color-overlay: rgba(10, 12, 10, 0.55);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 10px 30px rgba(15, 17, 15, 0.06);
 
-  /* Chart series */
-  --color-chart-1: #2f5d8a;
-  --color-chart-2: #8a5a2f;
-  --color-chart-3: #6b4e9b;
-  --color-chart-4: #4f6b4a;
-  --color-chart-5: #b3261e;
-  --color-chart-6: #7a7f85;
-  --color-chart-7: #2f8a7e;
-  --color-chart-grid: #e1e4e7;
+  /* Buttons */
+  --color-icon-btn: var(--tint);
+  --color-action: var(--ink);
+  --color-action-text: var(--white);
+  --color-tag-bg: var(--paper);
+  --color-tag-text: #5f655f;
+  --color-photo-bg: linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
 
-  /* Spacing */
+  /* Dark surfaces: tab bar, toast */
+  --color-dark: var(--ink);
+  --color-on-dark: var(--white);
+  --color-on-dark-muted: rgba(255, 255, 255, 0.55);
+  --color-on-dark-line: rgba(255, 255, 255, 0.08);
+  --tabbar-bg: rgba(18, 20, 18, 0.9);
+  --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
+
+  /* Entry type icon circles */
+  --color-type-bg: var(--tint);
+  --color-type-fg: var(--ink);
+  --color-type-refuel-bg: var(--accent);
+  --color-type-refuel-fg: var(--accent-ink);
+
+  /* Charts (drawn on white cards) */
+  --color-chart-1: var(--ink);
+  --color-chart-2: #9ba19b;
+  --color-chart-3: #d6d9d3;
+  --color-chart-4: #5f655f;
+  --color-chart-5: var(--warn);
+  --color-chart-6: #b9beb8;
+  --color-chart-7: #3a3f3a;
+  --color-chart-accent: var(--accent);
+  --color-chart-grid: var(--line);
+  --color-chart-text: var(--mute);
+  --color-bar-track: var(--tint);
+
+  /* ---------- Spacing ---------- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
+  --pad: 16px;
+  --card-pad-x: 18px;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* ---------- Radius ---------- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-panel: 22px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
   --radius-pill: 999px;
 
-  /* Type */
-  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  /* ---------- Type ---------- */
+  --font-family: 'Lufga', system-ui, -apple-system, sans-serif;
+  --font-display: 'Lufga', system-ui, -apple-system, sans-serif;
+  --font-size-xxs: 11px;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
-  --font-size-md: 16px;
+  --font-size-md: 15px;
+  --font-size-input: 16px;
   --font-size-lg: 18px;
   --font-size-xl: 22px;
   --font-size-xxl: 28px;
+  --font-size-display: 36px;
+  --font-size-card-title: 26px;
+  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-bold: 650;
+  --font-weight-bold: 700;
+  --font-weight-display: 400;
   --line-height: 1.35;
+  --letter-display: -0.02em;
+  --letter-tight: -0.01em;
+  --letter-caps: 0.05em;
 
-  /* Sizes */
-  --touch-target: 44px;
-  --tabbar-height: 56px;
-  --icon-size: 36px;
+  /* ---------- Sizes ---------- */
+  --touch-target: 48px;
+  --circle-sm: 40px;
+  --tabbar-height: 64px;
+  --tabbar-inset: 16px;
+  --icon-size: 40px;
   --glyph-size: 20px;
-  --tab-icon-size: 22px;
+  --tab-icon-size: 21px;
   --focus-ring-width: 2px;
-  --disabled-opacity: 0.5;
-  --photo-size: 56px;
-  --content-max-width: 640px;
+  --disabled-opacity: 0.45;
+  --photo-size: 72px;
+  --photo-panel-height: 200px;
+  --donut-size: 150px;
+  --bar-height: 4px;
+  --count-size: 20px;
+  --content-max-width: 430px;
   --border-width: 1px;
+  --switch-width: 48px;
+  --switch-height: 28px;
+  --switch-knob: 22px;
+
+  /* ---------- Motion ---------- */
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0.33, 1);
+  --duration-fast: 0.15s;
+  --duration-sheet: 0.32s;
 }

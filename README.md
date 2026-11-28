@@ -19,8 +19,10 @@ scripts/        build, render gate, local server
 test/           node:test unit tests, synthetic fixture and its generator
 ```
 
-## Restyling
-Every visual value is a CSS custom property in `src/styles/tokens.css`. Components only reference tokens.
+## Design
+Palette, type and the floating tab bar are shared with Bike Log: the Lufga typeface (`src/fonts/`, same files as Bike Log) and Bike Log's palette (`--paper`, `--ink`, `--accent`, `--warn`, ...). Layout follows a light car-inspection concept: regular-weight titles, white cards with large radii, grey round buttons, black ↗ action buttons, small grey tags, a vehicle card with an inset photo panel, tabs with counts, and light stat cards with a donut and thin bars. The accent is used sparingly.
+
+Every visual value is a CSS custom property in `src/styles/tokens.css`. The first block holds Bike Log's primitives under the same names; semantic tokens reference them, and components only reference semantic tokens.
 
 ## Render gate
 `scripts/render-gate.mjs` fills a fake IndexedDB with `test/fixtures/synthetic.json`, runs the built bundle in jsdom and requires more than 15,000 chars of rendered HTML and at least 40 timeline rows. The Home timeline of the fixture's active vehicle renders ~39,000 chars; a crash renders 0 and an empty timeline ~2,600. The script has the full reasoning.

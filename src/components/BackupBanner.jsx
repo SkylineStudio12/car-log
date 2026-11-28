@@ -20,7 +20,7 @@ export function BackupBanner() {
           ? `Ultimul backup: ${formatDate(settings.lastBackupAt)}. A trecut mai mult de ${BACKUP_MAX_AGE_DAYS} zile.`
           : 'Nu ai făcut încă niciun backup.'}
       </span>
-      <a className="btn btn-small" href="#/settings">
+      <a className="btn btn-primary btn-small" href="#/settings">
         Backup
       </a>
     </div>

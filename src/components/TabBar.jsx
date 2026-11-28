@@ -16,9 +16,9 @@ export function TabBar({ path }) {
   return (
     <nav className="tabbar">
       {TABS.map((t) => (
-        <a key={t.path} href={'#' + t.path} aria-current={active(t) ? 'page' : undefined}>
+        <a key={t.path} href={'#' + t.path} aria-current={active(t) ? 'page' : undefined} aria-label={t.label}>
           <Icon name={t.icon} />
-          {t.label}
+          <span className="sr-only">{t.label}</span>
         </a>
       ))}
     </nav>

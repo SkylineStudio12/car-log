@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
-import { BarChart, LineChart, Legend } from '../components/Charts.jsx';
+import { BarChart, LineChart, Legend, Donut } from '../components/Charts.jsx';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
 import { costsByPeriod, categorySplit, consumptionByYear, fuelTotals, GROUPS, GROUP_LABELS } from '../domain/stats.js';
@@ -17,11 +17,10 @@ import {
 
 const GROUP_COLORS = {
   fuel: 'var(--color-chart-1)',
-  service: 'var(--color-chart-3)',
-  expense: 'var(--color-chart-2)',
+  service: 'var(--color-chart-2)',
+  expense: 'var(--color-chart-accent)',
 };
 const SERIES = GROUPS.map((g) => ({ key: g, label: GROUP_LABELS[g], color: GROUP_COLORS[g] }));
-const SPLIT_COLORS = [1, 2, 3, 4, 5, 6, 7].map((i) => `var(--color-chart-${i})`);
 
 export function Stats() {
   const { entries } = useData();
@@ -58,26 +57,55 @@ export function Stats() {
   const monthlyAvg = months.rows.length ? months.rows.reduce((a, r) => a + r.total, 0) / months.rows.length : null;
   const unconverted = cost.unconverted;
 
+  const groupTotals = years.rows.reduce(
+    (a, r) => ({
+      fuel: a.fuel + r.groups.fuel,
+      service: a.service + r.groups.service,
+      expense: a.expense + r.groups.expense,
+    }),
+    { fuel: 0, service: 0, expense: 0 },
+  );
+  const depreciation = cost.purchaseRon - cost.saleRon;
+  const donut = [
+    { label: 'Depreciere', value: Math.max(0, depreciation), color: 'var(--color-chart-3)' },
+    { label: 'Combustibil', value: groupTotals.fuel, color: 'var(--color-chart-1)' },
+    { label: 'Service', value: groupTotals.service, color: 'var(--color-chart-2)' },
+    { label: 'Cheltuieli', value: groupTotals.expense, color: 'var(--color-chart-accent)' },
+  ].filter((d) => d.value > 0);
+
   const linePoints = segments.map((x) => ({ t: Date.parse(x.endDate), y: x.lPer100 }));
   const yearTicks = byYear.map((y) => ({ t: Date.parse(`${y.key}-07-01T00:00:00`), label: y.key }));
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <VehiclePicker />
-      </header>
+      <h1 className="screen-title">Statistici</h1>
+      <VehiclePicker sub />
 
       <div className="kpis">
         <Kpi label="Cost total de deținere" value={formatMoney(cost.total, 'RON', 0)} />
-        <Kpi label="Cost pe km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} lei/km` : '–'} />
+        <Kpi accent label="Cost pe km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} lei/km` : '–'} />
         <Kpi label="Consum mediu" value={formatConsumption(overall.lPer100)} />
         <Kpi label="Km parcurși" value={formatKm(cost.km)} />
         <Kpi label="Combustibil" value={formatMoney(fuel.cost, 'RON', 0)} sub={formatLiters(fuel.liters)} />
         <Kpi label="Medie lunară" value={formatMoney(monthlyAvg, 'RON', 0)} />
       </div>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Cost de deținere</h2>
+        <div className="donut-wrap">
+          <Donut segments={donut}>
+            <span className="donut-value">{formatNumber(cost.total, 0)}</span>
+            <span className="donut-label">lei total</span>
+          </Donut>
+          <div className="chips">
+            {donut.map((d) => (
+              <span key={d.label} className="tag">
+                <span className="legend-swatch" style={{ background: d.color }} />
+                {d.label} {formatNumber(cost.total ? (d.value / cost.total) * 100 : 0, 0)}%
+              </span>
+            ))}
+          </div>
+        </div>
         <table className="table">
           <tbody>
             <tr>
@@ -114,7 +142,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Consum (plin la plin)</h2>
         {linePoints.length ? (
           <>
@@ -161,7 +189,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <div className="screen-header">
           <h2 className="section-title">Costuri</h2>
           <div className="segmented">
@@ -220,17 +248,22 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Pe categorii</h2>
         {split.length ? (
-          <ul className="list">
+          <ul className="bars">
             {split.map((c, i) => (
-              <li key={c.key} className="row">
-                <span className="legend-swatch" style={{ background: SPLIT_COLORS[i % SPLIT_COLORS.length] }} />
-                <span className="row-main">{c.label}</span>
-                <span className="row-end">
-                  <span>{formatMoney(c.total, 'RON', 0)}</span>
-                  <span className="muted small">{formatNumber(c.share * 100, 1, 1)}%</span>
+              <li key={c.key} className="bar-row">
+                <span className="bar-name">{c.label}</span>
+                <span className="bar-value">
+                  {formatMoney(c.total, 'RON', 0)}
+                  <small>{formatNumber(c.share * 100, 0)}%</small>
+                </span>
+                <span className="bar-track">
+                  <span
+                    className={i === 0 ? 'bar-fill bar-fill-accent' : 'bar-fill'}
+                    style={{ width: `${(c.total / split[0].total) * 100}%`, display: 'block' }}
+                  />
                 </span>
               </li>
             ))}
@@ -243,9 +276,9 @@ export function Stats() {
   );
 }
 
-function Kpi({ label, value, sub }) {
+function Kpi({ label, value, sub, accent = false }) {
   return (
-    <div className="kpi">
+    <div className={accent ? 'kpi kpi-accent' : 'kpi'}>
       <span className="kpi-value">{value}</span>
       <span className="kpi-label">
         {label}

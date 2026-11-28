@@ -16,6 +16,7 @@ import { fillThird, touch, recentStations, recentPlaces } from '../domain/refuel
 import { newId } from '../id.js';
 import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { Icon } from '../components/Icons.jsx';
 
 export function EntryRoute() {
   const path = useRoute();
@@ -184,12 +185,12 @@ function EntryForm({ type, vehicleId, original }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="btn btn-small" onClick={() => back('/')}>
-          Înapoi
+        <button type="button" className="circle" aria-label="Înapoi" onClick={() => back('/')}>
+          <Icon name="back" />
         </button>
-        <h1 className="screen-title">{ENTRY_TYPE_LABELS[type]}</h1>
         <span className="muted small">{vehicle?.name}</span>
       </header>
+      <h1 className="screen-title screen-title-md">{ENTRY_TYPE_LABELS[type]}</h1>
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">

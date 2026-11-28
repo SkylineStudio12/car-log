@@ -1,0 +1,29 @@
+/* Lufga, same files as Bike Log. esbuild copies them as hashed assets. */
+@font-face {
+  font-family: 'Lufga';
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  src: url('../fonts/lufga-300.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lufga';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('../fonts/lufga-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lufga';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('../fonts/lufga-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Lufga';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('../fonts/lufga-700.woff2') format('woff2');
+}

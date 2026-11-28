@@ -5,9 +5,17 @@ import { Icon } from '../components/Icons.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
-import { consumptionSegments, consumptionByEndId } from '../domain/consumption.js';
+import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
-import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel } from '../domain/enums.js';
+import { costOfOwnership } from '../domain/cost.js';
+import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
+
+const FILTERS = [
+  { key: 'all', label: 'Toate' },
+  { key: 'refuel', label: 'Alimentări' },
+  { key: 'service', label: 'Service' },
+  { key: 'expense', label: 'Cheltuieli' },
+];
 import {
   formatDate,
   formatKm,
@@ -16,10 +24,11 @@ import {
   formatUnitPrice,
   formatConsumption,
   formatMonthKey,
+  formatNumber,
 } from '../domain/format.js';
 
 export function Home() {
-  const { entries } = useData();
+  const { entries, vehicles } = useData();
   const [vehicle] = useActiveVehicle();
   const [choosing, setChoosing] = useState(false);
 
@@ -30,23 +39,28 @@ export function Home() {
         : [],
     [entries, vehicle],
   );
-  const consumption = useMemo(() => consumptionByEndId(consumptionSegments(own)), [own]);
-  const groups = useMemo(() => groupByMonth(own), [own]);
+  const segments = useMemo(() => consumptionSegments(own), [own]);
+  const consumption = useMemo(() => consumptionByEndId(segments), [segments]);
+  const overall = useMemo(() => overallConsumption(segments), [segments]);
+  const [filter, setFilter] = useState('all');
+  const shown = useMemo(() => (filter === 'all' ? own : own.filter((e) => e.type === filter)), [own, filter]);
+  const groups = useMemo(() => groupByMonth(shown), [shown]);
+  const cost = useMemo(() => (vehicle ? costOfOwnership(vehicle, own) : null), [vehicle, own]);
 
   if (!vehicle) {
     return (
       <main className="screen">
-        <header className="screen-header">
-          <h1 className="screen-title">Car Log</h1>
-        </header>
-        <BackupBanner />
-        <p className="empty">Nicio mașină încă.</p>
-        <a className="btn btn-primary btn-block" href="#/vehicle/new">
-          Adaugă o mașină
-        </a>
-        <a className="btn btn-block" href="#/settings">
-          Importă un backup
-        </a>
+        <h1 className="screen-title">Car Log</h1>
+        <p className="screen-sub">Nicio mașină încă</p>
+        <section className="card intro-card">
+          <p>Fiecare plin, fiecare revizie, fiecare leu. Totul într-un singur loc.</p>
+          <a className="btn btn-primary btn-block" href="#/vehicle/new">
+            <Icon name="plus" /> Adaugă o mașină
+          </a>
+          <a className="btn btn-block" href="#/settings">
+            Importă un backup
+          </a>
+        </section>
       </main>
     );
   }
@@ -56,21 +70,37 @@ export function Home() {
 
   return (
     <main className="screen">
-      <header className="vehicle-header">
-        {vehicle.photo ? (
-          <img className="vehicle-photo" src={vehicle.photo} alt="" />
-        ) : (
-          <div className="vehicle-photo" />
-        )}
-        <div className="row-main">
-          <VehiclePicker />
-          <div className="muted small">
-            {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
-            {formatKm(odo)}
-            {sold && ` · vândută ${formatDate(vehicle.sale?.date)}`}
+      <div className={`stack${vehicles.length > 1 ? ' stack-more' : ''}`}>
+        <section className={`vehicle-card${sold ? ' vehicle-sold' : ''}`}>
+          <div className="vehicle-card-head">
+            <div className="row-main">
+              <VehiclePicker />
+              <div className="vehicle-meta">
+                {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
+                {sold && ` · vândută ${formatDate(vehicle.sale?.date)}`}
+              </div>
+            </div>
+            <a
+              className="circle circle-action"
+              href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
+              aria-label="Detalii mașină"
+            >
+              <Icon name="arrow" />
+            </a>
           </div>
-        </div>
-      </header>
+          <div className="tags">
+            <span className="tag">
+              {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
+              {formatKm(odo)}
+            </span>
+            {overall.lPer100 != null && <span className="tag">{formatConsumption(overall.lPer100)}</span>}
+            {cost.perKm != null && <span className="tag">{formatNumber(cost.perKm, 2, 2)} lei/km</span>}
+          </div>
+          <div className="photo-panel">
+            {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
+          </div>
+        </section>
+      </div>
 
       <BackupBanner />
 
@@ -79,13 +109,24 @@ export function Home() {
           <a className="btn btn-primary" href="#/entry/new/refuel">
             <Icon name="refuel" /> Alimentare
           </a>
-          <button type="button" className="btn" onClick={() => setChoosing(true)}>
+          <button type="button" className="btn btn-light" onClick={() => setChoosing(true)}>
             <Icon name="plus" /> Altceva
           </button>
         </div>
       )}
 
       {!sold && <ComingUp vehicle={vehicle} />}
+
+      {own.length > 0 && (
+        <div className="tabs" role="group" aria-label="Filtru">
+          {FILTERS.map((f) => (
+            <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+              {f.label}
+              <span className="count">{f.key === 'all' ? own.length : own.filter((e) => e.type === f.key).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {own.length === 0 && <p className="empty">Nicio înregistrare încă.</p>}
       {groups.map(([key, list]) => (
