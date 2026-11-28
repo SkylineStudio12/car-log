@@ -30,7 +30,7 @@ textarea {
 input,
 select,
 textarea {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-input);
 }
 
 h1,

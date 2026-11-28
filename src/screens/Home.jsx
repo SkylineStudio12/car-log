@@ -5,7 +5,7 @@ import { Icon } from '../components/Icons.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
-import { consumptionSegments, consumptionByEndId } from '../domain/consumption.js';
+import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel } from '../domain/enums.js';
 import {
@@ -16,6 +16,7 @@ import {
   formatUnitPrice,
   formatConsumption,
   formatMonthKey,
+  formatNumber,
 } from '../domain/format.js';
 
 export function Home() {
@@ -30,23 +31,25 @@ export function Home() {
         : [],
     [entries, vehicle],
   );
-  const consumption = useMemo(() => consumptionByEndId(consumptionSegments(own)), [own]);
+  const segments = useMemo(() => consumptionSegments(own), [own]);
+  const consumption = useMemo(() => consumptionByEndId(segments), [segments]);
+  const overall = useMemo(() => overallConsumption(segments), [segments]);
   const groups = useMemo(() => groupByMonth(own), [own]);
 
   if (!vehicle) {
     return (
       <main className="screen">
-        <header className="screen-header">
-          <h1 className="screen-title">Car Log</h1>
-        </header>
-        <BackupBanner />
-        <p className="empty">Nicio mașină încă.</p>
-        <a className="btn btn-primary btn-block" href="#/vehicle/new">
-          Adaugă o mașină
-        </a>
-        <a className="btn btn-block" href="#/settings">
-          Importă un backup
-        </a>
+        <h1 className="screen-title">Car Log</h1>
+        <p className="screen-sub">Nicio mașină încă</p>
+        <section className="hero hero-empty">
+          <p>Fiecare plin, fiecare revizie, fiecare leu. Totul într-un singur loc.</p>
+          <a className="btn btn-accent" href="#/vehicle/new">
+            <Icon name="plus" /> Adaugă o mașină
+          </a>
+          <a className="btn btn-dark-soft" href="#/settings">
+            Importă un backup
+          </a>
+        </section>
       </main>
     );
   }
@@ -56,30 +59,40 @@ export function Home() {
 
   return (
     <main className="screen">
-      <header className="vehicle-header">
-        {vehicle.photo ? (
-          <img className="vehicle-photo" src={vehicle.photo} alt="" />
-        ) : (
-          <div className="vehicle-photo" />
-        )}
-        <div className="row-main">
-          <VehiclePicker />
-          <div className="muted small">
-            {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
-            {formatKm(odo)}
-            {sold && ` · vândută ${formatDate(vehicle.sale?.date)}`}
+      <section className={`hero${sold ? ' hero-sold' : ''}`}>
+        {vehicle.photo && <img className="hero-photo" src={vehicle.photo} alt="" />}
+        <div className="hero-scrim" />
+        <span className="hero-note">{sold ? `Vândută ${formatDate(vehicle.sale?.date)}` : vehicle.model || ''}</span>
+        <div className="glass">
+          <div className="glass-wide">
+            <VehiclePicker />
+          </div>
+          <div>
+            <div className="stat-label">Kilometraj</div>
+            <div className="stat-value">
+              {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
+              {formatNumber(odo)}
+              <small>km</small>
+            </div>
+          </div>
+          <div>
+            <div className="stat-label">Consum mediu</div>
+            <div className="stat-value stat-accent">
+              {formatNumber(overall.lPer100, 2, 2)}
+              <small>L/100</small>
+            </div>
           </div>
         </div>
-      </header>
+      </section>
 
       <BackupBanner />
 
       {!sold && (
         <div className="btn-row">
-          <a className="btn btn-primary" href="#/entry/new/refuel">
+          <a className="btn btn-accent" href="#/entry/new/refuel">
             <Icon name="refuel" /> Alimentare
           </a>
-          <button type="button" className="btn" onClick={() => setChoosing(true)}>
+          <button type="button" className="btn btn-primary" onClick={() => setChoosing(true)}>
             <Icon name="plus" /> Altceva
           </button>
         </div>

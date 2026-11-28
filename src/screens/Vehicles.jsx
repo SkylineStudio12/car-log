@@ -8,6 +8,7 @@ import { newId } from '../id.js';
 import { resizePhoto } from '../photo.js';
 import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { Icon } from '../components/Icons.jsx';
 
 export function Vehicles() {
   const path = useRoute();
@@ -44,11 +45,12 @@ function VehicleList() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <h1 className="screen-title">Mașini</h1>
-        <a className="btn btn-primary btn-small" href="#/vehicle/new">
-          Adaugă
+        <span />
+        <a className="circle" href="#/vehicle/new" aria-label="Adaugă mașină">
+          <Icon name="plus" />
         </a>
       </header>
+      <h1 className="screen-title">Mașini</h1>
       {vehicles.length === 0 && <p className="empty">Nicio mașină. Adaugă una sau importă un backup din Setări.</p>}
       {current.length > 0 && <ul className="list">{current.map(row)}</ul>}
       {sold.length > 0 && (
@@ -59,7 +61,7 @@ function VehicleList() {
       )}
       {vehicles.length > 1 && active && (
         <p className="muted small">
-          Mașina afișată pe Acasă se schimbă din titlul de pe Acasă.
+          Mașina afișată pe Acasă se schimbă din cardul de pe Acasă.
           {current.length === 0 && ' Toate mașinile sunt vândute, sunt afișate din arhivă.'}
         </p>
       )}
@@ -212,12 +214,12 @@ function VehicleForm({ id }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="btn btn-small" onClick={() => back('/vehicles')}>
-          Înapoi
+        <button type="button" className="circle" aria-label="Înapoi" onClick={() => back('/vehicles')}>
+          <Icon name="back" />
         </button>
-        <h1 className="screen-title">{original ? 'Editează mașina' : 'Mașină nouă'}</h1>
         <span />
       </header>
+      <h1 className="screen-title screen-title-md">{original ? 'Editează mașina' : 'Mașină nouă'}</h1>
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">

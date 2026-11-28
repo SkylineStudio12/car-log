@@ -52,6 +52,7 @@ const paths = {
   ),
   note: <path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  back: <path d="M15 18l-6-6 6-6" />,
 };
 
 export function Icon({ name }) {

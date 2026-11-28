@@ -63,20 +63,19 @@ export function Stats() {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <VehiclePicker />
-      </header>
+      <h1 className="screen-title">Statistici</h1>
+      <VehiclePicker sub />
 
       <div className="kpis">
         <Kpi label="Cost total de deținere" value={formatMoney(cost.total, 'RON', 0)} />
-        <Kpi label="Cost pe km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} lei/km` : '–'} />
+        <Kpi accent label="Cost pe km" value={cost.perKm != null ? `${formatNumber(cost.perKm, 2, 2)} lei/km` : '–'} />
         <Kpi label="Consum mediu" value={formatConsumption(overall.lPer100)} />
         <Kpi label="Km parcurși" value={formatKm(cost.km)} />
         <Kpi label="Combustibil" value={formatMoney(fuel.cost, 'RON', 0)} sub={formatLiters(fuel.liters)} />
         <Kpi label="Medie lunară" value={formatMoney(monthlyAvg, 'RON', 0)} />
       </div>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Cost de deținere</h2>
         <table className="table">
           <tbody>
@@ -114,7 +113,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Consum (plin la plin)</h2>
         {linePoints.length ? (
           <>
@@ -161,7 +160,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <div className="screen-header">
           <h2 className="section-title">Costuri</h2>
           <div className="segmented">
@@ -220,7 +219,7 @@ export function Stats() {
         )}
       </section>
 
-      <section className="card">
+      <section className="stat-block">
         <h2 className="section-title">Pe categorii</h2>
         {split.length ? (
           <ul className="list">
@@ -243,9 +242,9 @@ export function Stats() {
   );
 }
 
-function Kpi({ label, value, sub }) {
+function Kpi({ label, value, sub, accent = false }) {
   return (
-    <div className="kpi">
+    <div className={accent ? 'kpi kpi-accent' : 'kpi'}>
       <span className="kpi-value">{value}</span>
       <span className="kpi-label">
         {label}

@@ -4,6 +4,7 @@ import { useRoute, match, back, navigate } from '../router.js';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Field, NumInput, TextInput, Select } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { Icon } from '../components/Icons.jsx';
 import { nextDue, sortByUrgency } from '../domain/reminders.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { SERVICE_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_LABELS } from '../domain/enums.js';
@@ -64,14 +65,15 @@ function ReminderList() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <VehiclePicker />
+        <span />
         {vehicle && (
-          <a className="btn btn-primary btn-small" href="#/reminder/new">
-            Adaugă
+          <a className="circle" href="#/reminder/new" aria-label="Adaugă memento">
+            <Icon name="plus" />
           </a>
         )}
       </header>
-      <h1 className="section-title">Mementouri</h1>
+      <h1 className="screen-title">Mementouri</h1>
+      <VehiclePicker sub />
       {!vehicle && <p className="empty">Nicio mașină.</p>}
       {vehicle && items.length === 0 && (
         <p className="empty">Niciun memento. Adaugă de exemplu schimbul de ulei, ITP sau RCA.</p>
@@ -195,12 +197,12 @@ function ReminderForm({ id }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="btn btn-small" onClick={() => back('/reminders')}>
-          Înapoi
+        <button type="button" className="circle" aria-label="Înapoi" onClick={() => back('/reminders')}>
+          <Icon name="back" />
         </button>
-        <h1 className="screen-title">{original ? 'Memento' : 'Memento nou'}</h1>
         <span className="muted small">{vehicle.name}</span>
       </header>
+      <h1 className="screen-title screen-title-md">{original ? 'Memento' : 'Memento nou'}</h1>
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
           <Field label="Titlu" error={errors.title}>
