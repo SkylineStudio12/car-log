@@ -43,6 +43,9 @@
   --color-action-text: var(--white);
   --color-tag-bg: var(--paper);
   --color-tag-text: #5f655f;
+  --glass-light: rgba(255, 255, 255, 0.62);
+  --glass-light-border: rgba(255, 255, 255, 0.7);
+  --glass-light-blur: 18px;
   --color-photo-bg: linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
 
   /* Dark surfaces: tab bar, toast */
@@ -125,6 +128,8 @@
   --disabled-opacity: 0.45;
   --photo-size: 72px;
   --photo-panel-height: 200px;
+  --photo-hero-height: 340px;
+  --photo-hero-image-share: 70%;
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;

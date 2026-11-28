@@ -1129,3 +1129,94 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   color: var(--color-text-muted);
   line-height: 1.5;
 }
+
+/* Vehicle card: photo fills the card, name and stats on a frosted panel. */
+.vehicle-card {
+  padding: var(--space-2);
+}
+
+.photo-hero {
+  height: var(--photo-hero-height);
+  border-radius: calc(var(--radius-xl) - var(--space-2));
+  align-items: flex-start;
+  padding-top: var(--space-6);
+}
+
+.photo-hero > svg {
+  width: 30%;
+  height: 30%;
+}
+
+.photo-hero > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Landscape area above the panel: a side-view car shows whole, and the
+     frosted panel overlaps its lower edge. */
+  height: var(--photo-hero-image-share);
+}
+
+.photo-glass {
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--glass-light);
+  -webkit-backdrop-filter: blur(var(--glass-light-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-light-blur)) saturate(1.4);
+  border: var(--border-width) solid var(--glass-light-border);
+  color: var(--color-text);
+}
+
+.photo-glass-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.photo-glass .vehicle-select,
+.photo-glass .vehicle-name {
+  font-size: var(--font-size-xl);
+  min-height: auto;
+}
+
+.photo-glass .circle {
+  width: var(--circle-sm);
+  height: var(--circle-sm);
+}
+
+.photo-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.photo-stat-label {
+  font-size: var(--font-size-xxs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-caps);
+  text-transform: uppercase;
+  color: var(--color-tag-text);
+  margin-bottom: var(--space-1);
+}
+
+.photo-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--letter-display);
+  white-space: nowrap;
+}
+
+.photo-stat-value small {
+  font-size: var(--font-size-xxs);
+  color: var(--color-tag-text);
+  margin-left: 2px;
+  letter-spacing: 0;
+}

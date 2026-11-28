@@ -72,32 +72,50 @@ export function Home() {
     <main className="screen">
       <div className={`stack${vehicles.length > 1 ? ' stack-more' : ''}`}>
         <section className={`vehicle-card${sold ? ' vehicle-sold' : ''}`}>
-          <div className="vehicle-card-head">
-            <div className="row-main">
-              <VehiclePicker />
-              <div className="vehicle-meta">
-                {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
-                {sold && ` · sold ${formatDate(vehicle.sale?.date)}`}
+          <div className="photo-panel photo-hero">
+            {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
+            <div className="photo-glass">
+              <div className="photo-glass-head">
+                <div className="row-main">
+                  <VehiclePicker />
+                  <div className="vehicle-meta">
+                    {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
+                    {sold && ` · sold ${formatDate(vehicle.sale?.date)}`}
+                  </div>
+                </div>
+                <a
+                  className="circle circle-action"
+                  href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
+                  aria-label="Vehicle details"
+                >
+                  <Icon name="arrow" />
+                </a>
+              </div>
+              <div className="photo-stats">
+                <div>
+                  <div className="photo-stat-label">Odometer</div>
+                  <div className="photo-stat-value">
+                    {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
+                    {formatNumber(odo)}
+                    <small>km</small>
+                  </div>
+                </div>
+                <div>
+                  <div className="photo-stat-label">Average</div>
+                  <div className="photo-stat-value">
+                    {formatNumber(overall.lPer100, 2, 2)}
+                    <small>L/100</small>
+                  </div>
+                </div>
+                <div>
+                  <div className="photo-stat-label">Cost</div>
+                  <div className="photo-stat-value">
+                    {formatNumber(cost.perKm, 2, 2)}
+                    <small>RON/km</small>
+                  </div>
+                </div>
               </div>
             </div>
-            <a
-              className="circle circle-action"
-              href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
-              aria-label="Vehicle details"
-            >
-              <Icon name="arrow" />
-            </a>
-          </div>
-          <div className="tags">
-            <span className="tag">
-              {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
-              {formatKm(odo)}
-            </span>
-            {overall.lPer100 != null && <span className="tag">{formatConsumption(overall.lPer100)}</span>}
-            {cost.perKm != null && <span className="tag">{formatNumber(cost.perKm, 2, 2)} RON/km</span>}
-          </div>
-          <div className="photo-panel">
-            {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
           </div>
         </section>
       </div>
