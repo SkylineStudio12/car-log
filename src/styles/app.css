@@ -560,3 +560,13 @@ textarea.input {
   height: var(--glyph-size);
   flex: none;
 }
+
+.status-overdue {
+  background: var(--color-danger);
+  color: var(--color-accent-text);
+}
+
+.status-soon {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
