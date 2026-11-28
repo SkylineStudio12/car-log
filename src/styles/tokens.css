@@ -1,0 +1,75 @@
+/* Design tokens. Every color, spacing, radius and type size used by the app
+   lives here, so the visual design can change without touching components. */
+:root {
+  /* Color */
+  --color-bg: #f4f5f6;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eceef0;
+  --color-text: #1b1f23;
+  --color-text-muted: #5f6870;
+  --color-border: #d9dde1;
+  --color-accent: #2f5d8a;
+  --color-accent-text: #ffffff;
+  --color-danger: #b3261e;
+  --color-warning-bg: #fff4d6;
+  --color-warning-text: #5c4400;
+  --color-info-bg: #e3edf7;
+  --color-info-text: #1d3d5c;
+  --color-overlay: rgba(0, 0, 0, 0.4);
+
+  /* Entry type colors (timeline icon backgrounds) */
+  --color-type-refuel: #2f5d8a;
+  --color-type-service: #6b4e9b;
+  --color-type-expense: #8a5a2f;
+  --color-type-odometer: #4f6b4a;
+  --color-type-note: #6b6f73;
+
+  /* Chart series */
+  --color-chart-1: #2f5d8a;
+  --color-chart-2: #8a5a2f;
+  --color-chart-3: #6b4e9b;
+  --color-chart-4: #4f6b4a;
+  --color-chart-5: #b3261e;
+  --color-chart-6: #7a7f85;
+  --color-chart-7: #2f8a7e;
+  --color-chart-grid: #e1e4e7;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* Type */
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-xxl: 28px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 650;
+  --line-height: 1.35;
+
+  /* Sizes */
+  --touch-target: 44px;
+  --tabbar-height: 56px;
+  --icon-size: 36px;
+  --glyph-size: 20px;
+  --tab-icon-size: 22px;
+  --focus-ring-width: 2px;
+  --disabled-opacity: 0.5;
+  --photo-size: 56px;
+  --content-max-width: 640px;
+  --border-width: 1px;
+}
