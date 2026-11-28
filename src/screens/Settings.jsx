@@ -8,6 +8,9 @@ import { ENTRY_TYPES, ENTRY_TYPE_LABELS } from '../domain/enums.js';
 import { buildId } from '../sw-register.js';
 import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
+import { THEMES, getTheme, setTheme } from '../theme.js';
+
+const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
 import { resizePhoto, AVATAR_MAX } from '../photo.js';
 
 export function Settings() {
@@ -21,6 +24,12 @@ export function Settings() {
   useEffect(() => {
     isPersisted().then(setPersisted);
   }, []);
+
+  const [theme, setThemeState] = useState(getTheme);
+  function chooseTheme(t) {
+    setTheme(t);
+    setThemeState(t);
+  }
 
   async function onAvatar(e) {
     const file = e.target.files && e.target.files[0];
@@ -115,6 +124,18 @@ export function Settings() {
           Import from file
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
+      </section>
+
+      <h2 className="section-title">Appearance</h2>
+      <section className="card">
+        <div className="segmented" role="group" aria-label="Appearance">
+          {THEMES.map((t) => (
+            <button key={t} type="button" aria-pressed={theme === t} onClick={() => chooseTheme(t)}>
+              {THEME_LABELS[t]}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">System follows the iPhone's light or dark setting. Saved on this device only.</p>
       </section>
 
       <h2 className="section-title">General</h2>

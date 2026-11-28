@@ -5,6 +5,7 @@
    Primitives (first block) are Bike Log's palette under the same names.
    Semantic tokens below reference them; components only use semantic tokens. */
 :root {
+  color-scheme: light;
   /* ---------- Primitives (Bike Log) ---------- */
   --paper: #f2f3f1;
   --ink: #0f110f;
@@ -155,4 +156,92 @@
   --ease-sheet: cubic-bezier(0.32, 0.72, 0.33, 1);
   --duration-fast: 0.15s;
   --duration-sheet: 0.32s;
+}
+
+/* ---------- Dark theme ----------
+   Follows the device unless the user picked Light or Dark in Settings
+   (html[data-theme]). The two blocks are identical on purpose: CSS cannot
+   share a declaration block between a media query and a selector. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #0f110f;
+    --color-bg-transparent: rgba(15, 17, 15, 0);
+    --color-surface: #191c19;
+    --color-surface-muted: #242824;
+    --color-text: #f2f3f1;
+    --color-text-muted: #9ba19b;
+    --color-border: rgba(255, 255, 255, 0.1);
+    --color-primary: #f2f3f1;
+    --color-primary-text: #0f110f;
+    --color-focus: var(--accent);
+    --color-overlay: rgba(0, 0, 0, 0.6);
+    --shadow-soft: none;
+    --shadow-card: none;
+    --color-icon-btn: #1e211e;
+    --color-action: #f2f3f1;
+    --color-action-text: #0f110f;
+    --color-tag-bg: #242824;
+    --color-tag-text: #9ba19b;
+    --glass-light: rgba(25, 28, 25, 0.62);
+    --glass-light-border: rgba(255, 255, 255, 0.08);
+    --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
+    --color-type-bg: #242824;
+    --color-type-fg: #f2f3f1;
+    --color-chart-1: #f2f3f1;
+    --color-chart-2: #9ba19b;
+    --color-chart-3: #4a504a;
+    --color-chart-4: #6f756f;
+    --color-chart-6: #3a3f3a;
+    --color-chart-7: #c9cdc8;
+    --color-chart-line: var(--accent);
+    --color-chart-grid: rgba(255, 255, 255, 0.08);
+    --color-chart-text: #878d87;
+    --color-bar-track: #242824;
+    --color-bubble-bg: var(--accent);
+    --color-bubble-text: var(--accent-ink);
+    --color-hatch: rgba(255, 255, 255, 0.16);
+    --tabbar-bg: rgba(30, 33, 30, 0.92);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0f110f;
+  --color-bg-transparent: rgba(15, 17, 15, 0);
+  --color-surface: #191c19;
+  --color-surface-muted: #242824;
+  --color-text: #f2f3f1;
+  --color-text-muted: #9ba19b;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-primary: #f2f3f1;
+  --color-primary-text: #0f110f;
+  --color-focus: var(--accent);
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --shadow-soft: none;
+  --shadow-card: none;
+  --color-icon-btn: #1e211e;
+  --color-action: #f2f3f1;
+  --color-action-text: #0f110f;
+  --color-tag-bg: #242824;
+  --color-tag-text: #9ba19b;
+  --glass-light: rgba(25, 28, 25, 0.62);
+  --glass-light-border: rgba(255, 255, 255, 0.08);
+  --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
+  --color-type-bg: #242824;
+  --color-type-fg: #f2f3f1;
+  --color-chart-1: #f2f3f1;
+  --color-chart-2: #9ba19b;
+  --color-chart-3: #4a504a;
+  --color-chart-4: #6f756f;
+  --color-chart-6: #3a3f3a;
+  --color-chart-7: #c9cdc8;
+  --color-chart-line: var(--accent);
+  --color-chart-grid: rgba(255, 255, 255, 0.08);
+  --color-chart-text: #878d87;
+  --color-bar-track: #242824;
+  --color-bubble-bg: var(--accent);
+  --color-bubble-text: var(--accent-ink);
+  --color-hatch: rgba(255, 255, 255, 0.16);
+  --tabbar-bg: rgba(30, 33, 30, 0.92);
 }
