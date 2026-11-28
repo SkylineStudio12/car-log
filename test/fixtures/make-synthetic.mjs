@@ -62,15 +62,18 @@ const wagon = [
   // unknown liters after the last full fill: ignored for consumption
   refuel('w-r9', '2022-04-10T10:00:00+03:00', 103900, null, 100, false, {
     unitPrice: null,
-    notes: 'Bon pierdut, doar suma.',
+    notes: 'Lost the receipt, amount only.',
   }),
 
   other('w-s1', 'service', '2022-02-01T09:00:00+02:00', 101000, 800, {
     category: 'oil-service',
-    place: 'Service Test',
+    place: 'Test Garage',
   }),
   other('w-s2', 'service', '2022-03-05T09:00:00+02:00', null, 200, { category: 'tires' }),
-  other('w-x1', 'expense', '2022-01-15T09:00:00+02:00', null, 1500, { category: 'insurance', notes: 'RCA 12 luni' }),
+  other('w-x1', 'expense', '2022-01-15T09:00:00+02:00', null, 1500, {
+    category: 'insurance',
+    notes: 'Liability insurance, 12 months',
+  }),
   other('w-x2', 'expense', '2022-02-15T09:00:00+02:00', null, 30, {
     category: 'vignette',
     currency: 'EUR',
@@ -80,7 +83,7 @@ const wagon = [
   other('w-o1', 'odometer', '2022-04-05T09:00:00+03:00', 103700, null),
   other('w-n1', 'note', '2022-04-15T12:00:00+03:00', 104000, null, {
     odometerEstimated: true,
-    notes: 'Mașina a fost vândută.',
+    notes: 'Vehicle sold.',
   }),
 ];
 
@@ -99,7 +102,7 @@ const wagonVehicle = {
     currency: 'RON',
     rateToRon: null,
     odometer: 100000,
-    notes: 'Cumpărată de test.',
+    notes: 'Bought for testing.',
   },
   sale: {
     date: '2022-04-15T12:00:00+03:00',
@@ -158,7 +161,7 @@ for (let i = 0; i < 48; i++) {
       odometer: odo,
       amount: 400 + Math.round(rnd() * 800),
       category: i % 16 === 4 ? 'oil-service' : 'tires',
-      place: 'Service Test',
+      place: 'Test Garage',
     });
   if (i % 12 === 6)
     hatch.push({
@@ -196,7 +199,7 @@ const reminders = [
   {
     id: 'rem-oil',
     vehicleId: 'veh-hatch',
-    title: 'Schimb ulei',
+    title: 'Oil service',
     category: 'oil-service',
     intervalKm: 15000,
     intervalMonths: 12,
@@ -206,7 +209,7 @@ const reminders = [
   {
     id: 'rem-rca',
     vehicleId: 'veh-hatch',
-    title: 'RCA',
+    title: 'Insurance',
     category: 'insurance',
     intervalKm: null,
     intervalMonths: 12,

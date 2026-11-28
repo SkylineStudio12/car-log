@@ -24,13 +24,13 @@ export function EntryRoute() {
   const [vehicle] = useActiveVehicle();
   const n = match('/entry/new/:type', path);
   if (n) {
-    if (!ENTRY_TYPES.includes(n.type)) return <Missing text="Tip necunoscut." />;
-    if (!vehicle) return <Missing text="Adaugă întâi o mașină." href="#/vehicle/new" />;
+    if (!ENTRY_TYPES.includes(n.type)) return <Missing text="Unknown type." />;
+    if (!vehicle) return <Missing text="Add a vehicle first." href="#/vehicle/new" />;
     return <EntryForm key={path} type={n.type} vehicleId={vehicle.id} />;
   }
   const m = match('/entry/:id', path);
   const entry = m && entries.find((e) => e.id === m.id);
-  if (!entry) return <Missing text="Înregistrarea nu există." />;
+  if (!entry) return <Missing text="Entry not found." />;
   return <EntryForm key={path} type={entry.type} vehicleId={entry.vehicleId} original={entry} />;
 }
 
@@ -39,7 +39,7 @@ function Missing({ text, href = '#/' }) {
     <main className="screen">
       <p className="empty">{text}</p>
       <a className="btn" href={href}>
-        Continuă
+        Continue
       </a>
     </main>
   );
@@ -74,17 +74,16 @@ function fromForm(type, f, { original, vehicleId }) {
   const date =
     original && toInputDateTime(original.date) === f.date ? original.date : fromInputDateTime(f.date) || toIsoLocal();
   const odometer = f.odometer.trim() ? parseDecimal(f.odometer) : null;
-  if (f.odometer.trim() && (odometer == null || odometer < 0)) errors.odometer = 'Kilometraj invalid.';
-  if (type === 'odometer' && odometer == null) errors.odometer = 'Completează kilometrajul.';
+  if (f.odometer.trim() && (odometer == null || odometer < 0)) errors.odometer = 'Invalid odometer.';
+  if (type === 'odometer' && odometer == null) errors.odometer = 'Enter the odometer.';
 
   const amount = f.money.amount.trim() ? parseDecimal(f.money.amount) : null;
-  if (f.money.amount.trim() && amount == null) errors.amount = 'Sumă invalidă.';
+  if (f.money.amount.trim() && amount == null) errors.amount = 'Invalid amount.';
   const currency = f.money.currency || 'RON';
   const rateToRon = currency === 'RON' ? null : parseDecimal(f.money.rateToRon);
-  if (currency !== 'RON' && amount != null && rateToRon == null)
-    errors.amount = `Completează cursul ${currency} → RON.`;
+  if (currency !== 'RON' && amount != null && rateToRon == null) errors.amount = `Enter the ${currency} → RON rate.`;
 
-  if ((type === 'service' || type === 'expense') && !f.category) errors.category = 'Alege o categorie.';
+  if ((type === 'service' || type === 'expense') && !f.category) errors.category = 'Choose a category.';
   if (type === 'note' && !f.notes.trim()) errors.notes = 'Scrie nota.';
 
   const entry = {
@@ -107,9 +106,9 @@ function fromForm(type, f, { original, vehicleId }) {
   if (type === 'refuel') {
     entry.liters = f.liters.trim() ? parseDecimal(f.liters) : null;
     entry.unitPrice = f.unitPrice.trim() ? parseDecimal(f.unitPrice) : null;
-    if (f.liters.trim() && (entry.liters == null || entry.liters <= 0)) errors.liters = 'Litri invalizi.';
-    if (f.unitPrice.trim() && entry.unitPrice == null) errors.unitPrice = 'Preț invalid.';
-    if (entry.liters == null && entry.amount == null) errors.liters = 'Completează litrii sau totalul.';
+    if (f.liters.trim() && (entry.liters == null || entry.liters <= 0)) errors.liters = 'Invalid liters.';
+    if (f.unitPrice.trim() && entry.unitPrice == null) errors.unitPrice = 'Invalid price.';
+    if (entry.liters == null && entry.amount == null) errors.liters = 'Enter the liters or the total.';
     entry.isFull = f.isFull;
     entry.missedPrevious = f.missedPrevious;
   }
@@ -162,7 +161,7 @@ function EntryForm({ type, vehicleId, original }) {
     : null;
   const odoWarning =
     odoValue != null && prevOdo != null && odoValue < prevOdo
-      ? `Mai mic decât ultimul kilometraj cunoscut (${formatKm(prevOdo)}).`
+      ? `Lower than the last known odometer (${formatKm(prevOdo)}).`
       : null;
 
   async function save(e) {
@@ -185,7 +184,7 @@ function EntryForm({ type, vehicleId, original }) {
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="circle" aria-label="Înapoi" onClick={() => back('/')}>
+        <button type="button" className="circle" aria-label="Back" onClick={() => back('/')}>
           <Icon name="back" />
         </button>
         <span className="muted small">{vehicle?.name}</span>
@@ -194,30 +193,30 @@ function EntryForm({ type, vehicleId, original }) {
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
-          <Field label="Kilometraj" error={errors.odometer} hint={odoWarning}>
+          <Field label="Odometer" error={errors.odometer} hint={odoWarning}>
             <NumInput integer value={f.odometer} onChange={set('odometer')} />
           </Field>
 
           {type === 'refuel' && (
             <>
               <div className="field-row field-row-3">
-                <Field label="Litri" error={errors.liters}>
+                <Field label="Liters" error={errors.liters}>
                   <NumInput value={f.liters} onChange={setTriplet('liters')} />
                 </Field>
-                <Field label="Preț/L" error={errors.unitPrice}>
+                <Field label="Price/L" error={errors.unitPrice}>
                   <NumInput value={f.unitPrice} onChange={setTriplet('unitPrice')} />
                 </Field>
                 <Field label="Total" error={errors.amount}>
                   <NumInput value={f.money.amount} onChange={setTriplet('total')} />
                 </Field>
               </div>
-              <Toggle label="Plin" checked={f.isFull} onChange={set('isFull')} />
+              <Toggle label="Full tank" checked={f.isFull} onChange={set('isFull')} />
             </>
           )}
 
           {(type === 'service' || type === 'expense') && (
             <>
-              <Field group label="Categorie" error={errors.category}>
+              <Field group label="Category" error={errors.category}>
                 <div className="chips">
                   {categoriesFor(type).map((c) => (
                     <button
@@ -232,10 +231,10 @@ function EntryForm({ type, vehicleId, original }) {
                   ))}
                 </div>
               </Field>
-              <MoneyFields label="Sumă" value={f.money} onChange={set('money')} error={errors.amount} />
+              <MoneyFields label="Amount" value={f.money} onChange={set('money')} error={errors.amount} />
             </>
           )}
-          <Field label="Data și ora">
+          <Field label="Date and time">
             <input
               className="input"
               type="datetime-local"
@@ -248,7 +247,7 @@ function EntryForm({ type, vehicleId, original }) {
         {type === 'refuel' && (
           <section className="card">
             {stations.length > 0 && (
-              <Field group label="Recente">
+              <Field group label="Recent">
                 <div className="chips">
                   {stations.map((s) => (
                     <button
@@ -264,7 +263,7 @@ function EntryForm({ type, vehicleId, original }) {
                 </div>
               </Field>
             )}
-            <Field group label="Benzinărie">
+            <Field group label="Station">
               <div className="chips">
                 {BRANDS.map((b) => (
                   <button
@@ -281,11 +280,11 @@ function EntryForm({ type, vehicleId, original }) {
             </Field>
             <PlaceField value={f.place} onChange={set('place')} places={places} />
             <div className="field-row">
-              <Field label="Monedă">
+              <Field label="Currency">
                 <CurrencySelect value={f.money.currency} onChange={(c) => set('money')({ ...f.money, currency: c })} />
               </Field>
               {f.money.currency !== 'RON' && (
-                <Field label={`Curs ${f.money.currency} → RON`}>
+                <Field label={`Rate ${f.money.currency} → RON`}>
                   <NumInput value={f.money.rateToRon} onChange={(r) => set('money')({ ...f.money, rateToRon: r })} />
                 </Field>
               )}
@@ -300,10 +299,10 @@ function EntryForm({ type, vehicleId, original }) {
           </Field>
           {more ? (
             <>
-              <Toggle label="Kilometraj estimat" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
+              <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
               {type === 'refuel' && (
                 <Toggle
-                  label="Am sărit o alimentare înainte de aceasta"
+                  label="I missed logging a refuel before this one"
                   checked={f.missedPrevious}
                   onChange={set('missedPrevious')}
                 />
@@ -311,21 +310,21 @@ function EntryForm({ type, vehicleId, original }) {
             </>
           ) : (
             <button type="button" className="btn btn-small" onClick={() => setMore(true)}>
-              Mai multe opțiuni
+              More options
             </button>
           )}
         </section>
 
         <button type="submit" className="btn btn-primary btn-block">
-          Salvează
+          Save
         </button>
         {original && (
           <>
             <button type="button" className="btn btn-danger btn-block" onClick={() => setConfirmDelete(true)}>
-              Șterge
+              Delete
             </button>
             <p className="muted small">
-              {original.source === 'mycar-import' ? 'Importată din My Car.' : 'Adăugată în aplicație.'}{' '}
+              {original.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}{' '}
               {formatDate(original.date)}
             </p>
           </>
@@ -333,13 +332,13 @@ function EntryForm({ type, vehicleId, original }) {
       </form>
 
       {confirmDelete && (
-        <Dialog title="Ștergi înregistrarea?" onClose={() => setConfirmDelete(false)}>
+        <Dialog title="Delete entry?" onClose={() => setConfirmDelete(false)}>
           <div className="btn-row">
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
-              Anulează
+              Cancel
             </button>
             <button type="button" className="btn btn-primary" onClick={remove}>
-              Șterge
+              Delete
             </button>
           </div>
         </Dialog>
@@ -351,7 +350,7 @@ function EntryForm({ type, vehicleId, original }) {
 function PlaceField({ value, onChange, places }) {
   const id = 'places-list';
   return (
-    <Field label="Locație">
+    <Field label="Place">
       <TextInput value={value} onChange={onChange} list={id} autoComplete="off" />
       <datalist id={id}>
         {places.slice(0, 30).map((p) => (

@@ -6,7 +6,7 @@ export function ComingUp({ vehicle }) {
   if (!items.length) return null;
   return (
     <section>
-      <h2 className="month-header">Urmează</h2>
+      <h2 className="month-header">Coming up</h2>
       <ReminderRows items={items} />
     </section>
   );

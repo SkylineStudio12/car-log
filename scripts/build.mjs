@@ -51,7 +51,7 @@ const BUILD = hash.digest('hex').slice(0, 12);
 
 function indexHtml() {
   return `<!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

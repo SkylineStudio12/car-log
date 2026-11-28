@@ -32,7 +32,7 @@ export function Settings() {
     const result = await shareFile(json, backupFileName(now));
     if (result === 'cancelled') return;
     await data.saveSettings({ lastBackupAt: toIsoLocal(now) });
-    setMessage(result === 'shared' ? 'Backup salvat.' : 'Backup descărcat.');
+    setMessage(result === 'shared' ? 'Backup saved.' : 'Backup downloaded.');
   }
 
   async function onFile(e) {
@@ -44,7 +44,7 @@ export function Settings() {
     try {
       raw = JSON.parse(await file.text());
     } catch {
-      setPending({ errors: ['Fișierul nu e JSON valid.'] });
+      setPending({ errors: ['The file is not valid JSON.'] });
       return;
     }
     const v = validateBackup(raw);
@@ -62,7 +62,7 @@ export function Settings() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <h1 className="screen-title">Setări</h1>
+        <h1 className="screen-title">Settings</h1>
       </header>
 
       {message && (
@@ -75,23 +75,19 @@ export function Settings() {
       <section className="card">
         <div>
           <div>Ultimul backup</div>
-          <div className="muted small">
-            {settings.lastBackupAt ? formatDateTime(settings.lastBackupAt) : 'Niciodată'}
-          </div>
+          <div className="muted small">{settings.lastBackupAt ? formatDateTime(settings.lastBackupAt) : 'Never'}</div>
         </div>
         <button type="button" className="btn btn-primary btn-block" onClick={exportBackup}>
-          Exportă backup
+          Export backup
         </button>
-        <p className="muted small">
-          Se deschide meniul de partajare. Alege „Salvează în Fișiere” și un dosar din iCloud Drive.
-        </p>
+        <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
       </section>
 
       <h2 className="section-title">Import</h2>
       <section className="card">
-        <p className="muted small">Importul înlocuiește toate datele din aplicație cu cele din fișier.</p>
+        <p className="muted small">Importing replaces all data in the app with the data in the file.</p>
         <button type="button" className="btn btn-block" onClick={() => fileRef.current && fileRef.current.click()}>
-          Importă din fișier
+          Import from file
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
       </section>
@@ -99,11 +95,11 @@ export function Settings() {
       <h2 className="section-title">General</h2>
       <ul className="list">
         <li className="row">
-          <span className="row-main">Monedă de bază</span>
+          <span className="row-main">Base currency</span>
           <span className="muted">RON</span>
         </li>
         <li className="row">
-          <span className="row-main">Stocare persistentă</span>
+          <span className="row-main">Persistent storage</span>
           <span className="muted">{persisted == null ? 'Necunoscut' : persisted ? 'Da' : 'Nu'}</span>
         </li>
         <li className="row">
@@ -113,30 +109,30 @@ export function Settings() {
       </ul>
 
       {pending && pending.errors && (
-        <Dialog title="Fișier invalid" onClose={() => setPending(null)}>
+        <Dialog title="Invalid file" onClose={() => setPending(null)}>
           <ul className="small">
             {pending.errors.map((e, i) => (
               <li key={i}>{e}</li>
             ))}
           </ul>
           <button type="button" className="btn btn-block" onClick={() => setPending(null)}>
-            Închide
+            Close
           </button>
         </Dialog>
       )}
 
       {pending && pending.summary && (
-        <Dialog title="Confirmă importul" onClose={() => setPending(null)}>
+        <Dialog title="Confirm import" onClose={() => setPending(null)}>
           <ImportSummary summary={pending.summary} warnings={pending.warnings} fileName={pending.fileName} />
           <div className="banner banner-warning">
-            Toate datele actuale ({vehicles.length} mașini, {entries.length} înregistrări) vor fi șterse și înlocuite.
+            All current data ({vehicles.length} vehicles, {entries.length} entries) will be deleted and replaced.
           </div>
           <div className="btn-row dialog-actions">
             <button type="button" className="btn" onClick={() => setPending(null)}>
-              Anulează
+              Cancel
             </button>
             <button type="button" className="btn btn-primary" onClick={confirmImport}>
-              Importă
+              Import
             </button>
           </div>
         </Dialog>
@@ -150,10 +146,10 @@ function ImportSummary({ summary, warnings, fileName }) {
     <div className="form">
       <div className="muted small">{fileName}</div>
       <div>
-        <div className="field-label">Mașini</div>
+        <div className="field-label">Vehicles</div>
         {summary.vehicles.map((v) => (
           <div key={v.id}>
-            {v.name} {v.status === 'sold' && <span className="badge">vândută</span>}
+            {v.name} {v.status === 'sold' && <span className="badge">sold</span>}
           </div>
         ))}
       </div>
@@ -167,21 +163,21 @@ function ImportSummary({ summary, warnings, fileName }) {
           ))}
           <tr>
             <td>
-              <strong>Total înregistrări</strong>
+              <strong>Total entries</strong>
             </td>
             <td>
               <strong>{summary.entries}</strong>
             </td>
           </tr>
           <tr>
-            <td>Mementouri</td>
+            <td>Reminders</td>
             <td>{summary.reminders}</td>
           </tr>
         </tbody>
       </table>
       {summary.from && (
         <div className="small">
-          Perioadă: {formatDate(summary.from)} – {formatDate(summary.to)}
+          Period: {formatDate(summary.from)} – {formatDate(summary.to)}
         </div>
       )}
       {warnings.length > 0 && (

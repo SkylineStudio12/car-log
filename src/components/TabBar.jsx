@@ -1,11 +1,11 @@
 import { Icon } from './Icons.jsx';
 
 const TABS = [
-  { path: '/', label: 'Acasă', icon: 'home' },
-  { path: '/stats', label: 'Statistici', icon: 'stats' },
-  { path: '/reminders', label: 'Mementouri', icon: 'reminders' },
-  { path: '/vehicles', label: 'Mașini', icon: 'vehicles' },
-  { path: '/settings', label: 'Setări', icon: 'settings' },
+  { path: '/', label: 'Home', icon: 'home' },
+  { path: '/stats', label: 'Stats', icon: 'stats' },
+  { path: '/reminders', label: 'Reminders', icon: 'reminders' },
+  { path: '/vehicles', label: 'Vehicles', icon: 'vehicles' },
+  { path: '/settings', label: 'Settings', icon: 'settings' },
 ];
 
 export function TabBar({ path }) {

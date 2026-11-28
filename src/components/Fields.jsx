@@ -78,12 +78,12 @@ export function MoneyFields({ label, value, onChange, error }) {
         <Field label={label} error={error}>
           <NumInput value={value.amount} onChange={set('amount')} />
         </Field>
-        <Field label="Monedă">
+        <Field label="Currency">
           <CurrencySelect value={value.currency} onChange={set('currency')} />
         </Field>
       </div>
       {value.currency !== 'RON' && (
-        <Field label={`Curs ${value.currency} → RON`} hint="Cursul folosit la data plății, de ex. curs BNR.">
+        <Field label={`Rate ${value.currency} → RON`} hint="The rate on the payment date, e.g. the BNR rate.">
           <NumInput value={value.rateToRon} onChange={set('rateToRon')} />
         </Field>
       )}

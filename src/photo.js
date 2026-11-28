@@ -19,7 +19,7 @@ export function resizePhoto(file, max = PHOTO_MAX, quality = 0.8) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Imaginea nu poate fi citită.'));
+      reject(new Error("Can't read the image."));
     };
     img.src = url;
   });
