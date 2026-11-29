@@ -78,6 +78,8 @@
   --color-bubble-bg: var(--ink);
   --color-bubble-text: var(--white);
   --color-hatch: rgba(15, 17, 15, 0.12);
+  --color-forecast-hatch: rgba(15, 17, 15, 0.22);
+  --color-forecast-edge: #9ba19b;
   --color-col-selected: var(--accent);
   --color-col-selected-text: var(--accent-ink);
   --color-chart-grid: var(--line);
@@ -207,6 +209,8 @@
     --color-bubble-bg: var(--accent);
     --color-bubble-text: var(--accent-ink);
     --color-hatch: rgba(255, 255, 255, 0.16);
+    --color-forecast-hatch: rgba(239, 255, 59, 0.4);
+    --color-forecast-edge: rgba(239, 255, 59, 0.7);
     --tabbar-bg: rgba(30, 33, 30, 0.92);
   }
 }
@@ -249,5 +253,7 @@
   --color-bubble-bg: var(--accent);
   --color-bubble-text: var(--accent-ink);
   --color-hatch: rgba(255, 255, 255, 0.16);
+  --color-forecast-hatch: rgba(239, 255, 59, 0.4);
+  --color-forecast-edge: rgba(239, 255, 59, 0.7);
   --tabbar-bg: rgba(30, 33, 30, 0.92);
 }
