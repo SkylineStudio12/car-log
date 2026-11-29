@@ -1433,3 +1433,14 @@ img.themed-dark {
 :root[data-theme='dark'] img.themed-dark {
   display: block;
 }
+
+/* Inside a card the area chart spans the card's content width. */
+.stat-block .area-chart {
+  margin: 0;
+  width: 100%;
+}
+
+.chart-dot {
+  fill: var(--color-chart-line);
+  opacity: 0.28;
+}
