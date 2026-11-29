@@ -2140,6 +2140,37 @@ img.themed-dark {
   color: var(--color-danger);
 }
 
+/* Read-only refuel: no input wells. Values sit on the card as text, tiles
+   are outlined; the filled wells only appear in the edit form. */
+.entry-view .form-row-value {
+  text-align: right;
+}
+
+.entry-view .odo-row {
+  padding: 0;
+  background: none;
+}
+
+.entry-view .trio-tile:not(.trio-tile-hot) {
+  background: none;
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+.entry-view .form-field {
+  padding: var(--space-2) 0;
+  background: none;
+}
+
+.entry-view-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.entry-actions .btn svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+}
+
 .entry-source {
   margin: 0;
   text-align: center;
