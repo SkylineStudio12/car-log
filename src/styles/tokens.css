@@ -55,6 +55,7 @@
   --color-on-dark: var(--white);
   --color-on-dark-muted: rgba(255, 255, 255, 0.55);
   --color-on-dark-line: rgba(255, 255, 255, 0.08);
+  --tabbar-bg: rgba(18, 20, 18, 0.9);
   --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
   --tabbar-goo: #1b1e1b;
   --tabbar-goo-opacity: 1;
@@ -136,6 +137,7 @@
   --circle-sm: 40px;
   --tabbar-height: 64px;
   --tabbar-inset: 16px;
+  --tabbar-classic-gap: 24px;
   --tab-plus-icon: 24px;
   --radial-item-size: 52px;
   --icon-size: 40px;
@@ -214,6 +216,7 @@
     --color-forecast-hatch: rgba(239, 255, 59, 0.4);
     --color-forecast-edge: rgba(239, 255, 59, 0.7);
     --tabbar-goo: #313531;
+    --tabbar-bg: rgba(30, 33, 30, 0.92);
     --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
   }
 }
@@ -259,5 +262,6 @@
   --color-forecast-hatch: rgba(239, 255, 59, 0.4);
   --color-forecast-edge: rgba(239, 255, 59, 0.7);
   --tabbar-goo: #313531;
+  --tabbar-bg: rgba(30, 33, 30, 0.92);
   --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
 }

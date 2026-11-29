@@ -212,28 +212,42 @@
   transform: scale(0.92);
 }
 
-/* Separate circles (Settings > Melted tab bar off): no blob, each button
-   carries the bar color itself. */
+/* Classic bar (Settings > Melted tab bar off): no blob; the buttons sit in
+   one dark frosted pill, inactive ones transparent, + a little larger. */
 :root[data-tabbar='separate'] .tabbar {
-  gap: var(--space-3);
+  gap: var(--tabbar-classic-gap);
+  padding: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tabbar-bg);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--tabbar-shadow);
 }
 
 :root[data-tabbar='separate'] .tabbar-goo {
   display: none;
 }
 
-:root[data-tabbar='separate'] .tabbar a:not([aria-current='page']),
-:root[data-tabbar='separate'] .tabbar .tab-plus:not([aria-current='page']):not(.tab-plus-open) {
-  background: linear-gradient(var(--tabbar-btn), var(--tabbar-btn)), var(--tabbar-goo);
-}
-
-:root[data-tabbar='separate'] .tabbar .tab-plus:not([aria-current='page']):not(.tab-plus-open) {
-  background: linear-gradient(var(--tab-plus-bg), var(--tab-plus-bg)), var(--tabbar-goo);
+:root[data-tabbar='separate'] .tabbar a {
+  width: var(--touch-target);
+  height: var(--touch-target);
 }
 
 :root[data-tabbar='separate'] .tabbar a,
 :root[data-tabbar='separate'] .tabbar .tab-plus {
-  filter: drop-shadow(var(--tabbar-goo-shadow));
+  box-shadow: none;
+}
+
+:root[data-tabbar='separate'] .tabbar a:not([aria-current='page']) {
+  background: transparent;
+}
+
+:root[data-tabbar='separate'] .tabbar a:not([aria-current='page']) svg {
+  opacity: 0.55;
+}
+
+:root[data-tabbar='separate'] .tabbar-hidden {
+  transform: translateY(calc(100% + var(--tabbar-inset) + env(safe-area-inset-bottom)));
 }
 
 /* ---------- Banners and toast ---------- */
