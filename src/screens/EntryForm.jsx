@@ -129,6 +129,8 @@ function EntryForm({ type, vehicleId, original }) {
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [more, setMore] = useState(() => !!(original && (original.odometerEstimated || original.missedPrevious)));
+  // Refuels open read-only; Edit switches to the form. New entries start in it.
+  const [editing, setEditing] = useState(() => !original || type !== 'refuel');
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
 
   const stations = useMemo(() => (type === 'refuel' ? recentStations(data.entries) : []), [type, data.entries]);
@@ -173,7 +175,20 @@ function EntryForm({ type, vehicleId, original }) {
     setErrors(errors);
     if (Object.keys(errors).length) return;
     await data.saveEntry(entry);
-    back('/');
+    if (original && type === 'refuel') setEditing(false);
+    else back('/');
+  }
+
+  function startEdit() {
+    setF(toForm(type, original, null));
+    setOrder(original?.liters != null ? ['liters', 'unitPrice'] : []);
+    setErrors({});
+    setEditing(true);
+  }
+
+  function cancelEdit() {
+    setErrors({});
+    setEditing(false);
   }
 
   async function remove() {
@@ -197,6 +212,15 @@ function EntryForm({ type, vehicleId, original }) {
     </Dialog>
   );
 
+  if (type === 'refuel' && !editing) {
+    return (
+      <main className="screen">
+        <RefuelView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        {deleteDialog}
+      </main>
+    );
+  }
+
   if (type === 'refuel') {
     // The value the app worked out from the other two gets the accent.
     const computed =
@@ -208,7 +232,7 @@ function EntryForm({ type, vehicleId, original }) {
         <EntryHero
           vehicle={vehicle}
           title="Refuel"
-          subtitle={original ? `Edit · ${formatDate(original.date)}` : 'Add a fuel entry'}
+          subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a fuel entry'}
           focus="rear"
         />
         <form className="form" onSubmit={save} noValidate>
@@ -371,25 +395,15 @@ function EntryForm({ type, vehicleId, original }) {
           </section>
 
           <div className="entry-actions">
+            {original && (
+              <button type="button" className="btn" onClick={cancelEdit}>
+                Cancel
+              </button>
+            )}
             <button type="submit" className="btn btn-primary">
               Save
             </button>
-            {original && (
-              <button
-                type="button"
-                className="circle entry-delete"
-                aria-label="Delete"
-                onClick={() => setConfirmDelete(true)}
-              >
-                <Icon name="trash" />
-              </button>
-            )}
           </div>
-          {original && (
-            <p className="muted small entry-source">
-              {original.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
-            </p>
-          )}
         </form>
         {deleteDialog}
       </main>
@@ -633,5 +647,108 @@ function TrioTile({ icon, label, unit, value, onChange, hot }) {
         {unit && <small>{unit}</small>}
       </span>
     </label>
+  );
+}
+
+/**
+ * A saved refuel, read-only: the same cards as the form, but plain values
+ * instead of inputs, and only the details that were filled in. Edit opens
+ * the form.
+ */
+function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
+  const num = (n, d) => (n == null ? '–' : formatNumber(n, d, d));
+  const station = [e.brand && brandLabel(e.brand), e.place].filter(Boolean).join(' · ');
+  const flags = [
+    e.odometerEstimated && 'Estimated odometer',
+    e.missedPrevious && 'A refuel before this one was not logged',
+  ].filter(Boolean);
+  const foreign = e.currency && e.currency !== 'RON';
+  return (
+    <>
+      <EntryHero vehicle={vehicle} title="Refuel" subtitle={formatDate(e.date)} focus="rear" />
+      <section className="card entry-card entry-view">
+        <div className="form-row odo-row">
+          <Icon name="odometer" />
+          <span className="form-row-label">Odometer</span>
+          <span className="odo-input">
+            {e.odometer != null ? (e.odometerEstimated ? '~' : '') + formatNumber(e.odometer, 0) : '–'}
+          </span>
+          <span className="odo-unit">km</span>
+        </div>
+        <div className="trio">
+          <ViewTile icon="refuel" label="Liters" value={num(e.liters, 2)} />
+          <ViewTile icon="coins" label="Price / L" value={num(e.unitPrice, 2)} />
+          <ViewTile icon="card" label={`Total ${e.currency || 'RON'}`} value={num(e.amount, 2)} hot />
+        </div>
+        <div className="form-row">
+          <Icon name="refuel" />
+          <span className="form-row-label">Tank</span>
+          <span className="form-row-value">{e.isFull !== false ? 'Full' : 'Partial'}</span>
+        </div>
+        <div className="form-row form-row-line">
+          <Icon name="calendar" />
+          <span className="form-row-label">Date and time</span>
+          <span className="form-row-value">{formatDateTime(e.date)}</span>
+        </div>
+      </section>
+
+      {(station || e.notes || flags.length > 0 || foreign) && (
+        <section className="card entry-card entry-view">
+          {station && (
+            <div className="form-row">
+              <Icon name="pin" />
+              <span className="form-row-label">Station</span>
+              <span className="form-row-value">{station}</span>
+            </div>
+          )}
+          {foreign && (
+            <div className="form-row">
+              <Icon name="coins" />
+              <span className="form-row-label">Rate to RON</span>
+              <span className="form-row-value">{e.rateToRon != null ? formatNumber(e.rateToRon, 4) : '–'}</span>
+            </div>
+          )}
+          {e.notes && (
+            <div className="form-field">
+              <Icon name="note" />
+              <span className="form-field-body">
+                <span className="form-field-label">Note</span>
+                <span className="entry-view-text">{e.notes}</span>
+              </span>
+            </div>
+          )}
+          {flags.map((t) => (
+            <div key={t} className="form-row">
+              <Icon name="sliders" />
+              <span className="form-row-label muted">{t}</span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      <div className="entry-actions">
+        <button type="button" className="btn btn-primary" onClick={onEdit}>
+          <Icon name="edit" /> Edit
+        </button>
+        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
+          <Icon name="trash" />
+        </button>
+      </div>
+      <p className="muted small entry-source">
+        {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
+      </p>
+    </>
+  );
+}
+
+function ViewTile({ icon, label, value, hot }) {
+  return (
+    <div className={`trio-tile${hot ? ' trio-tile-hot' : ''}`}>
+      <span className="trio-label">
+        <Icon name={icon} />
+        {label}
+      </span>
+      <span className="trio-input">{value}</span>
+    </div>
   );
 }
