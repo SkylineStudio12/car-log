@@ -52,6 +52,15 @@ const paths = {
   ),
   note: <path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6" />,
   plus: <path d="M12 5v14M5 12h14" />,
+  chevron: <path d="M6 9l6 6 6-6" />,
+  calendar: <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />,
+  pin: <path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />,
+  coins: (
+    <path d="M4 7c0-1.7 3.1-3 7-3s7 1.3 7 3-3.1 3-7 3-7-1.3-7-3zM4 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M4 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" />
+  ),
+  card: <path d="M3 6h18v12H3zM3 10h18M7 15h4" />,
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
+  sliders: <path d="M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4" />,
   back: <path d="M19 12H5M11 18l-6-6 6-6" />,
   arrow: <path d="M7 17L17 7M8 7h9v9" />,
   bell: <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />,

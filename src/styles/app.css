@@ -1811,3 +1811,336 @@ img.themed-dark {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
+
+/* ---------- Entry form (refuel first) ---------- */
+/* Header: the vehicle photo, zoomed on one end of the car, faded into the
+   page behind the back button and title. */
+.entry-hero {
+  position: relative;
+  margin: calc(var(--space-5) * -1 - env(safe-area-inset-top)) calc(var(--pad) * -1) 0;
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--pad) var(--space-2);
+  min-height: calc(var(--entry-hero-height) + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  overflow: hidden;
+}
+
+.entry-hero-photo {
+  position: absolute;
+  inset: 0 0 0 30%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.entry-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(var(--entry-hero-zoom));
+}
+
+.entry-hero-rear .entry-hero-photo img {
+  object-position: right center;
+  transform-origin: 85% 55%;
+}
+
+.entry-hero-front .entry-hero-photo img {
+  object-position: left center;
+  transform-origin: 20% 60%;
+}
+
+/* Fade the photo into the page: from the left (behind the text) and the
+   bottom (into the first card). */
+.entry-hero-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--color-bg) 0%, var(--color-bg-transparent) 55%),
+    linear-gradient(0deg, var(--color-bg) 0%, var(--color-bg-transparent) 45%),
+    linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 30%);
+}
+
+.vehicle-sold .entry-hero-photo img {
+  filter: grayscale(1);
+}
+
+.entry-hero-back,
+.entry-hero-text {
+  position: relative;
+}
+
+.entry-hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.entry-hero-tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+}
+
+.entry-hero-title {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.05;
+  letter-spacing: var(--letter-display);
+}
+
+.entry-hero-sub {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* Rows inside the form cards: icon, label, value. */
+.entry-card {
+  gap: var(--space-2);
+}
+
+.form-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+.form-row > svg,
+.form-field > svg,
+.form-block-label svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.form-row-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-row-value {
+  font-weight: var(--font-weight-regular);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.form-row-line {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Invisible native picker over the whole row: iOS opens its own wheel. */
+.form-row-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: var(--font-size-input);
+}
+
+.odo-row {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.odo-input {
+  width: 9ch;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
+.odo-unit {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.trio-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  transition: background var(--duration-fast);
+}
+
+.trio-tile:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+}
+
+.trio-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.trio-label svg {
+  width: var(--stat-glyph-size);
+  height: var(--stat-glyph-size);
+}
+
+.trio-value {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.trio-value small {
+  font-size: var(--font-size-xxs);
+  color: var(--color-text-muted);
+}
+
+.trio-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.trio-tile-hot {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.trio-tile-hot .trio-label,
+.trio-tile-hot .trio-value small {
+  color: var(--color-accent-text);
+  opacity: 0.75;
+}
+
+.form-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.form-block-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Place and note: icon, small label, borderless input on the page color. */
+.form-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.form-field > svg {
+  margin-top: 2px;
+}
+
+.form-field-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.form-field-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.form-field-input {
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-input);
+  resize: none;
+  outline: none;
+}
+
+.form-disclosure {
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  cursor: pointer;
+}
+
+.form-disclosure > svg:last-child {
+  transition: transform var(--duration-fast);
+}
+
+.form-disclosure[aria-expanded='true'] > svg:last-child {
+  transform: rotate(180deg);
+}
+
+.form-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.entry-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.entry-actions .btn {
+  flex: 1;
+}
+
+.entry-delete {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.entry-source {
+  margin: 0;
+  text-align: center;
+}

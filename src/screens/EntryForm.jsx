@@ -10,13 +10,16 @@ import {
   toIsoLocal,
   formatKm,
   formatDate,
+  formatDateTime,
+  formatNumber,
 } from '../domain/format.js';
 import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
-import { fillThird, touch, recentStations, recentPlaces } from '../domain/refuel.js';
+import { fillThird, touch, recentStations, recentPlaces, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
 import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
+import { ThemedImage } from '../components/ThemedImage.jsx';
 
 export function EntryRoute() {
   const path = useRoute();
@@ -181,6 +184,218 @@ function EntryForm({ type, vehicleId, original }) {
   const pickStation = (s) => setF((x) => ({ ...x, brand: s.brand, place: s.place || '' }));
   const sameStation = (s) => s.brand === f.brand && (s.place || '') === f.place;
 
+  const deleteDialog = confirmDelete && (
+    <Dialog title="Delete entry?" onClose={() => setConfirmDelete(false)}>
+      <div className="btn-row">
+        <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
+          Cancel
+        </button>
+        <button type="button" className="btn btn-primary" onClick={remove}>
+          Delete
+        </button>
+      </div>
+    </Dialog>
+  );
+
+  if (type === 'refuel') {
+    // The value the app worked out from the other two gets the accent.
+    const computed =
+      order.length === 2 && [f.liters, f.unitPrice, f.money.amount].every((v) => parseDecimal(v) != null)
+        ? REFUEL_FIELDS.find((k) => !order.includes(k))
+        : null;
+    return (
+      <main className="screen">
+        <EntryHero
+          vehicle={vehicle}
+          title="Refuel"
+          subtitle={original ? `Edit · ${formatDate(original.date)}` : 'Add a fuel entry'}
+          focus="rear"
+        />
+        <form className="form" onSubmit={save} noValidate>
+          <section className="card entry-card">
+            <OdometerRow value={f.odometer} onChange={set('odometer')} />
+            {(errors.odometer || odoWarning) && (
+              <span className={errors.odometer ? 'field-error' : 'field-hint'}>{errors.odometer || odoWarning}</span>
+            )}
+            <div className="trio">
+              <TrioTile
+                icon="refuel"
+                label="Liters"
+                value={f.liters}
+                onChange={setTriplet('liters')}
+                hot={computed === 'liters'}
+              />
+              <TrioTile
+                icon="coins"
+                label="Price / L"
+                value={f.unitPrice}
+                onChange={setTriplet('unitPrice')}
+                hot={computed === 'unitPrice'}
+              />
+              <TrioTile
+                icon="card"
+                label={`Total ${f.money.currency}`}
+                value={f.money.amount}
+                onChange={setTriplet('total')}
+                hot={computed === 'total'}
+              />
+            </div>
+            {(errors.liters || errors.unitPrice || errors.amount) && (
+              <span className="field-error">{errors.liters || errors.unitPrice || errors.amount}</span>
+            )}
+            <label className="toggle form-row">
+              <Icon name="refuel" />
+              <span className="form-row-label">Full tank</span>
+              <input type="checkbox" checked={f.isFull} onChange={(e) => set('isFull')(e.target.checked)} />
+            </label>
+            <label className="form-row form-row-line">
+              <Icon name="calendar" />
+              <span className="form-row-label">Date and time</span>
+              <span className="form-row-value">{formatDateTime(fromInputDateTime(f.date))}</span>
+              <input
+                className="form-row-overlay"
+                type="datetime-local"
+                value={f.date}
+                onChange={(e) => set('date')(e.target.value)}
+                aria-label="Date and time"
+              />
+            </label>
+          </section>
+
+          <section className="card entry-card">
+            {stations.length > 0 && (
+              <div className="form-block" role="group" aria-label="Recent stations">
+                <span className="form-block-label">
+                  <Icon name="reminders" /> Recent
+                </span>
+                <div className="chips">
+                  {stations.map((st) => (
+                    <button
+                      key={`${st.brand}|${st.place}`}
+                      type="button"
+                      className="chip"
+                      aria-pressed={sameStation(st)}
+                      onClick={() => pickStation(st)}
+                    >
+                      {[st.brand && brandLabel(st.brand), st.place].filter(Boolean).join(' · ')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <label className="form-field">
+              <Icon name="pin" />
+              <span className="form-field-body">
+                <span className="form-field-label">Place</span>
+                <input
+                  className="form-field-input"
+                  type="text"
+                  value={f.place}
+                  onChange={(e) => set('place')(e.target.value)}
+                  list="places-list"
+                  autoComplete="off"
+                  placeholder="City or station"
+                />
+              </span>
+              <datalist id="places-list">
+                {places.slice(0, 30).map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+            </label>
+            <label className="form-field">
+              <Icon name="note" />
+              <span className="form-field-body">
+                <span className="form-field-label">Note</span>
+                <textarea
+                  className="form-field-input"
+                  rows={2}
+                  value={f.notes}
+                  onChange={(e) => set('notes')(e.target.value)}
+                  placeholder="Add a note…"
+                />
+              </span>
+            </label>
+            <button
+              type="button"
+              className="form-row form-disclosure"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+            >
+              <Icon name="sliders" />
+              <span className="form-row-label">More options</span>
+              <Icon name="chevron" />
+            </button>
+            {more && (
+              <div className="form-more">
+                <div className="form-block" role="group" aria-label="Station">
+                  <span className="form-block-label">Station</span>
+                  <div className="chips">
+                    {BRANDS.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        className="chip"
+                        aria-pressed={f.brand === b}
+                        onClick={() => set('brand')(f.brand === b ? null : b)}
+                      >
+                        {brandLabel(b)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="field-row">
+                  <Field label="Currency">
+                    <CurrencySelect
+                      value={f.money.currency}
+                      onChange={(c) => set('money')({ ...f.money, currency: c })}
+                    />
+                  </Field>
+                  {f.money.currency !== 'RON' && (
+                    <Field label={`Rate ${f.money.currency} → RON`}>
+                      <NumInput
+                        value={f.money.rateToRon}
+                        onChange={(r) => set('money')({ ...f.money, rateToRon: r })}
+                      />
+                    </Field>
+                  )}
+                </div>
+                <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
+                <Toggle
+                  label="I missed logging a refuel before this one"
+                  checked={f.missedPrevious}
+                  onChange={set('missedPrevious')}
+                />
+              </div>
+            )}
+          </section>
+
+          <div className="entry-actions">
+            <button type="submit" className="btn btn-primary">
+              Save
+            </button>
+            {original && (
+              <button
+                type="button"
+                className="circle entry-delete"
+                aria-label="Delete"
+                onClick={() => setConfirmDelete(true)}
+              >
+                <Icon name="trash" />
+              </button>
+            )}
+          </div>
+          {original && (
+            <p className="muted small entry-source">
+              {original.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
+            </p>
+          )}
+        </form>
+        {deleteDialog}
+      </main>
+    );
+  }
+
   return (
     <main className="screen">
       <header className="screen-header">
@@ -331,18 +546,7 @@ function EntryForm({ type, vehicleId, original }) {
         )}
       </form>
 
-      {confirmDelete && (
-        <Dialog title="Delete entry?" onClose={() => setConfirmDelete(false)}>
-          <div className="btn-row">
-            <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
-              Cancel
-            </button>
-            <button type="button" className="btn btn-primary" onClick={remove}>
-              Delete
-            </button>
-          </div>
-        </Dialog>
-      )}
+      {deleteDialog}
     </main>
   );
 }
@@ -358,5 +562,76 @@ function PlaceField({ value, onChange, places }) {
         ))}
       </datalist>
     </Field>
+  );
+}
+
+/**
+ * Form header: the vehicle's own photo, zoomed on one end of the car and
+ * faded into the page, behind the back button and the title. `focus` picks
+ * the end: rear (refuel) or front.
+ */
+function EntryHero({ vehicle, title, subtitle, focus = 'front' }) {
+  const photo = vehicle?.photo || vehicle?.photoDark;
+  return (
+    <header className={`entry-hero entry-hero-${focus}`}>
+      {photo && (
+        <div className="entry-hero-photo" aria-hidden="true">
+          <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+        </div>
+      )}
+      <button type="button" className="circle entry-hero-back" aria-label="Back" onClick={() => back('/')}>
+        <Icon name="back" />
+      </button>
+      <div className="entry-hero-text">
+        {vehicle?.name && <span className="entry-hero-tag">{vehicle.name}</span>}
+        <h1 className="entry-hero-title">{title}</h1>
+        {subtitle && <p className="entry-hero-sub">{subtitle}</p>}
+      </div>
+    </header>
+  );
+}
+
+/** Odometer, always shown grouped (252.587); typing keeps only the digits. */
+function OdometerRow({ value, onChange }) {
+  const n = parseDecimal(value);
+  const shown = n == null ? value : formatNumber(n, 0);
+  return (
+    <label className="form-row odo-row">
+      <Icon name="odometer" />
+      <span className="form-row-label">Odometer</span>
+      <input
+        className="odo-input"
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        autoComplete="off"
+        value={shown}
+        onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ''))}
+      />
+      <span className="odo-unit">km</span>
+    </label>
+  );
+}
+
+/** One of liters / price / total; `hot` marks the value the app computed. */
+function TrioTile({ icon, label, unit, value, onChange, hot }) {
+  return (
+    <label className={`trio-tile${hot ? ' trio-tile-hot' : ''}`}>
+      <span className="trio-label">
+        <Icon name={icon} />
+        {label}
+      </span>
+      <span className="trio-value">
+        <input
+          className="trio-input"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {unit && <small>{unit}</small>}
+      </span>
+    </label>
   );
 }
