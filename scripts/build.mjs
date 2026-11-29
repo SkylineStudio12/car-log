@@ -25,7 +25,7 @@ const result = await build({
   outdir: DIST,
   entryNames: 'app.[hash]',
   assetNames: '[name].[hash]',
-  loader: { '.woff2': 'file' },
+  loader: { '.woff2': 'file', '.webp': 'file' },
   bundle: true,
   minify: true,
   sourcemap: false,

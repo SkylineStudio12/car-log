@@ -1846,6 +1846,16 @@ img.themed-dark {
   transform-origin: 85% 55%;
 }
 
+.entry-hero-art .entry-hero-photo {
+  inset: 0;
+}
+
+/* Bundled art (refuel): the full image, fuel door kept in view on the right. */
+.entry-hero-art .entry-hero-photo img {
+  object-position: 70% 50%;
+  transform: none;
+}
+
 .entry-hero-front .entry-hero-photo img {
   object-position: left center;
   transform-origin: 20% 60%;
