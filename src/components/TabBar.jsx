@@ -37,6 +37,38 @@ function useHideOnScroll(path) {
   return hidden;
 }
 
+// Geometry of the bar: three circles of BTN px, GAP px apart. The blob behind
+// them is drawn in SVG from the same numbers, so they live here and reach the
+// CSS as custom properties.
+const BTN = 56;
+const GAP = 4;
+const BLEED = 16; // room around the circles for the blur of the goo filter
+
+// Three dark circles melted together where they meet (metaball look): blur
+// the circles, then sharpen the alpha so overlapping halos form a neck, and
+// draw the crisp circles on top.
+function Goo() {
+  const w = BTN * 3 + GAP * 2 + BLEED * 2;
+  const h = BTN + BLEED * 2;
+  const r = BTN / 2;
+  return (
+    <svg className="tabbar-goo" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      <defs>
+        <filter id="tabbar-goo" x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
+          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="over" />
+        </filter>
+      </defs>
+      <g filter="url(#tabbar-goo)">
+        {[0, 1, 2].map((i) => (
+          <circle key={i} cx={BLEED + r + i * (BTN + GAP)} cy={BLEED + r} r={r} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 // Home · + (new refuel) · Stats. Reminders, Vehicles and Settings are
 // reached from the Home top bar (bell, garage, avatar), so they count as Home.
 export function TabBar({ path }) {
@@ -48,7 +80,11 @@ export function TabBar({ path }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const cls = ['tabbar', hidden && !menuOpen && 'tabbar-hidden', menuOpen && 'tabbar-menu-open'].filter(Boolean);
   return (
-    <nav className={cls.join(' ')}>
+    <nav
+      className={cls.join(' ')}
+      style={{ '--tab-btn': `${BTN}px`, '--tab-gap': `${GAP}px`, '--tab-bleed': `${BLEED}px` }}
+    >
+      <Goo />
       <a href="#/" aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
         <Icon name="home" />
         <span className="sr-only">Home</span>
