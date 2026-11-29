@@ -157,6 +157,8 @@
   --font-size-hero: 44px;
   --font-size-hero-title: 48px;
   --photo-hero-offset: 16px;
+  --entry-hero-height: 200px;
+  --entry-hero-zoom: 1.7;
   --parallax-photo: 0.4;
   --parallax-title: 0.6;
   --parallax-title-fade: 220;

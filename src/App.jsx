@@ -48,7 +48,8 @@ export function App() {
             Update available. Tap to reload.
           </button>
         )}
-        <TabBar path={path} />
+        {/* Entry forms end in their own Save button: no tab bar there. */}
+        {!path.startsWith('/entry/') && <TabBar path={path} />}
       </div>
     </DataProvider>
   );
