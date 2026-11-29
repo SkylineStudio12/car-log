@@ -9,7 +9,8 @@ import { buildId } from '../sw-register.js';
 import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { THEMES, getTheme, setTheme } from '../theme.js';
+import { THEMES, getTheme, setTheme, getMelted, setMelted } from '../theme.js';
+import { Toggle } from '../components/Fields.jsx';
 
 const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
 import { resizePhoto, AVATAR_MAX } from '../photo.js';
@@ -27,6 +28,7 @@ export function Settings() {
   }, []);
 
   const [theme, setThemeState] = useState(getTheme);
+  const [melted, setMeltedState] = useState(getMelted);
   function chooseTheme(t) {
     setTheme(t);
     setThemeState(t);
@@ -141,6 +143,15 @@ export function Settings() {
           ))}
         </div>
         <p className="muted small">System follows the iPhone's light or dark setting. Saved on this device only.</p>
+        <Toggle
+          label="Melted tab bar"
+          checked={melted}
+          onChange={(on) => {
+            setMelted(on);
+            setMeltedState(on);
+          }}
+        />
+        <p className="muted small">Off shows the three tab buttons as separate circles.</p>
       </section>
 
       <h2 className="section-title">General</h2>
@@ -151,10 +162,10 @@ export function Settings() {
         </li>
         <li className="row">
           <span className="row-main">Persistent storage</span>
-          <span className="muted">{persisted == null ? 'Necunoscut' : persisted ? 'Da' : 'Nu'}</span>
+          <span className="muted">{persisted == null ? 'Unknown' : persisted ? 'Yes' : 'No'}</span>
         </li>
         <li className="row">
-          <span className="row-main">Versiune</span>
+          <span className="row-main">Version</span>
           <span className="muted small">{buildId()}</span>
         </li>
       </ul>
