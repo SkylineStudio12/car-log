@@ -16,7 +16,7 @@ import {
 import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
 import { fillThird, touch, recentStations, recentPlaces, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
-import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect, MoneyFields } from '../components/Fields.jsx';
+import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
@@ -49,6 +49,9 @@ function Missing({ text, href = '#/' }) {
 }
 
 const str = (n) => (n != null ? String(n) : '');
+
+// Entry types with the card layout and the read-only view.
+const CARD_TYPES = ['refuel', 'service', 'expense'];
 
 function toForm(type, e, prefillOdometer) {
   return {
@@ -129,8 +132,9 @@ function EntryForm({ type, vehicleId, original }) {
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [more, setMore] = useState(() => !!(original && (original.odometerEstimated || original.missedPrevious)));
-  // Refuels open read-only; Edit switches to the form. New entries start in it.
-  const [editing, setEditing] = useState(() => !original || type !== 'refuel');
+  // Refuels, services and expenses open read-only; Edit switches to the
+  // form. New entries start in it.
+  const [editing, setEditing] = useState(() => !original || !CARD_TYPES.includes(type));
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
 
   const stations = useMemo(() => (type === 'refuel' ? recentStations(data.entries) : []), [type, data.entries]);
@@ -175,7 +179,7 @@ function EntryForm({ type, vehicleId, original }) {
     setErrors(errors);
     if (Object.keys(errors).length) return;
     await data.saveEntry(entry);
-    if (original && type === 'refuel') setEditing(false);
+    if (original && CARD_TYPES.includes(type)) setEditing(false);
     else back('/');
   }
 
@@ -211,6 +215,114 @@ function EntryForm({ type, vehicleId, original }) {
       </div>
     </Dialog>
   );
+
+  if ((type === 'service' || type === 'expense') && !editing) {
+    return (
+      <main className="screen">
+        <CostView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        {deleteDialog}
+      </main>
+    );
+  }
+
+  if (type === 'service' || type === 'expense') {
+    const noun = type === 'service' ? 'a service' : 'an expense';
+    return (
+      <main className="screen">
+        <EntryHero
+          vehicle={vehicle}
+          title={ENTRY_TYPE_LABELS[type]}
+          subtitle={original ? `Editing · ${formatDate(original.date)}` : `Add ${noun}`}
+        />
+        <form className="form" onSubmit={save} noValidate>
+          <section className="card entry-card">
+            <OdometerRow value={f.odometer} onChange={set('odometer')} />
+            {(errors.odometer || odoWarning) && (
+              <span className={errors.odometer ? 'field-error' : 'field-hint'}>{errors.odometer || odoWarning}</span>
+            )}
+            <div className="form-block" role="group" aria-label="Category">
+              <span className="form-block-label">
+                <Icon name={type} /> Category
+              </span>
+              <div className="chips">
+                {categoriesFor(type).map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="chip"
+                    aria-pressed={f.category === c}
+                    onClick={() => set('category')(c)}
+                  >
+                    {CATEGORY_LABELS[c]}
+                  </button>
+                ))}
+              </div>
+              {errors.category && <span className="field-error">{errors.category}</span>}
+            </div>
+            <div className="trio trio-one">
+              <TrioTile
+                icon="card"
+                label={`Amount ${f.money.currency}`}
+                value={f.money.amount}
+                onChange={(v) => set('money')({ ...f.money, amount: v })}
+                hot
+              />
+            </div>
+            {errors.amount && <span className="field-error">{errors.amount}</span>}
+            <DateRowInput value={f.date} onChange={set('date')} />
+          </section>
+
+          <section className="card entry-card">
+            <PlaceInput value={f.place} onChange={set('place')} places={places} placeholder="Garage, shop or city" />
+            <NoteInput value={f.notes} onChange={set('notes')} />
+            <button
+              type="button"
+              className="form-row form-disclosure"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+            >
+              <Icon name="sliders" />
+              <span className="form-row-label">More options</span>
+              <Icon name="chevron" />
+            </button>
+            {more && (
+              <div className="form-more">
+                <div className="field-row">
+                  <Field label="Currency">
+                    <CurrencySelect
+                      value={f.money.currency}
+                      onChange={(c) => set('money')({ ...f.money, currency: c })}
+                    />
+                  </Field>
+                  {f.money.currency !== 'RON' && (
+                    <Field label={`Rate ${f.money.currency} → RON`}>
+                      <NumInput
+                        value={f.money.rateToRon}
+                        onChange={(r) => set('money')({ ...f.money, rateToRon: r })}
+                      />
+                    </Field>
+                  )}
+                </div>
+                <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
+              </div>
+            )}
+          </section>
+
+          <div className="entry-actions">
+            {original && (
+              <button type="button" className="btn" onClick={cancelEdit}>
+                Cancel
+              </button>
+            )}
+            <button type="submit" className="btn btn-primary">
+              Save
+            </button>
+          </div>
+        </form>
+        {deleteDialog}
+      </main>
+    );
+  }
 
   if (type === 'refuel' && !editing) {
     return (
@@ -410,6 +522,7 @@ function EntryForm({ type, vehicleId, original }) {
     );
   }
 
+  // Odometer and note entries keep the simple form.
   return (
     <main className="screen">
       <header className="screen-header">
@@ -426,43 +539,6 @@ function EntryForm({ type, vehicleId, original }) {
             <NumInput integer value={f.odometer} onChange={set('odometer')} />
           </Field>
 
-          {type === 'refuel' && (
-            <>
-              <div className="field-row field-row-3">
-                <Field label="Liters" error={errors.liters}>
-                  <NumInput value={f.liters} onChange={setTriplet('liters')} />
-                </Field>
-                <Field label="Price/L" error={errors.unitPrice}>
-                  <NumInput value={f.unitPrice} onChange={setTriplet('unitPrice')} />
-                </Field>
-                <Field label="Total" error={errors.amount}>
-                  <NumInput value={f.money.amount} onChange={setTriplet('total')} />
-                </Field>
-              </div>
-              <Toggle label="Full tank" checked={f.isFull} onChange={set('isFull')} />
-            </>
-          )}
-
-          {(type === 'service' || type === 'expense') && (
-            <>
-              <Field group label="Category" error={errors.category}>
-                <div className="chips">
-                  {categoriesFor(type).map((c) => (
-                    <button
-                      key={c}
-                      type="button"
-                      className="chip"
-                      aria-pressed={f.category === c}
-                      onClick={() => set('category')(c)}
-                    >
-                      {CATEGORY_LABELS[c]}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-              <MoneyFields label="Amount" value={f.money} onChange={set('money')} error={errors.amount} />
-            </>
-          )}
           <Field label="Date and time">
             <input
               className="input"
@@ -473,70 +549,13 @@ function EntryForm({ type, vehicleId, original }) {
           </Field>
         </section>
 
-        {type === 'refuel' && (
-          <section className="card">
-            {stations.length > 0 && (
-              <Field group label="Recent">
-                <div className="chips">
-                  {stations.map((s) => (
-                    <button
-                      key={`${s.brand}|${s.place}`}
-                      type="button"
-                      className="chip"
-                      aria-pressed={sameStation(s)}
-                      onClick={() => pickStation(s)}
-                    >
-                      {[s.brand && brandLabel(s.brand), s.place].filter(Boolean).join(' · ')}
-                    </button>
-                  ))}
-                </div>
-              </Field>
-            )}
-            <Field group label="Station">
-              <div className="chips">
-                {BRANDS.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    className="chip"
-                    aria-pressed={f.brand === b}
-                    onClick={() => set('brand')(f.brand === b ? null : b)}
-                  >
-                    {brandLabel(b)}
-                  </button>
-                ))}
-              </div>
-            </Field>
-            <PlaceField value={f.place} onChange={set('place')} places={places} />
-            <div className="field-row">
-              <Field label="Currency">
-                <CurrencySelect value={f.money.currency} onChange={(c) => set('money')({ ...f.money, currency: c })} />
-              </Field>
-              {f.money.currency !== 'RON' && (
-                <Field label={`Rate ${f.money.currency} → RON`}>
-                  <NumInput value={f.money.rateToRon} onChange={(r) => set('money')({ ...f.money, rateToRon: r })} />
-                </Field>
-              )}
-            </div>
-          </section>
-        )}
-
         <section className="card">
-          {type !== 'refuel' && <PlaceField value={f.place} onChange={set('place')} places={places} />}
+          <PlaceField value={f.place} onChange={set('place')} places={places} />
           <Field label="Note" error={errors.notes}>
             <TextArea value={f.notes} onChange={set('notes')} rows={type === 'note' ? 5 : 2} />
           </Field>
           {more ? (
-            <>
-              <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
-              {type === 'refuel' && (
-                <Toggle
-                  label="I missed logging a refuel before this one"
-                  checked={f.missedPrevious}
-                  onChange={set('missedPrevious')}
-                />
-              )}
-            </>
+            <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
           ) : (
             <button type="button" className="btn btn-small" onClick={() => setMore(true)}>
               More options
@@ -750,5 +769,154 @@ function ViewTile({ icon, label, value, hot }) {
       </span>
       <span className="trio-input">{value}</span>
     </div>
+  );
+}
+
+/** Date and time row; an invisible native picker covers it. */
+function DateRowInput({ value, onChange }) {
+  return (
+    <label className="form-row form-row-line">
+      <Icon name="calendar" />
+      <span className="form-row-label">Date and time</span>
+      <span className="form-row-value">{formatDateTime(fromInputDateTime(value))}</span>
+      <input
+        className="form-row-overlay"
+        type="datetime-local"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label="Date and time"
+      />
+    </label>
+  );
+}
+
+function PlaceInput({ value, onChange, places, placeholder }) {
+  return (
+    <label className="form-field">
+      <Icon name="pin" />
+      <span className="form-field-body">
+        <span className="form-field-label">Place</span>
+        <input
+          className="form-field-input"
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          list="places-list"
+          autoComplete="off"
+          placeholder={placeholder}
+        />
+      </span>
+      <datalist id="places-list">
+        {places.slice(0, 30).map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
+    </label>
+  );
+}
+
+function NoteInput({ value, onChange }) {
+  return (
+    <label className="form-field">
+      <Icon name="note" />
+      <span className="form-field-body">
+        <span className="form-field-label">Note</span>
+        <textarea
+          className="form-field-input"
+          rows={2}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Add a note…"
+        />
+      </span>
+    </label>
+  );
+}
+
+/** A saved service or expense, read-only (same idea as RefuelView). */
+function CostView({ entry: e, vehicle, onEdit, onDelete }) {
+  const foreign = e.currency && e.currency !== 'RON';
+  return (
+    <>
+      <EntryHero
+        vehicle={vehicle}
+        title={e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type]}
+        subtitle={`${ENTRY_TYPE_LABELS[e.type]} · ${formatDate(e.date)}`}
+      />
+      <section className="card entry-card entry-view">
+        <div className="form-row odo-row">
+          <Icon name="odometer" />
+          <span className="form-row-label">Odometer</span>
+          <span className="odo-input">
+            {e.odometer != null ? (e.odometerEstimated ? '~' : '') + formatNumber(e.odometer, 0) : '–'}
+          </span>
+          <span className="odo-unit">km</span>
+        </div>
+        <div className="trio trio-one">
+          <ViewTile
+            icon="card"
+            label={`Amount ${e.currency || 'RON'}`}
+            value={e.amount == null ? '–' : formatNumber(e.amount, 2, 2)}
+            hot
+          />
+        </div>
+        <div className="form-row">
+          <Icon name={e.type} />
+          <span className="form-row-label">Category</span>
+          <span className="form-row-value">{e.category ? CATEGORY_LABELS[e.category] : '–'}</span>
+        </div>
+        <div className="form-row form-row-line">
+          <Icon name="calendar" />
+          <span className="form-row-label">Date and time</span>
+          <span className="form-row-value">{formatDateTime(e.date)}</span>
+        </div>
+      </section>
+
+      {(e.place || e.notes || foreign || e.odometerEstimated) && (
+        <section className="card entry-card entry-view">
+          {e.place && (
+            <div className="form-row">
+              <Icon name="pin" />
+              <span className="form-row-label">Place</span>
+              <span className="form-row-value">{e.place}</span>
+            </div>
+          )}
+          {foreign && (
+            <div className="form-row">
+              <Icon name="coins" />
+              <span className="form-row-label">Rate to RON</span>
+              <span className="form-row-value">{e.rateToRon != null ? formatNumber(e.rateToRon, 4) : '–'}</span>
+            </div>
+          )}
+          {e.notes && (
+            <div className="form-field">
+              <Icon name="note" />
+              <span className="form-field-body">
+                <span className="form-field-label">Note</span>
+                <span className="entry-view-text">{e.notes}</span>
+              </span>
+            </div>
+          )}
+          {e.odometerEstimated && (
+            <div className="form-row">
+              <Icon name="sliders" />
+              <span className="form-row-label muted">Estimated odometer</span>
+            </div>
+          )}
+        </section>
+      )}
+
+      <div className="entry-actions">
+        <button type="button" className="btn btn-primary" onClick={onEdit}>
+          <Icon name="edit" /> Edit
+        </button>
+        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
+          <Icon name="trash" />
+        </button>
+      </div>
+      <p className="muted small entry-source">
+        {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
+      </p>
+    </>
   );
 }
