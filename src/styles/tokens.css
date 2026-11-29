@@ -131,6 +131,7 @@
   --letter-display: -0.02em;
   --letter-tight: -0.01em;
   --letter-caps: 0.05em;
+  --letter-wide: 0.3em;
 
   /* ---------- Sizes ---------- */
   --touch-target: 48px;
@@ -157,6 +158,10 @@
   --count-size: 20px;
   --month-col-height: 140px;
   --font-size-hero: 44px;
+  --font-size-hero-title: 48px;
+  --photo-hero-offset: 56px;
+  --stat-icon-size: 32px;
+  --stat-glyph-size: 16px;
   --content-max-width: 430px;
   --border-width: 1px;
   --switch-width: 48px;
