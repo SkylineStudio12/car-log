@@ -147,6 +147,11 @@
   --disabled-opacity: 0.45;
   --photo-size: 72px;
   --photo-hero-height: 220px;
+  --photo-hero-tall: 340px;
+  --hero-zoom: 1.6;
+  --hero-shift: 30%;
+  --hero-drop: 16px;
+  --hero-lift: 24px;
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;
   --photo-fade-top: 30%;
