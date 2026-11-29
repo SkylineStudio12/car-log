@@ -22,10 +22,10 @@ import {
   formatKm,
   formatLiters,
   formatMoney,
-  formatUnitPrice,
   formatConsumption,
   formatMonthKey,
   formatNumber,
+  monthShort,
 } from '../domain/format.js';
 
 export function Home() {
@@ -295,35 +295,39 @@ export function entryTitle(e) {
   return ENTRY_TYPE_LABELS[e.type];
 }
 
+/** Day and short month ("1 Nov"): the list is already grouped by month. */
+function dayMonth(iso) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${monthShort(d.getMonth())}`;
+}
+
+/**
+ * One entry, always two lines: what it was and the amount on top; when,
+ * where on the odometer and (refuels) the consumption or litres below.
+ * Notes and refuel details stay on the entry's own page.
+ */
 function EntryRow({ entry: e, consumption }) {
   const odo = e.odometer != null ? (e.odometerEstimated ? '~' : '') + formatKm(e.odometer) : null;
-  const refuelLine =
-    e.type === 'refuel'
-      ? [
-          e.liters != null && formatLiters(e.liters),
-          e.unitPrice != null && formatUnitPrice(e.unitPrice, e.currency),
-          consumption != null && formatConsumption(consumption),
-          !e.isFull && 'partial',
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : null;
-  const subNote = e.type !== 'note' && e.notes ? e.notes.split('\n')[0] : null;
+  const sub = [dayMonth(e.date), odo, e.type === 'note' && e.place].filter(Boolean).join(' · ');
+  let side = null;
+  if (e.type === 'refuel')
+    side = consumption != null ? formatConsumption(consumption) : e.liters != null ? formatLiters(e.liters) : null;
   return (
     <li>
-      <a className="row" href={`#/entry/${encodeURIComponent(e.id)}`}>
+      <a className="row entry-row" href={`#/entry/${encodeURIComponent(e.id)}`}>
         <span className={`type-icon type-${e.type}`}>
           <Icon name={e.type} />
         </span>
         <span className="row-main">
           <span className="row-title">{entryTitle(e)}</span>
-          <span className="row-sub">
-            {[formatDate(e.date), odo, e.type === 'note' && e.place].filter(Boolean).join(' · ')}
-          </span>
-          {refuelLine && <span className="row-sub">{refuelLine}</span>}
-          {subNote && <span className="row-sub">{subNote}</span>}
+          <span className="row-sub">{sub}</span>
         </span>
-        {e.amount != null && <span className="row-end">{formatMoney(e.amount, e.currency)}</span>}
+        {(e.amount != null || side) && (
+          <span className="row-end">
+            {e.amount != null && <span>{formatMoney(e.amount, e.currency)}</span>}
+            {side && <span className="row-end-sub">{side}</span>}
+          </span>
+        )}
       </a>
     </li>
   );

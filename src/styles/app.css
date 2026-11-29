@@ -440,6 +440,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Timeline rows: fixed two lines, nothing wraps. */
+.entry-row {
+  padding: var(--space-3) 0;
+}
+
+.entry-row .row-main {
+  gap: 2px;
+}
+
+.entry-row .row-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry-row .row-end {
+  gap: 2px;
+}
+
+.row-end-sub {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
 .tag {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
