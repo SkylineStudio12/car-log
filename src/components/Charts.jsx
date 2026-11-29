@@ -328,3 +328,110 @@ export function MonthColumns({ rows, selected, onSelect }) {
     </div>
   );
 }
+
+/**
+ * Forecast band: past months as a line with dots, future months as a hatched
+ * band between low and high. The band starts at the last actual value, so it
+ * fans out from what is known. Tap a month to select it.
+ * past: [{ key, label, y, partial? }]; future: [{ key, label, low, high }].
+ */
+export function BandChart({ past, future, selected, onSelect, format = (v) => String(Math.round(v)) }) {
+  const hid = useId().replace(/:/g, '');
+  const AW = 340;
+  const AH = 200;
+  const pad = { l: 10, r: 46, t: 34, b: 26 };
+  const n = past.length + future.length;
+  if (!future.length || n < 2) return null;
+  // Four grid steps of 1, 2 or 5 x 10^k so the labels read cleanly (1K, 2K, 3K, 4K).
+  const gridStep = niceMax((Math.max(1, ...past.map((p) => p.y), ...future.map((f) => f.high)) * 1.08) / 4);
+  const maxY = gridStep * 4;
+  const step = (AW - pad.l - pad.r) / (n - 1);
+  const x = (i) => pad.l + step * i;
+  const y = (v) => pad.t + (AH - pad.t - pad.b) * (1 - v / maxY);
+  const pastPts = past.map((p, i) => ({ x: x(i), y: y(p.y) }));
+  const anchor = pastPts[pastPts.length - 1] || { x: x(0), y: y(future[0].low) };
+  const off = past.length;
+  const hi = [anchor, ...future.map((f, i) => ({ x: x(off + i), y: y(f.high) }))];
+  const lo = [anchor, ...future.map((f, i) => ({ x: x(off + i), y: y(f.low) }))];
+  const loRev = monotonePath([...lo].reverse()).replace(/^M/, 'L');
+  const band = `${monotonePath(hi)}${loRev}Z`;
+  const grid = [0.25, 0.5, 0.75, 1].map((f) => maxY * f);
+  const all = [...past.map((p) => ({ ...p, kind: 'past' })), ...future.map((f) => ({ ...f, kind: 'future' }))];
+  const si = Math.max(
+    0,
+    all.findIndex((m) => m.key === selected),
+  );
+  const sel = all[si];
+  const label = sel.kind === 'past' ? format(sel.y) : `${format(sel.low)}–${format(sel.high)}`;
+  const bw = label.length * 6.6 + 16;
+  const bx = Math.min(Math.max(x(si) - bw / 2, 0), AW - bw);
+  const pick = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const vx = ((e.clientX - r.left) / r.width) * AW;
+    const i = Math.min(n - 1, Math.max(0, Math.round((vx - pad.l) / step)));
+    onSelect(all[i].key);
+  };
+  return (
+    <svg className="chart band-chart" viewBox={`0 0 ${AW} ${AH}`} role="img" onClick={pick}>
+      <defs>
+        <pattern id={hid} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" className="band-hatch" strokeWidth="2" />
+        </pattern>
+      </defs>
+      {grid.map((g) => (
+        <g key={g}>
+          <line className="grid" x1={pad.l} x2={AW - pad.r} y1={y(g)} y2={y(g)} />
+          <text x={AW - 2} y={y(g) + 4} textAnchor="end">
+            {format(g)}
+          </text>
+        </g>
+      ))}
+      <line className="band-now" x1={anchor.x} x2={anchor.x} y1={pad.t - 6} y2={AH - pad.b} />
+      <line className="band-marker" x1={x(si)} x2={x(si)} y1={pad.t - 4} y2={AH - pad.b} />
+      <path d={band} fill={`url(#${hid})`} className="band-area" />
+      <path d={monotonePath(hi)} className="band-edge" fill="none" />
+      <path d={monotonePath(lo)} className="band-edge" fill="none" />
+      {pastPts.length > 1 && (
+        <path
+          d={monotonePath(pastPts)}
+          fill="none"
+          style={{ stroke: 'var(--color-chart-line)' }}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      )}
+      {past.map((p, i) => (
+        <circle
+          key={p.key}
+          className={`band-dot${p.partial ? ' band-dot-partial' : ''}`}
+          cx={x(i)}
+          cy={y(p.y)}
+          r={i === si ? 4.5 : 3}
+        />
+      ))}
+      {future.map((f, i) => (
+        <g key={f.key} className={off + i === si ? 'band-edge-dot band-edge-dot-sel' : 'band-edge-dot'}>
+          <circle cx={x(off + i)} cy={y(f.high)} r={off + i === si ? 4 : 2.5} />
+          <circle cx={x(off + i)} cy={y(f.low)} r={off + i === si ? 4 : 2.5} />
+        </g>
+      ))}
+      {all.map((m, i) => (
+        <text
+          key={m.key}
+          x={x(i)}
+          y={AH - 6}
+          textAnchor="middle"
+          className={i === si ? 'band-label band-label-sel' : 'band-label'}
+        >
+          {m.label}
+        </text>
+      ))}
+      <g className="chart-bubble">
+        <rect x={bx} y={2} width={bw} height={20} rx={10} />
+        <text x={bx + bw / 2} y={16} textAnchor="middle">
+          {label}
+        </text>
+      </g>
+    </svg>
+  );
+}

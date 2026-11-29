@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
-import { Donut, AreaChart, MonthColumns } from '../components/Charts.jsx';
+import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
+import { forecastCosts } from '../domain/forecast.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -69,10 +70,11 @@ function timeTicks(points) {
 }
 
 export function Stats() {
-  const { entries, settings } = useData();
+  const { entries, reminders, settings } = useData();
   const [vehicle] = useActiveVehicle();
   const [range, setRange] = useState('1Y');
   const [selMonth, setSelMonth] = useState(null);
+  const [selForecast, setSelForecast] = useState(null);
 
   const own = useMemo(() => (vehicle ? entries.filter((e) => e.vehicleId === vehicle.id) : []), [entries, vehicle]);
   const s = useMemo(() => {
@@ -85,8 +87,9 @@ export function Stats() {
       cost: costOfOwnership(vehicle, own),
       years: costsByPeriod(own, 'year'),
       split: categorySplit(own),
+      forecast: forecastCosts({ vehicle, entries: own, reminders, now: new Date() }),
     };
-  }, [vehicle, own]);
+  }, [vehicle, own, reminders]);
 
   if (!vehicle) {
     return (
@@ -97,7 +100,7 @@ export function Stats() {
     );
   }
 
-  const { segments, overall, byYear, cost, years, split } = s;
+  const { segments, overall, byYear, cost, years, split, forecast } = s;
   const end = statsEnd(vehicle, own);
   const run = cumulativeCost(own, periodStart(range, end, own), end);
   const ticks = timeTicks(run.points);
@@ -185,6 +188,10 @@ export function Stats() {
           ))}
         </div>
       </section>
+
+      {forecast && forecast.months && (
+        <Forecast forecast={forecast} own={own} selected={selForecast} onSelect={setSelForecast} />
+      )}
 
       <section className="stat-block">
         <h2 className="section-title">Cost of ownership</h2>
@@ -355,5 +362,67 @@ export function Stats() {
         )}
       </section>
     </main>
+  );
+}
+
+const shortMonth = (key) => monthShort(Number(key.slice(5)) - 1);
+
+/** Next 6 months as a low-high band, with the last 6 months as context. */
+function Forecast({ forecast, own, selected, onSelect }) {
+  const now = new Date();
+  const past = lastMonths(own, now, 6).map((r, i, a) => ({
+    key: r.key,
+    label: shortMonth(r.key),
+    y: r.total,
+    partial: i === a.length - 1,
+  }));
+  const future = forecast.months.map((m) => ({ key: m.key, label: shortMonth(m.key), low: m.low, high: m.high }));
+  const key = selected || future[0].key;
+  const fm = forecast.months.find((m) => m.key === key);
+  const pm = past.find((p) => p.key === key);
+  const range = (lo, hi) => `${formatNumber(lo, 0)}–${formatNumber(hi, 0)}`;
+  return (
+    <section className="stat-block">
+      <div className="card-head">
+        <div>
+          <div className="muted small">Next 6 months</div>
+          <div className="month-total">
+            {range(forecast.low, forecast.high)}
+            <small>RON</small>
+          </div>
+        </div>
+        <span className="muted small">Forecast</span>
+      </div>
+      <BandChart past={past} future={future} selected={key} onSelect={onSelect} format={compact} />
+      {fm && (
+        <ul className="forecast-parts">
+          <li>
+            <span className="muted">{formatMonthKey(fm.key)}</span>
+            <span>{range(fm.low, fm.high)} RON</span>
+          </li>
+          {fm.parts.map((p, i) => (
+            <li key={i}>
+              <span>{p.label}</span>
+              <span>{p.kind === 'recurring' ? `~${formatNumber(p.low, 0)}` : range(p.low, p.high)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {pm && (
+        <ul className="forecast-parts">
+          <li>
+            <span className="muted">
+              {formatMonthKey(pm.key)}
+              {pm.partial ? ' (so far)' : ''}
+            </span>
+            <span>{formatNumber(pm.y, 0)} RON</span>
+          </li>
+        </ul>
+      )}
+      <p className="forecast-note">
+        Fuel from the spread of the last 12 months at recent prices. Yearly costs (insurance, tax, ITP, vignette, tires)
+        repeat a year later. Reminders due soon add what they cost last time.
+      </p>
+    </section>
   );
 }

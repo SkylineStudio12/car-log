@@ -1594,3 +1594,88 @@ img.themed-dark {
     animation: none;
   }
 }
+
+/* ---------- Forecast band ---------- */
+.band-chart {
+  width: 100%;
+  margin-top: var(--space-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.band-hatch {
+  stroke: var(--color-forecast-hatch);
+}
+
+.band-area {
+  stroke: none;
+}
+
+.band-edge {
+  stroke: var(--color-forecast-edge);
+  stroke-width: 1.4;
+}
+
+.band-now {
+  stroke: var(--color-chart-grid);
+  stroke-dasharray: 3 3;
+}
+
+.band-marker {
+  stroke: var(--color-chart-line);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.band-dot {
+  fill: var(--color-chart-line);
+  stroke: var(--color-surface);
+  stroke-width: 1.5;
+}
+
+.band-dot-partial {
+  fill: var(--color-surface);
+  stroke: var(--color-chart-line);
+}
+
+.band-edge-dot circle {
+  fill: var(--color-surface);
+  stroke: var(--color-forecast-edge);
+  stroke-width: 1.4;
+}
+
+.band-edge-dot-sel circle {
+  fill: var(--color-chart-line);
+  stroke: var(--color-surface);
+}
+
+.chart .band-label-sel {
+  fill: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.forecast-parts {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+
+.forecast-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.forecast-parts li span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.forecast-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
