@@ -7,6 +7,20 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  /* No visible scrollbar anywhere in the app. */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+/* No rubber-band bounce: a page that fits the screen stays still, and a
+   long one stops at its ends. */
+html,
+body {
+  overscroll-behavior: none;
 }
 
 body {

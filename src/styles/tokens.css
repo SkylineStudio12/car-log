@@ -21,6 +21,7 @@
   /* ---------- Color ---------- */
   --color-bg: var(--paper);
   --color-bg-transparent: rgba(242, 243, 241, 0);
+  --color-bg-frost: rgba(242, 243, 241, 0.82);
   --color-surface: var(--white);
   --color-surface-muted: var(--tint);
   --color-text: var(--ink);
@@ -148,8 +149,8 @@
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;
   --photo-fade-top: 30%;
-  --photo-fade-bottom: 30%;
-  --stat-cards-overlap: 40px;
+  --photo-fade-bottom: 16%;
+  --stat-cards-overlap: 0px;
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;
@@ -186,6 +187,7 @@
     color-scheme: dark;
     --color-bg: #0f110f;
     --color-bg-transparent: rgba(15, 17, 15, 0);
+    --color-bg-frost: rgba(15, 17, 15, 0.82);
     --color-surface: #191c19;
     --color-surface-muted: #242824;
     --color-text: #f2f3f1;
@@ -230,6 +232,7 @@
   color-scheme: dark;
   --color-bg: #0f110f;
   --color-bg-transparent: rgba(15, 17, 15, 0);
+  --color-bg-frost: rgba(15, 17, 15, 0.82);
   --color-surface: #191c19;
   --color-surface-muted: #242824;
   --color-text: #f2f3f1;

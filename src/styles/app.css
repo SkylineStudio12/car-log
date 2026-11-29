@@ -1916,9 +1916,92 @@ img.themed-dark {
   filter: grayscale(1);
 }
 
-.entry-hero-back,
 .entry-hero-text {
   position: relative;
+}
+
+/* Top bar of entry pages: fixed, so back (left) and the page's actions
+   (right) stay in reach while scrolling. It gains a frosted page-colored
+   background once the header has scrolled away. */
+.entry-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--pad) var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.entry-topbar > *,
+.entry-topbar-actions > * {
+  pointer-events: auto;
+}
+
+.entry-topbar-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.entry-topbar .entry-delete {
+  background: var(--color-icon-btn);
+}
+
+.entry-topbar-space {
+  height: var(--touch-target);
+  flex: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .entry-topbar {
+    animation: topbar-frost linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 80px 160px;
+  }
+
+  /* Same parallax as Home: photo 0.4x, title 0.6x fading out. */
+  .entry-hero-photo {
+    animation: hero-photo-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 600px;
+  }
+
+  .entry-hero-text {
+    animation: hero-title-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 600px;
+  }
+}
+
+@keyframes topbar-frost {
+  from {
+    background-color: var(--color-bg-transparent);
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
+  to {
+    background-color: var(--color-bg-frost);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry-hero-photo,
+  .entry-hero-text {
+    animation: none;
+  }
+}
+
+/* Entry pages have no tab bar: no room kept for it at the bottom. */
+.app-no-tabbar {
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
 }
 
 .entry-hero-text {
