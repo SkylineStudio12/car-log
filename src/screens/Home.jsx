@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -96,12 +96,21 @@ export function Home() {
             <Icon name="vehicles" />
           )}
         </div>
+        <HeroTitle vehicle={vehicle} />
         <div className="photo-glass">
           <div className="photo-glass-head">
             <div className="row-main">
-              <VehiclePicker />
+              {/* The name is the big title over the photo; here the switcher
+                  when there are several vehicles, otherwise the model. */}
+              {data.vehicles.length > 1 ? (
+                <VehiclePicker />
+              ) : (
+                <div className="vehicle-name">{vehicle.model || vehicle.name}</div>
+              )}
               <div className="vehicle-meta">
-                {[vehicle.model, vehicle.year, FUEL_TYPE_LABELS[vehicle.fuelType]].filter(Boolean).join(' · ')}
+                {[data.vehicles.length > 1 && vehicle.model, FUEL_TYPE_LABELS[vehicle.fuelType]]
+                  .filter(Boolean)
+                  .join(' · ')}
                 {sold && ` · sold ${formatDate(vehicle.sale?.date)}`}
               </div>
             </div>
@@ -113,30 +122,18 @@ export function Home() {
               <Icon name="arrow" />
             </a>
           </div>
-          <div className="photo-stats">
-            <div>
-              <div className="photo-stat-label">Odometer</div>
-              <div className="photo-stat-value">
-                {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
-                {formatNumber(odo)}
-                <small>km</small>
-              </div>
-            </div>
-            <div>
-              <div className="photo-stat-label">Average</div>
-              <div className="photo-stat-value">
-                {formatNumber(overall.lPer100, 2, 2)}
-                <small>L/100</small>
-              </div>
-            </div>
-            <div>
-              <div className="photo-stat-label">Cost</div>
-              <div className="photo-stat-value">
-                {formatNumber(cost.perKm, 2, 2)}
-                <small>RON/km</small>
-              </div>
-            </div>
-          </div>
+        </div>
+        <div className="stat-cards">
+          <StatCard icon="odometer" label="Odometer" unit="km">
+            {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
+            {formatNumber(odo)}
+          </StatCard>
+          <StatCard icon="refuel" label="Average" unit="L/100">
+            {formatNumber(overall.lPer100, 2, 2)}
+          </StatCard>
+          <StatCard icon="expense" label="Cost" unit="RON/km">
+            {formatNumber(cost.perKm, 2, 2)}
+          </StatCard>
         </div>
       </section>
 
@@ -167,6 +164,74 @@ export function Home() {
         </section>
       ))}
     </main>
+  );
+}
+
+function StatCard({ icon, label, unit, children }) {
+  return (
+    <div className="stat-card">
+      <span className="stat-card-icon">
+        <Icon name={icon} />
+      </span>
+      <span className="stat-card-label">{label}</span>
+      <span className="stat-card-value">
+        {children}
+        <small>{unit}</small>
+      </span>
+    </div>
+  );
+}
+
+// Dark or light text for the title, from the average brightness of the part
+// of the photo it sits on (left half, top 45%). null: no photo, use the theme.
+const INK_DARK = '#0f110f';
+const INK_LIGHT = '#f2f3f1';
+
+function usePhotoInk(src) {
+  const [ink, setInk] = useState(null);
+  useEffect(() => {
+    setInk(null);
+    if (!src) return;
+    let live = true;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 24;
+        c.height = 16;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, img.naturalWidth / 2, img.naturalHeight * 0.45, 0, 0, 24, 16);
+        const d = ctx.getImageData(0, 0, 24, 16).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        if (live) setInk(sum / (d.length / 4) > 140 ? INK_DARK : INK_LIGHT);
+      } catch {
+        /* unreadable image: keep the theme color */
+      }
+    };
+    img.src = src;
+    return () => {
+      live = false;
+    };
+  }, [src]);
+  return ink;
+}
+
+/** Make in small caps, the vehicle's name large, the year under it. */
+function HeroTitle({ vehicle }) {
+  const { make, name, year } = vehicle;
+  const showMake = make && make.trim().toLowerCase() !== (name || '').trim().toLowerCase();
+  const light = usePhotoInk(vehicle.photo || vehicle.photoDark);
+  const dark = usePhotoInk(vehicle.photoDark || vehicle.photo);
+  const style = {};
+  if (light) style['--hero-ink-light'] = light;
+  if (dark) style['--hero-ink-dark'] = dark;
+  return (
+    <div className="hero-title" style={style}>
+      {showMake && <div className="hero-title-make">{make}</div>}
+      <div className="hero-title-name">{name}</div>
+      {year && <div className="hero-title-year">{year}</div>}
+    </div>
   );
 }
 
