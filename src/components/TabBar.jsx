@@ -41,7 +41,7 @@ function useHideOnScroll(path) {
 // them is drawn in SVG from the same numbers, so they live here and reach the
 // CSS as custom properties.
 const BTN = 56;
-const GAP = 4;
+const GAP = 2;
 const BLEED = 16; // room around the circles for the blur of the goo filter
 
 // Three dark circles melted together where they meet (metaball look): blur
@@ -55,8 +55,8 @@ function Goo() {
     <svg className="tabbar-goo" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       <defs>
         <filter id="tabbar-goo" x="-10%" y="-30%" width="120%" height="160%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="blur" />
-          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6" result="goo" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="blur" />
+          <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -5" result="goo" />
           <feComposite in="SourceGraphic" in2="goo" operator="over" />
         </filter>
       </defs>
