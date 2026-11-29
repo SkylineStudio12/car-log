@@ -149,8 +149,8 @@
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;
   --photo-fade-top: 30%;
-  --photo-fade-bottom: 30%;
-  --stat-cards-overlap: 40px;
+  --photo-fade-bottom: 16%;
+  --stat-cards-overlap: 0px;
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;
