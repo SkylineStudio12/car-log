@@ -14,8 +14,7 @@ const MOVE_CANCEL = 10;
 const RADIUS = 148;
 
 const ITEMS = [
-  { key: 'service', label: 'Service', icon: 'service', path: '/entry/new/service' },
-  { key: 'expense', label: 'Expense', icon: 'expense', path: '/entry/new/expense' },
+  { key: 'cost', label: 'Cost', icon: 'expense', path: '/entry/new/cost' },
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
   { key: 'note', label: 'Note', icon: 'note', path: '/entry/new/note' },
   { key: 'reminder', label: 'Reminder', icon: 'reminders', path: '/reminder/new' },

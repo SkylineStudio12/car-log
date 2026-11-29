@@ -53,3 +53,63 @@ test('sort by urgency', () => {
     ['late', 'soon-km', 'soon-days', 'ok'],
   );
 });
+
+import { withLastDone, REMINDER_DEFAULTS } from '../src/domain/reminders.js';
+
+test('last done comes from the newest matching entry when it is more recent', () => {
+  const r = {
+    vehicleId: 'v',
+    category: 'oil-service',
+    intervalKm: 15000,
+    lastDoneDate: '2025-01-10T10:00:00+02:00',
+    lastDoneOdometer: 40000,
+  };
+  const entries = [
+    {
+      id: 'a',
+      vehicleId: 'v',
+      type: 'service',
+      category: 'oil-service',
+      date: '2025-09-01T10:00:00+03:00',
+      odometer: 52000,
+    },
+    { id: 'b', vehicleId: 'v', type: 'service', category: 'tires', date: '2025-10-01T10:00:00+03:00', odometer: 53000 },
+    {
+      id: 'c',
+      vehicleId: 'w',
+      type: 'service',
+      category: 'oil-service',
+      date: '2025-11-01T10:00:00+02:00',
+      odometer: 9000,
+    },
+  ];
+  const x = withLastDone(r, entries, now);
+  assert.equal(x.lastDoneFrom, 'entry');
+  assert.equal(x.lastDoneEntryId, 'a');
+  assert.equal(x.lastDoneOdometer, 52000);
+  assert.equal(nextDue(x, 60000, now).kmLeft, 7000);
+});
+
+test('stored last done wins when it is newer; missing entry odometer is estimated', () => {
+  const r = {
+    vehicleId: 'v',
+    category: 'itp',
+    intervalMonths: 24,
+    lastDoneDate: '2026-03-01T10:00:00+02:00',
+    lastDoneOdometer: null,
+  };
+  const older = [{ id: 'a', vehicleId: 'v', type: 'expense', category: 'itp', date: '2025-03-01T10:00:00+02:00' }];
+  assert.equal(withLastDone(r, older, now).lastDoneFrom, 'manual');
+  const newer = [
+    { id: 'r', vehicleId: 'v', type: 'refuel', date: '2026-05-01T10:00:00+03:00', odometer: 61000 },
+    { id: 'a', vehicleId: 'v', type: 'expense', category: 'itp', date: '2026-05-02T10:00:00+03:00' },
+  ];
+  const x = withLastDone(r, newer, now);
+  assert.equal(x.lastDoneFrom, 'entry');
+  assert.equal(x.lastDoneOdometer, 61000);
+});
+
+test('defaults exist for the common categories', () => {
+  assert.equal(REMINDER_DEFAULTS['oil-service'].intervalKm, 15000);
+  assert.equal(REMINDER_DEFAULTS.itp.intervalMonths, 24);
+});

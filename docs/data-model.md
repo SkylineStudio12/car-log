@@ -12,7 +12,7 @@ Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup 
 - `id`
 - `name`, `make`, `model`, `year`
 - `fuelType` (diesel | petrol | lpg | electric | hybrid)
-- `tankCapacityL`
+- `tankCapacityL` (optional; kept from imports and backups, not asked for in the app)
 - `status` (active | sold)
 - `purchase`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `notes`
 - `sale`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `odometerEstimated`, `notes`
@@ -22,7 +22,7 @@ Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup 
 ## Entry
 Common fields:
 - `id`, `vehicleId`
-- `type`: refuel | service | expense | odometer | note
+- `type`: refuel | service | expense | odometer | note. In the app, service and expense are entered together as a "Cost": the category decides the stored type (service categories → `service`, expense categories → `expense`; a new `other` cost is stored as `expense`, an existing one keeps its type).
 - `date` (ISO 8601 with offset)
 - `odometer` (nullable), `odometerEstimated` (bool)
 - `amount` (nullable), `currency` (default RON), `rateToRon` (null when RON)
@@ -44,11 +44,11 @@ Expense: insurance, tax, itp, vignette, parts, accessories, other
 ## Reminder
 - `id`, `vehicleId`, `title`, `category`
 - `intervalKm` (nullable), `intervalMonths` (nullable)
-- `lastDoneDate`, `lastDoneOdometer`
+- `lastDoneDate`, `lastDoneOdometer`: the manually entered last time. The app uses the newer of these and the newest service/expense entry of the same category on the same vehicle (its odometer, or the last known one at that date), so logging the job updates the reminder without editing it.
 - Next due date and km are computed. v1 shows them in-app only, no push.
 
 ## Settings
-- `baseCurrency` (RON; fixed to RON in v1 and shown read-only, because only `rateToRon` is stored)
+- `baseCurrency` (RON; fixed to RON in v1 and not shown, because only `rateToRon` is stored)
 - `lastBackupAt` (drives the "backup older than 14 days" banner)
 - `avatar` (optional, JPEG data URL string, resized to max 256 px; shown on Home; included in the backup as-is)
 

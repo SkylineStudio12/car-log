@@ -5,7 +5,7 @@ import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Field, NumInput, TextInput, Select } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { nextDue, sortByUrgency } from '../domain/reminders.js';
+import { nextDue, sortByUrgency, withLastDone, REMINDER_DEFAULTS } from '../domain/reminders.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { SERVICE_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_LABELS } from '../domain/enums.js';
 import { formatDate, formatKm, parseDecimal, toInputDate, fromInputDate, toIsoLocal } from '../domain/format.js';
@@ -28,7 +28,11 @@ export function useDueReminders(vehicle) {
       vehicle,
       entries.filter((e) => e.vehicleId === vehicle.id),
     );
-    const list = reminders.filter((r) => r.vehicleId === vehicle.id).map((r) => ({ ...r, due: nextDue(r, odo) }));
+    const own = entries.filter((e) => e.vehicleId === vehicle.id);
+    const list = reminders
+      .filter((r) => r.vehicleId === vehicle.id)
+      .map((r) => withLastDone(r, own))
+      .map((r) => ({ ...r, due: nextDue(r, odo) }));
     return sortByUrgency(list);
   }, [reminders, entries, vehicle]);
 }
@@ -128,7 +132,19 @@ function ReminderForm({ id }) {
   }));
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [manual, setManual] = useState(false);
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  // Picking a category fills in the usual intervals when they are still empty.
+  const pickCategory = (c) =>
+    setF((s) => {
+      const d = REMINDER_DEFAULTS[c] || {};
+      return {
+        ...s,
+        category: c,
+        intervalKm: s.intervalKm || (d.intervalKm != null ? String(d.intervalKm) : ''),
+        intervalMonths: s.intervalMonths || (d.intervalMonths != null ? String(d.intervalMonths) : ''),
+      };
+    });
 
   if (!vehicle || (id && !original)) {
     return (
@@ -146,7 +162,8 @@ function ReminderForm({ id }) {
     const intervalKm = f.intervalKm ? parseDecimal(f.intervalKm) : null;
     const intervalMonths = f.intervalMonths ? parseDecimal(f.intervalMonths) : null;
     const lastDoneOdometer = f.lastDoneOdometer ? parseDecimal(f.lastDoneOdometer) : null;
-    if (!f.title.trim()) errs.title = 'Title is required.';
+    const title = f.title.trim() || (f.category ? CATEGORY_LABELS[f.category] : '');
+    if (!title) errs.title = 'Choose a category or enter a name.';
     if (f.intervalKm && !(intervalKm > 0)) errs.intervalKm = 'Invalid interval.';
     if (f.intervalMonths && !(intervalMonths > 0 && Number.isInteger(intervalMonths)))
       errs.intervalMonths = 'Whole number of months.';
@@ -158,7 +175,7 @@ function ReminderForm({ id }) {
     const reminder = {
       id: original?.id || newId(),
       vehicleId: vehicle.id,
-      title: f.title.trim(),
+      title,
       category: f.category || null,
       intervalKm,
       intervalMonths,
@@ -191,7 +208,10 @@ function ReminderForm({ id }) {
   }
 
   const preview = build().reminder;
-  const due = nextDue(preview, odo);
+  const ownEntries = data.entries.filter((e) => e.vehicleId === vehicle.id);
+  const effective = withLastDone(preview, ownEntries);
+  const due = nextDue(effective, odo);
+  const fromEntry = effective.lastDoneFrom === 'entry' && !manual;
 
   return (
     <main className="screen">
@@ -204,11 +224,15 @@ function ReminderForm({ id }) {
       <h1 className="screen-title screen-title-md">{original ? 'Reminder' : 'New reminder'}</h1>
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
-          <Field label="Title" error={errors.title}>
-            <TextInput value={f.title} onChange={set('title')} placeholder="e.g. Oil service" />
-          </Field>
           <Field label="Category">
-            <Select value={f.category} onChange={set('category')} options={CATEGORY_OPTIONS} />
+            <Select value={f.category} onChange={pickCategory} options={CATEGORY_OPTIONS} />
+          </Field>
+          <Field label="Name" error={errors.title}>
+            <TextInput
+              value={f.title}
+              onChange={set('title')}
+              placeholder={f.category ? CATEGORY_LABELS[f.category] : 'e.g. Oil service'}
+            />
           </Field>
         </section>
         <h2 className="section-title">Interval</h2>
@@ -221,26 +245,40 @@ function ReminderForm({ id }) {
               <NumInput integer value={f.intervalMonths} onChange={set('intervalMonths')} placeholder="12" />
             </Field>
           </div>
-          <p className="muted small">Fill in one or both. Whichever comes first counts.</p>
         </section>
         <h2 className="section-title">Last done</h2>
         <section className="card">
-          <div className="field-row">
-            <Field label="Date">
-              <input
-                className="input"
-                type="date"
-                value={f.lastDoneDate}
-                onChange={(e) => set('lastDoneDate')(e.target.value)}
-              />
-            </Field>
-            <Field label="Odometer">
-              <NumInput integer value={f.lastDoneOdometer} onChange={set('lastDoneOdometer')} />
-            </Field>
-          </div>
-          <button type="button" className="btn btn-block" onClick={markDone}>
-            Done today{odo != null ? ` at ${formatKm(odo)}` : ''}
-          </button>
+          {fromEntry ? (
+            <>
+              <p className="small">
+                From your entry on {formatDate(effective.lastDoneDate)}
+                {effective.lastDoneOdometer != null ? ` at ${formatKm(effective.lastDoneOdometer)}` : ''}. Logging the
+                next one updates it.
+              </p>
+              <button type="button" className="btn btn-small" onClick={() => setManual(true)}>
+                Correct manually
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="field-row">
+                <Field label="Date">
+                  <input
+                    className="input"
+                    type="date"
+                    value={f.lastDoneDate}
+                    onChange={(e) => set('lastDoneDate')(e.target.value)}
+                  />
+                </Field>
+                <Field label="Odometer">
+                  <NumInput integer value={f.lastDoneOdometer} onChange={set('lastDoneOdometer')} />
+                </Field>
+              </div>
+              <button type="button" className="btn btn-block" onClick={markDone}>
+                Done today{odo != null ? ` at ${formatKm(odo)}` : ''}
+              </button>
+            </>
+          )}
           <p className="small">
             <span className={`badge status-${due.status}`}>{STATUS_LABELS[due.status]}</span> {dueText(due)}
           </p>

@@ -49,3 +49,14 @@ export function recentPlaces(entries, { type, brand } = {}) {
   list.sort((x, y) => Date.parse(y.date) - Date.parse(x.date));
   return [...new Set(list.map((e) => e.place))];
 }
+
+/** Price per liter of the newest refuel at this brand and place, or null. */
+export function lastUnitPrice(entries, { brand, place }) {
+  let best = null;
+  for (const e of entries) {
+    if (e.type !== 'refuel' || e.unitPrice == null) continue;
+    if ((e.brand || null) !== (brand || null) || (e.place || '') !== (place || '')) continue;
+    if (!best || Date.parse(e.date) > Date.parse(best.date)) best = e;
+  }
+  return best ? best.unitPrice : null;
+}

@@ -1845,12 +1845,6 @@ img.themed-dark {
   white-space: nowrap;
 }
 
-.forecast-note {
-  margin: var(--space-3) 0 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 /* ---------- Entry form (refuel first) ---------- */
 /* Header: the vehicle photo, zoomed on one end of the car, faded into the
    page behind the back button and title. */
@@ -2300,6 +2294,11 @@ img.themed-dark {
 }
 
 .entry-source {
+  margin: 0;
+  text-align: center;
+}
+
+.settings-version {
   margin: 0;
   text-align: center;
 }
