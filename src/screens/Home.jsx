@@ -223,8 +223,8 @@ function usePhotoInk(src) {
 }
 
 /** Make in small caps, the vehicle's name large, the year under it. With
- * several vehicles the name is also the switcher (an invisible native select
- * over it, so iOS shows its own picker). */
+ * several vehicles, tapping the name switches vehicle (an invisible native
+ * select over it, so iOS shows its own picker). */
 function HeroTitle({ vehicle, vehicles, onSelect }) {
   const { make, name, year } = vehicle;
   const sold = vehicle.status === 'sold';
@@ -240,22 +240,19 @@ function HeroTitle({ vehicle, vehicles, onSelect }) {
       <div className="hero-title-name">
         {name}
         {vehicles.length > 1 && (
-          <>
-            <Icon name="chevron" />
-            <select
-              className="hero-title-switch"
-              value={vehicle.id}
-              onChange={(e) => onSelect(e.target.value)}
-              aria-label="Choose vehicle"
-            >
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                  {v.status === 'sold' ? ' (sold)' : ''}
-                </option>
-              ))}
-            </select>
-          </>
+          <select
+            className="hero-title-switch"
+            value={vehicle.id}
+            onChange={(e) => onSelect(e.target.value)}
+            aria-label="Choose vehicle"
+          >
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+                {v.status === 'sold' ? ' (sold)' : ''}
+              </option>
+            ))}
+          </select>
         )}
       </div>
       {(year || sold) && (

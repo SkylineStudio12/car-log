@@ -1274,13 +1274,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   overflow-wrap: anywhere;
 }
 
-.hero-title-name svg {
-  width: var(--glyph-size);
-  height: var(--glyph-size);
-  margin-left: var(--space-1);
-  vertical-align: middle;
-}
-
 .hero-title-switch {
   position: absolute;
   inset: 0;
