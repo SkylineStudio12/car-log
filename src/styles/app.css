@@ -1193,16 +1193,34 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   object-fit: contain;
 }
 
+/* Two shadows ground the car: a wide soft one (ambient), and the car's own
+   silhouette, blacked out, blurred and nudged down (contact). Its lower edge
+   follows the wheels and sills of whatever car the cut-out shows. */
 .hero-shadow {
   position: absolute;
   left: 4%;
   right: 4%;
-  bottom: -5%;
-  height: 16%;
+  bottom: -2%;
+  height: 22%;
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--hero-shadow-color), transparent);
-  opacity: calc(0.45 + 0.45 * var(--hero-p, 0));
-  filter: blur(calc(3px + 7px * (1 - var(--hero-p, 0))));
+  opacity: calc(0.7 + 0.3 * var(--hero-p, 0));
+  filter: blur(calc(6px + 8px * (1 - var(--hero-p, 0))));
+}
+
+.hero-cast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transform: translateY(var(--hero-cast-drop)) scaleY(var(--hero-cast-squash));
+  filter: brightness(0) blur(var(--hero-cast-blur));
+  opacity: var(--hero-cast-opacity);
+}
+
+.hero-cast img {
+  position: static;
 }
 
 @media (prefers-reduced-motion: reduce) {

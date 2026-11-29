@@ -100,6 +100,9 @@ export function Home() {
               )}
               <div className="hero-car hero-car-cut">
                 <span className="hero-shadow" />
+                <span className="hero-cast" aria-hidden="true">
+                  <ThemedImage light={vehicle.cutout} dark={vehicle.cutoutDark} />
+                </span>
                 <ThemedImage light={vehicle.cutout} dark={vehicle.cutoutDark} />
               </div>
             </>
