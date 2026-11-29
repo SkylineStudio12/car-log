@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icons.jsx';
 import { useActiveVehicle } from '../store.jsx';
+import { PlusButton } from './PlusMenu.jsx';
 
 // Hide the bar while moving down a page (finger swiping up), show it again
 // on the way back, near the top, and on every screen change.
@@ -44,22 +45,16 @@ export function TabBar({ path }) {
   const onStats = path.startsWith('/stats');
   const onRefuel = path === '/entry/new/refuel';
   const hidden = useHideOnScroll(path);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const cls = ['tabbar', hidden && !menuOpen && 'tabbar-hidden', menuOpen && 'tabbar-menu-open'].filter(Boolean);
   return (
-    <nav className={hidden ? 'tabbar tabbar-hidden' : 'tabbar'}>
+    <nav className={cls.join(' ')}>
       <a href="#/" aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
         <Icon name="home" />
         <span className="sr-only">Home</span>
       </a>
       {canRefuel ? (
-        <a
-          className="tab-plus"
-          href="#/entry/new/refuel"
-          aria-current={onRefuel ? 'page' : undefined}
-          aria-label="Add refuel"
-        >
-          <Icon name="plus" />
-          <span className="sr-only">Add refuel</span>
-        </a>
+        <PlusButton active={onRefuel} onOpenChange={setMenuOpen} />
       ) : (
         <span className="tab-plus" aria-disabled="true" aria-label="Add refuel (no active vehicle)">
           <Icon name="plus" />
