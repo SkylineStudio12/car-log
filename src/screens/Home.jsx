@@ -6,6 +6,7 @@ import { Dialog } from '../components/Dialog.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { Avatar } from '../components/Avatar.jsx';
+import { ThemedImage } from '../components/ThemedImage.jsx';
 import { useDueReminders } from './Reminders.jsx';
 import { exportBackup } from '../backupExport.js';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
@@ -91,8 +92,12 @@ export function Home() {
             </a>
           </div>
         </div>
-        <div className={`vehicle-hero-photo${vehicle.photo ? '' : ' vehicle-hero-empty'}`}>
-          {vehicle.photo ? <img src={vehicle.photo} alt="" /> : <Icon name="vehicles" />}
+        <div className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}>
+          {vehicle.photo || vehicle.photoDark ? (
+            <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+          ) : (
+            <Icon name="vehicles" />
+          )}
         </div>
         <div className="photo-glass">
           <div className="photo-glass-head">

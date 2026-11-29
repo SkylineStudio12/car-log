@@ -12,6 +12,7 @@ const LOW_RES_WIDTH = 1000;
 import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
+import { ThemedImage } from '../components/ThemedImage.jsx';
 
 export function Vehicles() {
   const path = useRoute();
@@ -30,7 +31,9 @@ function VehicleList() {
   const row = (v) => (
     <li key={v.id}>
       <a className="row" href={`#/vehicle/${encodeURIComponent(v.id)}`}>
-        {v.photo ? <img className="vehicle-photo" src={v.photo} alt="" /> : <div className="vehicle-photo" />}
+        <span className="vehicle-photo">
+          <ThemedImage light={v.photo} dark={v.photoDark} />
+        </span>
         <span className="row-main">
           <span className="row-title">
             {v.name} {active && active.id === v.id && <span className="badge">selected</span>}
@@ -89,6 +92,7 @@ function toForm(v) {
     fuelType: v?.fuelType || 'diesel',
     tankCapacityL: toInputNumber(v?.tankCapacityL, 1),
     photo: v?.photo || null,
+    photoDark: v?.photoDark || null,
     sold: v?.status === 'sold',
     purchaseDate: toInputDate(v?.purchase?.date),
     purchaseMoney: money(v?.purchase),
@@ -157,8 +161,10 @@ function fromForm(f, original) {
     purchase,
     sale: saleEmpty ? null : sale,
   };
-  if (f.photo) vehicle.photo = f.photo;
-  else delete vehicle.photo;
+  for (const k of ['photo', 'photoDark']) {
+    if (f[k]) vehicle[k] = f[k];
+    else delete vehicle[k];
+  }
   return { vehicle, errors };
 }
 
@@ -168,16 +174,6 @@ function VehicleForm({ id }) {
   const [f, setF] = useState(() => toForm(original));
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [photoError, setPhotoError] = useState(null);
-  const [photoSize, setPhotoSize] = useState(null);
-  useEffect(() => {
-    let live = true;
-    if (f.photo) imageSize(f.photo).then((sz) => live && setPhotoSize(sz));
-    else setPhotoSize(null);
-    return () => {
-      live = false;
-    };
-  }, [f.photo]);
   const [, setActive] = useActiveVehicle();
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
 
@@ -207,18 +203,6 @@ function VehicleForm({ id }) {
     });
   }
 
-  async function onPhoto(e) {
-    const file = e.target.files && e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      setPhotoError(null);
-      set('photo')(await resizePhoto(file));
-    } catch (err) {
-      setPhotoError(err.message);
-    }
-  }
-
   async function remove() {
     await data.deleteVehicle(original.id);
     navigate('/vehicles', { replace: true });
@@ -236,28 +220,13 @@ function VehicleForm({ id }) {
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
-          <div className="vehicle-header">
-            {f.photo ? <img className="vehicle-photo" src={f.photo} alt="" /> : <div className="vehicle-photo" />}
-            <div className="btn-row">
-              <label className="btn btn-small">
-                {f.photo ? 'Change photo' : 'Add photo'}
-                <input type="file" accept="image/*" hidden onChange={onPhoto} />
-              </label>
-              {f.photo && (
-                <button type="button" className="btn btn-small btn-danger" onClick={() => set('photo')(null)}>
-                  Delete
-                </button>
-              )}
-            </div>
-          </div>
-          {photoError && <span className="field-error">{photoError}</span>}
-          {f.photo && photoSize && (
-            <span className={photoSize.width < LOW_RES_WIDTH ? 'field-error' : 'field-hint'}>
-              Stored at {photoSize.width} × {photoSize.height} px
-              {photoSize.width < LOW_RES_WIDTH &&
-                '. Low resolution: pick the photo again or a larger one for a sharp Home screen.'}
-            </span>
-          )}
+          <PhotoField label="Photo" hint="Shown on Home in the light theme." value={f.photo} onChange={set('photo')} />
+          <PhotoField
+            label="Photo for dark theme"
+            hint="Optional. Shown instead in the dark theme, e.g. the same car on a dark background."
+            value={f.photoDark}
+            onChange={set('photoDark')}
+          />
           <Field label="Name" error={errors.name}>
             <TextInput value={f.name} onChange={set('name')} placeholder="e.g. BMW" />
           </Field>
@@ -380,5 +349,60 @@ function NotFound() {
         Back to vehicles
       </a>
     </main>
+  );
+}
+
+/** Photo picker with preview, delete and the stored size. */
+function PhotoField({ label, hint, value, onChange }) {
+  const [error, setError] = useState(null);
+  const [size, setSize] = useState(null);
+  useEffect(() => {
+    let live = true;
+    if (value) imageSize(value).then((sz) => live && setSize(sz));
+    else setSize(null);
+    return () => {
+      live = false;
+    };
+  }, [value]);
+
+  async function onFile(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      setError(null);
+      onChange(await resizePhoto(file));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  return (
+    <div className="field" role="group" aria-label={label}>
+      <span className="field-label">{label}</span>
+      <div className="vehicle-header">
+        <span className="vehicle-photo">{value && <img src={value} alt="" />}</span>
+        <div className="btn-row">
+          <label className="btn btn-small">
+            {value ? 'Change' : 'Add'}
+            <input type="file" accept="image/*" hidden onChange={onFile} />
+          </label>
+          {value && (
+            <button type="button" className="btn btn-small btn-danger" onClick={() => onChange(null)}>
+              Delete
+            </button>
+          )}
+        </div>
+      </div>
+      {error && <span className="field-error">{error}</span>}
+      {value && size ? (
+        <span className={size.width < LOW_RES_WIDTH ? 'field-error' : 'field-hint'}>
+          Stored at {size.width} × {size.height} px
+          {size.width < LOW_RES_WIDTH && '. Low resolution: pick a larger photo for a sharp Home screen.'}
+        </span>
+      ) : (
+        <span className="field-hint">{hint}</span>
+      )}
+    </div>
   );
 }

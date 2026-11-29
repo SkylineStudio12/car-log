@@ -88,6 +88,8 @@ export function validateBackup(raw) {
     }
     if (v.photo != null && !(typeof v.photo === 'string' && v.photo.startsWith('data:image/')))
       err(`${at}: photo must be a data URL.`);
+    if (v.photoDark != null && !(typeof v.photoDark === 'string' && v.photoDark.startsWith('data:image/')))
+      err(`${at}: photoDark must be a data URL.`);
     return {
       ...v,
       fuelType: v.fuelType ?? null,
