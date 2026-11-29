@@ -177,6 +177,14 @@
   opacity: 1;
 }
 
+.tabbar {
+  transition: transform var(--duration-tabbar) var(--ease-sheet);
+}
+
+.tabbar-hidden {
+  transform: translateY(calc(100% + var(--tabbar-inset) + env(safe-area-inset-bottom)));
+}
+
 .tabbar .tab-plus {
   width: var(--tab-plus-size);
   height: var(--tab-plus-size);
@@ -1036,7 +1044,8 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   }
   .circle,
   .toggle input,
-  .toggle input::after {
+  .toggle input::after,
+  .tabbar {
     transition: none;
   }
 }
