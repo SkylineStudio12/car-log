@@ -157,6 +157,9 @@
   --font-size-hero: 44px;
   --font-size-hero-title: 48px;
   --photo-hero-offset: 56px;
+  --parallax-photo: 0.4;
+  --parallax-title: 0.6;
+  --parallax-title-fade: 220;
   --stat-icon-size: 32px;
   --stat-glyph-size: 16px;
   --content-max-width: 430px;

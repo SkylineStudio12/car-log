@@ -1134,6 +1134,26 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   margin-top: env(safe-area-inset-top);
 }
 
+/* Parallax: the photo moves at a fraction of the scroll speed and the title
+   a little slower still, fading out (--scroll comes from Home.jsx). */
+.vehicle-hero-photo img {
+  transform: translate3d(0, calc(var(--scroll, 0) * var(--parallax-photo) * 1px), 0);
+  will-change: transform;
+}
+
+.hero-title {
+  transform: translate3d(0, calc(var(--scroll, 0) * var(--parallax-title) * 1px), 0);
+  opacity: calc(1 - var(--scroll, 0) / var(--parallax-title-fade));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-hero-photo img,
+  .hero-title {
+    transform: none;
+    opacity: 1;
+  }
+}
+
 .vehicle-sold .vehicle-hero-photo img {
   filter: grayscale(1);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -32,6 +32,7 @@ export function Home() {
   const data = useData();
   const { entries, settings } = data;
   const [vehicle, selectVehicle] = useActiveVehicle();
+  const heroRef = useParallax();
 
   const own = useMemo(
     () =>
@@ -73,7 +74,7 @@ export function Home() {
 
   return (
     <main className="screen">
-      <section className={`vehicle-hero${sold ? ' vehicle-sold' : ''}`}>
+      <section ref={heroRef} className={`vehicle-hero${sold ? ' vehicle-sold' : ''}`}>
         <div className="home-topbar">
           <a className="circle" href="#/reminders" aria-label={dueCount ? `Reminders, ${dueCount} due` : 'Reminders'}>
             <Icon name="bell" />
@@ -158,6 +159,32 @@ function StatCard({ icon, label, unit, children }) {
       </span>
     </div>
   );
+}
+
+// Parallax: writes the page scroll (in px, unitless, capped once the hero is off screen)
+// to --scroll on the hero; CSS moves the photo and title slower than the page.
+const PARALLAX_MAX = 600;
+
+function useParallax() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.min(PARALLAX_MAX, Math.max(0, window.scrollY));
+      if (ref.current) ref.current.style.setProperty('--scroll', String(Math.round(y)));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return ref;
 }
 
 // Dark or light text for the title, from the average brightness of the part
