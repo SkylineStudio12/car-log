@@ -66,3 +66,12 @@ test('settings.avatar must be a data URL when present', () => {
   assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'data:image/jpeg;base64,AAAA' } }).ok, true);
   assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'https://example.com/a.jpg' } }).ok, false);
 });
+
+test('vehicle cut-out and scene images must be data URLs', () => {
+  const f = fixture();
+  f.vehicles[0].cutout = 'data:image/png;base64,AAAA';
+  f.vehicles[0].sceneDark = 'data:image/jpeg;base64,AAAA';
+  assert.equal(validateBackup(f).errors.length, 0);
+  f.vehicles[0].cutoutDark = 'https://example.com/car.png';
+  assert.ok(validateBackup(f).errors.some((e) => e.includes('cutoutDark must be a data URL')));
+});
