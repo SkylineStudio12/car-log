@@ -52,7 +52,6 @@ const paths = {
   ),
   note: <path d="M5 3h10l4 4v14H5zM9 11h6M9 15h6" />,
   plus: <path d="M12 5v14M5 12h14" />,
-  chevron: <path d="M6 9l6 6 6-6" />,
   back: <path d="M19 12H5M11 18l-6-6 6-6" />,
   arrow: <path d="M7 17L17 7M8 7h9v9" />,
   bell: <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0" />,

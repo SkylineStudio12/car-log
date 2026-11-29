@@ -199,22 +199,31 @@ function usePhotoInk(src) {
     if (!src) return;
     let live = true;
     const img = new Image();
-    img.onload = () => {
-      try {
+    img.src = src;
+    // decode() makes sure the pixels are ready before drawing; Safari can
+    // otherwise hand back a blank (transparent) canvas.
+    const ready = img.decode ? img.decode() : new Promise((res) => (img.onload = res));
+    ready
+      .then(() => {
         const c = document.createElement('canvas');
         c.width = 24;
         c.height = 16;
         const ctx = c.getContext('2d');
         ctx.drawImage(img, 0, 0, img.naturalWidth / 2, img.naturalHeight * 0.45, 0, 0, 24, 16);
         const d = ctx.getImageData(0, 0, 24, 16).data;
+        // Average over opaque pixels only; none means the read failed.
         let sum = 0;
-        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-        if (live) setInk(sum / (d.length / 4) > 140 ? INK_DARK : INK_LIGHT);
-      } catch {
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          if (d[i + 3] < 128) continue;
+          sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          n += 1;
+        }
+        if (live && n > 0) setInk(sum / n > 140 ? INK_DARK : INK_LIGHT);
+      })
+      .catch(() => {
         /* unreadable image: keep the theme color */
-      }
-    };
-    img.src = src;
+      });
     return () => {
       live = false;
     };
@@ -223,8 +232,8 @@ function usePhotoInk(src) {
 }
 
 /** Make in small caps, the vehicle's name large, the year under it. With
- * several vehicles the name is also the switcher (an invisible native select
- * over it, so iOS shows its own picker). */
+ * several vehicles, tapping the name switches vehicle (an invisible native
+ * select over it, so iOS shows its own picker). */
 function HeroTitle({ vehicle, vehicles, onSelect }) {
   const { make, name, year } = vehicle;
   const sold = vehicle.status === 'sold';
@@ -240,22 +249,19 @@ function HeroTitle({ vehicle, vehicles, onSelect }) {
       <div className="hero-title-name">
         {name}
         {vehicles.length > 1 && (
-          <>
-            <Icon name="chevron" />
-            <select
-              className="hero-title-switch"
-              value={vehicle.id}
-              onChange={(e) => onSelect(e.target.value)}
-              aria-label="Choose vehicle"
-            >
-              {vehicles.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                  {v.status === 'sold' ? ' (sold)' : ''}
-                </option>
-              ))}
-            </select>
-          </>
+          <select
+            className="hero-title-switch"
+            value={vehicle.id}
+            onChange={(e) => onSelect(e.target.value)}
+            aria-label="Choose vehicle"
+          >
+            {vehicles.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+                {v.status === 'sold' ? ' (sold)' : ''}
+              </option>
+            ))}
+          </select>
         )}
       </div>
       {(year || sold) && (
