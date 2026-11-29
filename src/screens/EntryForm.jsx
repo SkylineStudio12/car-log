@@ -619,7 +619,7 @@ function EntryForm({ type, vehicleId, original }) {
  * faded into the page, behind the back button and the title. `focus` picks
  * the end: rear (refuel) or front.
  */
-function EntryHero({ vehicle, title, subtitle, focus = 'front', art }) {
+function EntryHero({ vehicle, title, subtitle, focus = 'front', art, actions }) {
   const photo = vehicle?.photo || vehicle?.photoDark;
   return (
     <header className={`entry-hero entry-hero-${art ? 'art' : focus}`}>
@@ -634,9 +634,15 @@ function EntryHero({ vehicle, title, subtitle, focus = 'front', art }) {
           </div>
         )
       )}
-      <button type="button" className="circle entry-hero-back" aria-label="Back" onClick={() => back('/')}>
-        <Icon name="back" />
-      </button>
+      {/* Fixed bar: back on the left, the page's actions on the right. It
+          stays put while the page scrolls under it (app.css). */}
+      <div className="entry-topbar">
+        <button type="button" className="circle" aria-label="Back" onClick={() => back('/')}>
+          <Icon name="back" />
+        </button>
+        {actions && <div className="entry-topbar-actions">{actions}</div>}
+      </div>
+      <div className="entry-topbar-space" aria-hidden="true" />
       <div className="entry-hero-text">
         <h1 className="entry-hero-title">{title}</h1>
         {subtitle && <p className="entry-hero-sub">{subtitle}</p>}
@@ -705,7 +711,13 @@ function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
   const foreign = e.currency && e.currency !== 'RON';
   return (
     <>
-      <EntryHero vehicle={vehicle} title="Refuel" subtitle={formatDate(e.date)} art={HERO_ART.refuel} />
+      <EntryHero
+        vehicle={vehicle}
+        title="Refuel"
+        subtitle={formatDate(e.date)}
+        art={HERO_ART.refuel}
+        actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
+      />
       <section className="card entry-card entry-view">
         <div className="form-row odo-row">
           <Icon name="odometer" />
@@ -766,14 +778,6 @@ function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
         </section>
       )}
 
-      <div className="entry-actions">
-        <button type="button" className="btn btn-primary" onClick={onEdit}>
-          <Icon name="edit" /> Edit
-        </button>
-        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
-          <Icon name="trash" />
-        </button>
-      </div>
       <p className="muted small entry-source">
         {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
       </p>
@@ -864,6 +868,7 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
         title={e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type]}
         subtitle={`${ENTRY_TYPE_LABELS[e.type]} · ${formatDate(e.date)}`}
         art={HERO_ART[e.type]}
+        actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />
       <section className="card entry-card entry-view">
         <div className="form-row odo-row">
@@ -928,14 +933,6 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
         </section>
       )}
 
-      <div className="entry-actions">
-        <button type="button" className="btn btn-primary" onClick={onEdit}>
-          <Icon name="edit" /> Edit
-        </button>
-        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
-          <Icon name="trash" />
-        </button>
-      </div>
       <p className="muted small entry-source">
         {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
       </p>
@@ -971,6 +968,7 @@ function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
         title={ENTRY_TYPE_LABELS[e.type]}
         subtitle={formatDate(e.date)}
         art={HERO_ART[e.type]}
+        actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />
       <section className="card entry-card entry-view">
         {isNote ? noteBlock : odoRow}
@@ -998,17 +996,23 @@ function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
           )}
         </section>
       )}
-      <div className="entry-actions">
-        <button type="button" className="btn btn-primary" onClick={onEdit}>
-          <Icon name="edit" /> Edit
-        </button>
-        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
-          <Icon name="trash" />
-        </button>
-      </div>
       <p className="muted small entry-source">
         {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
       </p>
+    </>
+  );
+}
+
+/** Edit and Delete, in the top bar of a saved entry. */
+function ViewActions({ onEdit, onDelete }) {
+  return (
+    <>
+      <button type="button" className="circle" aria-label="Edit" onClick={onEdit}>
+        <Icon name="edit" />
+      </button>
+      <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
+        <Icon name="trash" />
+      </button>
     </>
   );
 }

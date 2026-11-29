@@ -41,7 +41,7 @@ export function App() {
 
   return (
     <DataProvider>
-      <div className="app">
+      <div className={path.startsWith('/entry/') ? 'app app-no-tabbar' : 'app'}>
         <Screen path={path} />
         {applyUpdate && (
           <button type="button" className="update-banner" onClick={applyUpdate}>
