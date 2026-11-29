@@ -129,14 +129,15 @@
 /* ---------- Tab bar (floating pill) ---------- */
 .tabbar {
   position: fixed;
-  left: var(--tabbar-inset);
-  right: var(--tabbar-inset);
+  left: 0;
+  right: 0;
   bottom: max(var(--tabbar-inset), env(safe-area-inset-bottom));
   z-index: 10;
-  max-width: calc(var(--content-max-width) - var(--tabbar-inset) * 2);
+  width: fit-content;
   margin: 0 auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--tabbar-gap);
   align-items: center;
   padding: var(--space-2);
   border-radius: var(--radius-pill);
@@ -174,6 +175,27 @@
 
 .tabbar a[aria-current='page'] svg {
   opacity: 1;
+}
+
+.tabbar .tab-plus {
+  width: var(--tab-plus-size);
+  height: var(--tab-plus-size);
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tab-plus-bg);
+  color: var(--color-on-dark);
+}
+
+.tabbar .tab-plus svg {
+  opacity: 1;
+  width: var(--tab-plus-icon);
+  height: var(--tab-plus-icon);
+}
+
+.tabbar .tab-plus[aria-disabled='true'] {
+  opacity: var(--disabled-opacity);
 }
 
 .tabbar a:active {

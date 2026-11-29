@@ -62,7 +62,9 @@ function ReminderList() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <span />
+        <a className="circle" href="#/" aria-label="Home">
+          <Icon name="back" />
+        </a>
         {vehicle && (
           <a className="circle" href="#/reminder/new" aria-label="Add reminder">
             <Icon name="plus" />
