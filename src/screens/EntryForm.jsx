@@ -20,6 +20,7 @@ import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.js
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
+import heroRefuelLight from '../assets/hero-refuel-light.webp';
 import heroRefuelDark from '../assets/hero-refuel-dark.webp';
 import heroServiceLight from '../assets/hero-service-light.webp';
 import heroServiceDark from '../assets/hero-service-dark.webp';
@@ -31,7 +32,7 @@ import heroNoteDark from '../assets/hero-note-dark.webp';
 // with only one version uses it in both themes; a type with none (odometer,
 // for now) falls back to the zoomed vehicle photo.
 const HERO_ART = {
-  refuel: { dark: heroRefuelDark },
+  refuel: { light: heroRefuelLight, dark: heroRefuelDark },
   service: { light: heroServiceLight, dark: heroServiceDark },
   expense: { light: heroExpenseLight, dark: heroExpenseDark },
   note: { dark: heroNoteDark },
