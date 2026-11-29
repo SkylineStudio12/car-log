@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { Dialog } from '../components/Dialog.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { Avatar } from '../components/Avatar.jsx';
@@ -11,7 +10,7 @@ import { useDueReminders } from './Reminders.jsx';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { costOfOwnership } from '../domain/cost.js';
-import { ENTRY_TYPES, ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
+import { ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -34,7 +33,7 @@ export function Home() {
   const data = useData();
   const { entries, settings } = data;
   const [vehicle] = useActiveVehicle();
-  const [choosing, setChoosing] = useState(false);
+  const heroRef = useHeroScroll();
 
   const own = useMemo(
     () =>
@@ -91,9 +90,14 @@ export function Home() {
             </a>
           </div>
         </div>
-        <div className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}>
+        <div
+          ref={heroRef}
+          className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}
+        >
           {vehicle.photo || vehicle.photoDark ? (
-            <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+            <div className="hero-car">
+              <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+            </div>
           ) : (
             <Icon name="vehicles" />
           )}
@@ -144,12 +148,6 @@ export function Home() {
 
       <BackupBanner />
 
-      {!sold && (
-        <button type="button" className="btn btn-primary btn-block" onClick={() => setChoosing(true)}>
-          <Icon name="plus" /> Add entry
-        </button>
-      )}
-
       {!sold && <ComingUp vehicle={vehicle} />}
 
       {own.length > 0 && (
@@ -174,25 +172,35 @@ export function Home() {
           </ul>
         </section>
       ))}
-
-      {choosing && (
-        <Dialog title="Add" onClose={() => setChoosing(false)}>
-          <ul className="list">
-            {ENTRY_TYPES.map((t) => (
-              <li key={t}>
-                <a className="row" href={`#/entry/new/${t}`} onClick={() => setChoosing(false)}>
-                  <span className={`type-icon type-${t}`}>
-                    <Icon name={t} />
-                  </span>
-                  <span className="row-main">{ENTRY_TYPE_LABELS[t]}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </Dialog>
-      )}
     </main>
   );
+}
+
+// Scroll progress of the hero animation, 0 at the top of the page and 1 after
+// HERO_SCROLL px, written to --hero-p on the photo; CSS turns it into the
+// car's zoom and slide (app.css, .hero-car).
+const HERO_SCROLL = 220;
+
+function useHeroScroll() {
+  const ref = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / HERO_SCROLL));
+      if (ref.current) ref.current.style.setProperty('--hero-p', p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+  return ref;
 }
 
 function groupByMonth(list) {
