@@ -126,7 +126,9 @@
   height: var(--glyph-size);
 }
 
-/* ---------- Tab bar (floating pill) ---------- */
+/* ---------- Tab bar (three melted circles) ----------
+   --tab-btn, --tab-gap and --tab-bleed come from TabBar.jsx, which also
+   draws the blob (.tabbar-goo) behind the buttons from the same numbers. */
 .tabbar {
   position: fixed;
   left: 0;
@@ -137,23 +139,32 @@
   margin: 0 auto;
   display: flex;
   justify-content: center;
-  gap: var(--tabbar-gap);
+  gap: var(--tab-gap);
   align-items: center;
-  padding: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--tabbar-bg);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: var(--tabbar-shadow);
+  transition: transform var(--duration-tabbar) var(--ease-sheet);
 }
 
-.tabbar a {
-  width: var(--touch-target);
-  height: var(--touch-target);
+.tabbar-goo {
+  position: absolute;
+  left: calc(var(--tab-bleed) * -1);
+  top: calc(var(--tab-bleed) * -1);
+  z-index: -1;
+  fill: var(--tabbar-goo);
+  opacity: var(--tabbar-goo-opacity);
+  filter: drop-shadow(var(--tabbar-goo-shadow));
+  pointer-events: none;
+}
+
+.tabbar a,
+.tabbar .tab-plus {
+  width: var(--tab-btn);
+  height: var(--tab-btn);
   border-radius: var(--radius-pill);
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--tabbar-btn);
+  box-shadow: inset 0 0 0 var(--border-width) var(--tabbar-btn-ring);
   color: var(--color-on-dark);
   transition:
     transform 0.12s,
@@ -162,14 +173,15 @@
 
 /* Dim inactive icons with opacity (as Bike Log does) so overlapping strokes
    don't get denser. */
-.tabbar svg {
+.tabbar svg:not(.tabbar-goo) {
   width: var(--tab-icon-size);
   height: var(--tab-icon-size);
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .tabbar a[aria-current='page'] {
   background: var(--color-accent);
+  box-shadow: none;
   color: var(--color-accent-text);
 }
 
@@ -177,23 +189,12 @@
   opacity: 1;
 }
 
-.tabbar {
-  transition: transform var(--duration-tabbar) var(--ease-sheet);
-}
-
 .tabbar-hidden {
-  transform: translateY(calc(100% + var(--tabbar-inset) + env(safe-area-inset-bottom)));
+  transform: translateY(calc(100% + var(--tab-bleed) + var(--tabbar-inset) + env(safe-area-inset-bottom)));
 }
 
 .tabbar .tab-plus {
-  width: var(--tab-plus-size);
-  height: var(--tab-plus-size);
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--tab-plus-bg);
-  color: var(--color-on-dark);
 }
 
 .tabbar .tab-plus svg {
@@ -206,8 +207,9 @@
   opacity: var(--disabled-opacity);
 }
 
-.tabbar a:active {
-  transform: scale(0.9);
+.tabbar a:active,
+.tabbar button.tab-plus:active {
+  transform: scale(0.92);
 }
 
 /* ---------- Banners and toast ---------- */
