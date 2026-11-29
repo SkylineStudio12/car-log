@@ -32,7 +32,7 @@ function VehicleList() {
     <li key={v.id}>
       <a className="row" href={`#/vehicle/${encodeURIComponent(v.id)}`}>
         <span className="vehicle-photo">
-          <ThemedImage light={v.photo} dark={v.photoDark} />
+          <ThemedImage light={v.photo || v.cutout} dark={v.photoDark || v.cutoutDark} />
         </span>
         <span className="row-main">
           <span className="row-title">
@@ -95,6 +95,10 @@ function toForm(v) {
     tankCapacityL: toInputNumber(v?.tankCapacityL, 1),
     photo: v?.photo || null,
     photoDark: v?.photoDark || null,
+    cutout: v?.cutout || null,
+    cutoutDark: v?.cutoutDark || null,
+    scene: v?.scene || null,
+    sceneDark: v?.sceneDark || null,
     sold: v?.status === 'sold',
     purchaseDate: toInputDate(v?.purchase?.date),
     purchaseMoney: money(v?.purchase),
@@ -163,7 +167,7 @@ function fromForm(f, original) {
     purchase,
     sale: saleEmpty ? null : sale,
   };
-  for (const k of ['photo', 'photoDark']) {
+  for (const k of ['photo', 'photoDark', 'cutout', 'cutoutDark', 'scene', 'sceneDark']) {
     if (f[k]) vehicle[k] = f[k];
     else delete vehicle[k];
   }
@@ -228,6 +232,32 @@ function VehicleForm({ id }) {
             hint="Optional. Shown instead in the dark theme, e.g. the same car on a dark background."
             value={f.photoDark}
             onChange={set('photoDark')}
+          />
+          <PhotoField
+            label="Car cut-out"
+            hint="Optional. The car alone on a transparent background (PNG). With it, Home shows the car over the scene below, animated on scroll."
+            value={f.cutout}
+            onChange={set('cutout')}
+            alpha
+          />
+          <PhotoField
+            label="Car cut-out for dark theme"
+            hint="Optional. Transparent PNG used in the dark theme."
+            value={f.cutoutDark}
+            onChange={set('cutoutDark')}
+            alpha
+          />
+          <PhotoField
+            label="Scene"
+            hint="Optional. The empty background the cut-out stands in."
+            value={f.scene}
+            onChange={set('scene')}
+          />
+          <PhotoField
+            label="Scene for dark theme"
+            hint="Optional. Background used in the dark theme."
+            value={f.sceneDark}
+            onChange={set('sceneDark')}
           />
           <Field label="Name" error={errors.name}>
             <TextInput value={f.name} onChange={set('name')} placeholder="e.g. BMW" />
@@ -355,7 +385,7 @@ function NotFound() {
 }
 
 /** Photo picker with preview, delete and the stored size. */
-function PhotoField({ label, hint, value, onChange }) {
+function PhotoField({ label, hint, value, onChange, alpha = false }) {
   const [error, setError] = useState(null);
   const [size, setSize] = useState(null);
   useEffect(() => {
@@ -373,7 +403,7 @@ function PhotoField({ label, hint, value, onChange }) {
     if (!file) return;
     try {
       setError(null);
-      onChange(await resizePhoto(file));
+      onChange(await resizePhoto(file, undefined, undefined, { alpha }));
     } catch (err) {
       setError(err.message);
     }

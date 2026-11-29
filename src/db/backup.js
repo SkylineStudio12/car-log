@@ -10,6 +10,9 @@ import {
   categoriesFor,
 } from '../domain/enums.js';
 import { toIsoLocal } from '../domain/format.js';
+
+// Vehicle images, all stored as data URLs (docs/data-model.md).
+const IMAGE_FIELDS = ['photo', 'photoDark', 'cutout', 'cutoutDark', 'scene', 'sceneDark'];
 import { DEFAULT_SETTINGS } from './schema.js';
 
 export function buildBackup({ vehicles, entries, reminders, settings }, now = new Date()) {
@@ -86,10 +89,9 @@ export function validateBackup(raw) {
       if (p.currency != null && p.currency !== 'RON' && p.price != null && p.rateToRon == null)
         warnings.push(`${v.name || at}: ${part} in ${p.currency} has no rate, left out of costs.`);
     }
-    if (v.photo != null && !(typeof v.photo === 'string' && v.photo.startsWith('data:image/')))
-      err(`${at}: photo must be a data URL.`);
-    if (v.photoDark != null && !(typeof v.photoDark === 'string' && v.photoDark.startsWith('data:image/')))
-      err(`${at}: photoDark must be a data URL.`);
+    for (const k of IMAGE_FIELDS)
+      if (v[k] != null && !(typeof v[k] === 'string' && v[k].startsWith('data:image/')))
+        err(`${at}: ${k} must be a data URL.`);
     return {
       ...v,
       fuelType: v.fuelType ?? null,

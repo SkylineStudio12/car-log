@@ -44,7 +44,11 @@ function canvasOf(w, h) {
   return [c, ctx];
 }
 
-export async function resizePhoto(file, max = PHOTO_MAX, quality = 0.9) {
+/**
+ * Image file to data URL, at most `max` px on the long side. `alpha` keeps
+ * transparency (car cut-outs): WebP where the browser can encode it, else PNG.
+ */
+export async function resizePhoto(file, max = PHOTO_MAX, quality = 0.9, { alpha = false } = {}) {
   const img = await loadImage(file);
   const sw = img.naturalWidth;
   const sh = img.naturalHeight;
@@ -71,6 +75,11 @@ export async function resizePhoto(file, max = PHOTO_MAX, quality = 0.9) {
   }
 
   const [out, ctx] = canvasOf(w, h);
+  if (alpha) {
+    ctx.drawImage(src, 0, 0, w, h);
+    const webp = out.toDataURL('image/webp', quality);
+    return webp.startsWith('data:image/webp') ? webp : out.toDataURL('image/png');
+  }
   // JPEG has no transparency: put cut-out PNGs on the page color, not black.
   ctx.fillStyle = '#f2f3f1';
   ctx.fillRect(0, 0, w, h);

@@ -90,11 +90,20 @@ export function Home() {
             </a>
           </div>
         </div>
-        <div
-          ref={heroRef}
-          className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}
-        >
-          {vehicle.photo || vehicle.photoDark ? (
+        <div ref={heroRef} className={`vehicle-hero-photo${heroClass(vehicle)}`}>
+          {vehicle.cutout || vehicle.cutoutDark ? (
+            <>
+              {(vehicle.scene || vehicle.sceneDark) && (
+                <div className="hero-scene">
+                  <ThemedImage light={vehicle.scene} dark={vehicle.sceneDark} />
+                </div>
+              )}
+              <div className="hero-car hero-car-cut">
+                <span className="hero-shadow" />
+                <ThemedImage light={vehicle.cutout} dark={vehicle.cutoutDark} />
+              </div>
+            </>
+          ) : vehicle.photo || vehicle.photoDark ? (
             <div className="hero-car">
               <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
             </div>
@@ -174,6 +183,11 @@ export function Home() {
       ))}
     </main>
   );
+}
+
+function heroClass(v) {
+  if (v.cutout || v.cutoutDark) return ' hero-layered';
+  return v.photo || v.photoDark ? '' : ' vehicle-hero-empty';
 }
 
 // Scroll progress of the hero animation, 0 at the top of the page and 1 after

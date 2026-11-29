@@ -18,6 +18,10 @@ Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup 
 - `sale`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `odometerEstimated`, `notes`
 - `photo` (optional, image data URL string (JPEG, or the original PNG/WebP/JPEG when already within size), max 1600 px; included in the backup as-is)
 - `photoDark` (optional, same format as `photo`; shown instead of `photo` when the dark theme is active)
+- `cutout` (optional, image data URL with transparency: the car alone on a transparent background, PNG or WebP, max 1600 px. When set, Home shows the layered, animated hero (car over `scene`) instead of `photo`)
+- `cutoutDark` (optional, same format as `cutout`; used in the dark theme)
+- `scene` (optional, image data URL, same format as `photo`: the empty background the cut-out stands in)
+- `sceneDark` (optional, same format as `scene`; used in the dark theme)
 
 ## Entry
 Common fields:
