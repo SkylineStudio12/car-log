@@ -1172,11 +1172,50 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   opacity: calc(1 - var(--scroll, 0) / var(--parallax-title-fade));
 }
 
+/* Where the browser can tie an animation to the page scroll (Safari 26+),
+   the parallax runs there instead: it moves in step with the scroll on the
+   compositor, so it doesn't lag or shake. Same distances as above over the
+   first 600 px (photo 0.4x, title 0.6x, title gone by 220 px). Home.jsx
+   then skips its scroll listener. */
+@supports (animation-timeline: scroll()) {
+  .vehicle-hero-photo img {
+    transform: none;
+    animation: hero-photo-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 600px;
+  }
+
+  .hero-title {
+    transform: none;
+    opacity: 1;
+    animation: hero-title-parallax linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 600px;
+  }
+}
+
+@keyframes hero-photo-parallax {
+  to {
+    transform: translate3d(0, 240px, 0);
+  }
+}
+
+@keyframes hero-title-parallax {
+  36.7% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 360px, 0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .vehicle-hero-photo img,
   .hero-title {
     transform: none;
     opacity: 1;
+    animation: none;
   }
 }
 

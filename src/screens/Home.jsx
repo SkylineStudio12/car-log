@@ -168,6 +168,8 @@ const PARALLAX_MAX = 600;
 function useParallax() {
   const ref = useRef(null);
   useEffect(() => {
+    // Scroll-driven CSS animation does it smoothly where supported (app.css).
+    if (window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')) return undefined;
     let frame = 0;
     const update = () => {
       frame = 0;

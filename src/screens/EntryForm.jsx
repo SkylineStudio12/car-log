@@ -16,7 +16,7 @@ import {
 import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
 import { fillThird, touch, recentStations, recentPlaces, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
-import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect } from '../components/Fields.jsx';
+import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
@@ -67,7 +67,7 @@ function Missing({ text, href = '#/' }) {
 const str = (n) => (n != null ? String(n) : '');
 
 // Entry types with the card layout and the read-only view.
-const CARD_TYPES = ['refuel', 'service', 'expense'];
+const CARD_TYPES = ['refuel', 'service', 'expense', 'odometer', 'note'];
 
 function toForm(type, e, prefillOdometer) {
   return {
@@ -106,7 +106,7 @@ function fromForm(type, f, { original, vehicleId }) {
   if (currency !== 'RON' && amount != null && rateToRon == null) errors.amount = `Enter the ${currency} → RON rate.`;
 
   if ((type === 'service' || type === 'expense') && !f.category) errors.category = 'Choose a category.';
-  if (type === 'note' && !f.notes.trim()) errors.notes = 'Scrie nota.';
+  if (type === 'note' && !f.notes.trim()) errors.notes = 'Write the note.';
 
   const entry = {
     ...(original || {}),
@@ -539,78 +539,78 @@ function EntryForm({ type, vehicleId, original }) {
     );
   }
 
-  // Odometer and note entries keep the simple form, under the same header.
+  // Odometer reading and note.
+  if (!editing) {
+    return (
+      <main className="screen">
+        <SimpleView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        {deleteDialog}
+      </main>
+    );
+  }
+  const isNote = type === 'note';
+  const odoBlock = (
+    <>
+      <OdometerRow value={f.odometer} onChange={set('odometer')} />
+      {(errors.odometer || odoWarning) && (
+        <span className={errors.odometer ? 'field-error' : 'field-hint'}>{errors.odometer || odoWarning}</span>
+      )}
+    </>
+  );
+  const noteBlock = (
+    <>
+      <NoteInput value={f.notes} onChange={set('notes')} rows={isNote ? 5 : 2} />
+      {errors.notes && <span className="field-error">{errors.notes}</span>}
+    </>
+  );
   return (
     <main className="screen">
       <EntryHero
         vehicle={vehicle}
         title={ENTRY_TYPE_LABELS[type]}
-        subtitle={original ? formatDate(original.date) : `Add ${type === 'note' ? 'a note' : 'an odometer reading'}`}
+        subtitle={
+          original ? `Editing · ${formatDate(original.date)}` : `Add ${isNote ? 'a note' : 'an odometer reading'}`
+        }
         art={HERO_ART[type]}
       />
-
       <form className="form" onSubmit={save} noValidate>
-        <section className="card">
-          <Field label="Odometer" error={errors.odometer} hint={odoWarning}>
-            <NumInput integer value={f.odometer} onChange={set('odometer')} />
-          </Field>
-
-          <Field label="Date and time">
-            <input
-              className="input"
-              type="datetime-local"
-              value={f.date}
-              onChange={(e) => set('date')(e.target.value)}
-            />
-          </Field>
+        <section className="card entry-card">
+          {isNote ? noteBlock : odoBlock}
+          <DateRowInput value={f.date} onChange={set('date')} />
         </section>
-
-        <section className="card">
-          <PlaceField value={f.place} onChange={set('place')} places={places} />
-          <Field label="Note" error={errors.notes}>
-            <TextArea value={f.notes} onChange={set('notes')} rows={type === 'note' ? 5 : 2} />
-          </Field>
-          {more ? (
-            <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
-          ) : (
-            <button type="button" className="btn btn-small" onClick={() => setMore(true)}>
-              More options
-            </button>
+        <section className="card entry-card">
+          {isNote && odoBlock}
+          <PlaceInput value={f.place} onChange={set('place')} places={places} placeholder="Where" />
+          {!isNote && noteBlock}
+          <button
+            type="button"
+            className="form-row form-disclosure"
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
+          >
+            <Icon name="sliders" />
+            <span className="form-row-label">More options</span>
+            <Icon name="chevron" />
+          </button>
+          {more && (
+            <div className="form-more">
+              <Toggle label="Estimated odometer" checked={f.odometerEstimated} onChange={set('odometerEstimated')} />
+            </div>
           )}
         </section>
-
-        <button type="submit" className="btn btn-primary btn-block">
-          Save
-        </button>
-        {original && (
-          <>
-            <button type="button" className="btn btn-danger btn-block" onClick={() => setConfirmDelete(true)}>
-              Delete
+        <div className="entry-actions">
+          {original && (
+            <button type="button" className="btn" onClick={cancelEdit}>
+              Cancel
             </button>
-            <p className="muted small">
-              {original.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}{' '}
-              {formatDate(original.date)}
-            </p>
-          </>
-        )}
+          )}
+          <button type="submit" className="btn btn-primary">
+            Save
+          </button>
+        </div>
       </form>
-
       {deleteDialog}
     </main>
-  );
-}
-
-function PlaceField({ value, onChange, places }) {
-  const id = 'places-list';
-  return (
-    <Field label="Place">
-      <TextInput value={value} onChange={onChange} list={id} autoComplete="off" />
-      <datalist id={id}>
-        {places.slice(0, 30).map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
-    </Field>
   );
 }
 
@@ -836,7 +836,7 @@ function PlaceInput({ value, onChange, places, placeholder }) {
   );
 }
 
-function NoteInput({ value, onChange }) {
+function NoteInput({ value, onChange, rows = 2 }) {
   return (
     <label className="form-field">
       <Icon name="note" />
@@ -844,7 +844,7 @@ function NoteInput({ value, onChange }) {
         <span className="form-field-label">Note</span>
         <textarea
           className="form-field-input"
-          rows={2}
+          rows={rows}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder="Add a note…"
@@ -928,6 +928,76 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
         </section>
       )}
 
+      <div className="entry-actions">
+        <button type="button" className="btn btn-primary" onClick={onEdit}>
+          <Icon name="edit" /> Edit
+        </button>
+        <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
+          <Icon name="trash" />
+        </button>
+      </div>
+      <p className="muted small entry-source">
+        {e.source === 'mycar-import' ? 'Imported from My Car.' : 'Added in the app.'}
+      </p>
+    </>
+  );
+}
+
+/** A saved odometer reading or note, read-only. */
+function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
+  const isNote = e.type === 'note';
+  const odoRow = e.odometer != null && (
+    <div className="form-row odo-row">
+      <Icon name="odometer" />
+      <span className="form-row-label">Odometer</span>
+      <span className="odo-input">{(e.odometerEstimated ? '~' : '') + formatNumber(e.odometer, 0)}</span>
+      <span className="odo-unit">km</span>
+    </div>
+  );
+  const noteBlock = e.notes && (
+    <div className="form-field">
+      <Icon name="note" />
+      <span className="form-field-body">
+        <span className="form-field-label">Note</span>
+        <span className="entry-view-text">{e.notes}</span>
+      </span>
+    </div>
+  );
+  const secondary = isNote ? odoRow : noteBlock;
+  return (
+    <>
+      <EntryHero
+        vehicle={vehicle}
+        title={ENTRY_TYPE_LABELS[e.type]}
+        subtitle={formatDate(e.date)}
+        art={HERO_ART[e.type]}
+      />
+      <section className="card entry-card entry-view">
+        {isNote ? noteBlock : odoRow}
+        <div className="form-row form-row-line">
+          <Icon name="calendar" />
+          <span className="form-row-label">Date and time</span>
+          <span className="form-row-value">{formatDateTime(e.date)}</span>
+        </div>
+      </section>
+      {(e.place || secondary || e.odometerEstimated) && (
+        <section className="card entry-card entry-view">
+          {secondary}
+          {e.place && (
+            <div className="form-row">
+              <Icon name="pin" />
+              <span className="form-row-label">Place</span>
+              <span className="form-row-value">{e.place}</span>
+            </div>
+          )}
+          {e.odometerEstimated && (
+            <div className="form-row">
+              <Icon name="sliders" />
+              <span className="form-row-label muted">Estimated odometer</span>
+            </div>
+          )}
+        </section>
+      )}
       <div className="entry-actions">
         <button type="button" className="btn btn-primary" onClick={onEdit}>
           <Icon name="edit" /> Edit
