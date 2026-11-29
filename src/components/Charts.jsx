@@ -1,3 +1,4 @@
+import { useId } from 'react';
 // Small hand-written SVG charts. Colors come from tokens (--color-chart-*).
 import { formatNumber } from '../domain/format.js';
 
@@ -202,31 +203,56 @@ function monotonePath(pts) {
 }
 
 /**
- * Smooth area chart with a value bubble on the last point and a dashed line
- * at its level. points: [{ t, y }]; ticks: [{ t, label }] shown on top.
+ * Smooth area chart with a value bubble and a dashed line at a reference
+ * value (default: the last point). points: [{ t, y }] for the line;
+ * dots: optional raw [{ t, y }] drawn faintly; ticks: [{ t, label }] on top.
+ * zeroBased=false fits the y range to the data (e.g. consumption 5–11).
  */
-export function AreaChart({ points, ticks = [], format = (v) => String(Math.round(v)) }) {
+export function AreaChart({
+  points,
+  ticks = [],
+  format = (v) => String(Math.round(v)),
+  zeroBased = true,
+  reference,
+  dots = [],
+}) {
+  const gid = useId().replace(/:/g, '');
   const AW = 340;
   const AH = 200;
   const pad = { l: 4, r: 52, t: 26, b: 8 };
   if (points.length < 2) return null;
-  const t0 = points[0].t;
-  const t1 = points[points.length - 1].t;
-  const maxY = niceMax(Math.max(...points.map((p) => p.y)) * 1.08);
+  const all = points.concat(dots);
+  const t0 = Math.min(...all.map((p) => p.t));
+  const t1 = Math.max(...all.map((p) => p.t));
+  const ys = all.map((p) => p.y).concat(reference != null ? [reference] : []);
+  let minY = 0;
+  let maxY;
+  if (zeroBased) {
+    maxY = niceMax(Math.max(...ys) * 1.08);
+  } else {
+    // Whole-number steps so the four grid labels read cleanly (7, 9, 11, 13).
+    const lo = Math.min(...ys);
+    const hi = Math.max(...ys);
+    minY = Math.max(0, Math.floor(lo));
+    const step = Math.max(1, Math.ceil((hi - minY) / 4));
+    maxY = minY + step * 4;
+  }
   const x = (t) => pad.l + (AW - pad.l - pad.r) * (t1 > t0 ? (t - t0) / (t1 - t0) : 1);
-  const y = (v) => pad.t + (AH - pad.t - pad.b) * (1 - v / maxY);
+  const y = (v) => pad.t + (AH - pad.t - pad.b) * (1 - (v - minY) / (maxY - minY));
   const pts = points.map((p) => ({ x: x(p.t), y: y(p.y) }));
   const line = monotonePath(pts);
   const last = pts[pts.length - 1];
   const area = `${line}L${last.x.toFixed(1)},${AH - pad.b}L${pts[0].x.toFixed(1)},${AH - pad.b}Z`;
-  const grid = [0.25, 0.5, 0.75, 1].map((f) => maxY * f);
-  const label = format(points[points.length - 1].y);
+  const grid = [0.25, 0.5, 0.75, 1].map((f) => minY + (maxY - minY) * f);
+  const refValue = reference != null ? reference : points[points.length - 1].y;
+  const refY = y(refValue);
+  const label = format(refValue);
   const bw = Math.max(36, label.length * 7 + 14);
-  const by = Math.min(Math.max(last.y, pad.t + 9), AH - pad.b - 9);
+  const by = Math.min(Math.max(refY, pad.t + 9), AH - pad.b - 9);
   return (
     <svg className="chart area-chart" viewBox={`0 0 ${AW} ${AH}`} role="img">
       <defs>
-        <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" style={{ stopColor: 'var(--color-chart-line)', stopOpacity: 0.22 }} />
           <stop offset="100%" style={{ stopColor: 'var(--color-chart-line)', stopOpacity: 0 }} />
         </linearGradient>
@@ -246,12 +272,15 @@ export function AreaChart({ points, ticks = [], format = (v) => String(Math.roun
             {tk.label}
           </text>
         ))}
-      <path d={area} fill="url(#area-fill)" />
+      <path d={area} fill={`url(#${gid})`} />
+      {dots.map((d, i) => (
+        <circle key={i} className="chart-dot" cx={x(d.t)} cy={y(d.y)} r="1.6" />
+      ))}
       <line
         x1={pad.l}
         x2={AW - pad.r}
-        y1={last.y}
-        y2={last.y}
+        y1={refY}
+        y2={refY}
         style={{ stroke: 'var(--color-chart-line)' }}
         strokeDasharray="3 3"
         strokeWidth="1"

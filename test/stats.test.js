@@ -98,3 +98,17 @@ test('last months fills empty months and ends at the end month', () => {
   assert.equal(rows[0].total, 0);
   assert.equal(rows[3].total, 1244);
 });
+
+import { movingAverage } from '../src/domain/stats.js';
+
+test('moving average is centered and shrinks at the edges', () => {
+  const pts = [2, 4, 6, 8, 10].map((y, i) => ({ t: i, y }));
+  assert.deepEqual(
+    movingAverage(pts, 3).map((p) => p.y),
+    [3, 4, 6, 8, 9],
+  );
+  assert.deepEqual(
+    movingAverage(pts, 5).map((p) => p.y),
+    [4, 5, 6, 7, 8],
+  );
+});

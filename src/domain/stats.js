@@ -189,3 +189,15 @@ export function lastMonths(entries, end, n = 6) {
   const byKey = new Map(rows.map((r) => [r.key, r]));
   return keys.map((k) => byKey.get(k) || { key: k, total: 0, groups: { fuel: 0, service: 0, expense: 0 } });
 }
+
+/** Centered moving average of { t, y } points (window in points, odd). */
+export function movingAverage(points, window = 5) {
+  const half = Math.floor(window / 2);
+  return points.map((p, i) => {
+    const from = Math.max(0, i - half);
+    const to = Math.min(points.length - 1, i + half);
+    let sum = 0;
+    for (let k = from; k <= to; k++) sum += points[k].y;
+    return { t: p.t, y: sum / (to - from + 1) };
+  });
+}

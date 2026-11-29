@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
-import { LineChart, Legend, Donut, AreaChart, MonthColumns } from '../components/Charts.jsx';
+import { Donut, AreaChart, MonthColumns } from '../components/Charts.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -16,6 +16,7 @@ import {
   periodStart,
   cumulativeCost,
   lastMonths,
+  movingAverage,
 } from '../domain/stats.js';
 import {
   formatMoney,
@@ -120,8 +121,9 @@ export function Stats() {
     { label: 'Expenses', value: groupTotals.expense, color: 'var(--color-chart-accent)' },
   ].filter((d) => d.value > 0);
 
+  // Wider smoothing with more data: ~1/15 of the fills, odd, at least 5.
+  const trendWindow = Math.max(5, Math.round(segments.length / 15) | 1);
   const linePoints = segments.map((x) => ({ t: Date.parse(x.endDate), y: x.lPer100 }));
-  const yearTicks = byYear.map((y) => ({ t: Date.parse(`${y.key}-07-01T00:00:00`), label: y.key }));
 
   return (
     <main className="screen">
@@ -242,13 +244,18 @@ export function Stats() {
         <h2 className="section-title">Consumption (full to full)</h2>
         {linePoints.length ? (
           <>
-            <LineChart points={linePoints} reference={overall.lPer100} xTicks={yearTicks} />
-            <Legend
-              items={[
-                { label: 'Each full tank', color: 'var(--color-chart-1)' },
-                { label: `Average ${formatConsumption(overall.lPer100)}`, color: 'var(--color-chart-5)' },
-              ]}
+            <AreaChart
+              points={movingAverage(linePoints, trendWindow)}
+              dots={linePoints}
+              ticks={timeTicks(linePoints)}
+              zeroBased={false}
+              reference={overall.lPer100}
+              format={(v) => formatNumber(v, 2, 0)}
             />
+            <p className="muted small">
+              Line: average over {trendWindow} fills. Dots: each full tank. Dashed: overall{' '}
+              {formatConsumption(overall.lPer100)}.
+            </p>
             <table className="table">
               <thead>
                 <tr>
