@@ -125,7 +125,9 @@ function keepDate(original, inputValue) {
 
 function fromForm(f, original) {
   const errors = {};
-  if (!f.name.trim()) errors.name = 'Name is required.';
+  // The name is what Home shows large; without one, the model (or make) is used.
+  const name = f.name.trim() || f.model.trim() || f.make.trim();
+  if (!name) errors.name = 'Enter a name, make or model.';
   const year = f.year ? parseDecimal(f.year) : null;
   if (f.year && (year == null || year < 1900 || year > 2100)) errors.year = 'Invalid year.';
   const purchaseOdometer = f.purchaseOdometer ? parseDecimal(f.purchaseOdometer) : null;
@@ -153,7 +155,7 @@ function fromForm(f, original) {
   const vehicle = {
     ...(original || {}),
     id: original?.id || newId(),
-    name: f.name.trim(),
+    name,
     make: f.make.trim() || null,
     model: f.model.trim() || null,
     year,
@@ -233,7 +235,11 @@ function VehicleForm({ id }) {
             onChange={set('photoDark')}
           />
           <Field label="Name" error={errors.name}>
-            <TextInput value={f.name} onChange={set('name')} placeholder="e.g. BMW" />
+            <TextInput
+              value={f.name}
+              onChange={set('name')}
+              placeholder={f.model.trim() || f.make.trim() || 'e.g. 320d'}
+            />
           </Field>
           <div className="field-row">
             <Field label="Make">
@@ -243,7 +249,7 @@ function VehicleForm({ id }) {
               <TextInput value={f.model} onChange={set('model')} />
             </Field>
           </div>
-          <div className="field-row field-row-3">
+          <div className="field-row">
             <Field label="Year" error={errors.year}>
               <NumInput integer value={f.year} onChange={set('year')} />
             </Field>
@@ -253,9 +259,6 @@ function VehicleForm({ id }) {
                 onChange={set('fuelType')}
                 options={FUEL_TYPES.map((t) => ({ value: t, label: FUEL_TYPE_LABELS[t] }))}
               />
-            </Field>
-            <Field label="Tank (L)">
-              <NumInput value={f.tankCapacityL} onChange={set('tankCapacityL')} />
             </Field>
           </div>
         </section>

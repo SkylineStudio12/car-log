@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useData } from '../store.jsx';
 import { validateBackup, summarize } from '../db/backup.js';
-import { isPersisted } from '../db/db.js';
 import { exportBackup } from '../backupExport.js';
 import { formatDate, formatDateTime } from '../domain/format.js';
 import { ENTRY_TYPES, ENTRY_TYPE_LABELS } from '../domain/enums.js';
@@ -20,12 +19,7 @@ export function Settings() {
   const { settings, vehicles, entries, reminders } = data;
   const [message, setMessage] = useState(null);
   const [pending, setPending] = useState(null); // { summary, warnings, data } | { errors }
-  const [persisted, setPersisted] = useState(null);
   const fileRef = useRef(null);
-
-  useEffect(() => {
-    isPersisted().then(setPersisted);
-  }, []);
 
   const [theme, setThemeState] = useState(getTheme);
   const [melted, setMeltedState] = useState(getMelted);
@@ -122,13 +116,8 @@ export function Settings() {
           Export backup
         </button>
         <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
-      </section>
-
-      <h2 className="section-title">Import</h2>
-      <section className="card">
-        <p className="muted small">Importing replaces all data in the app with the data in the file.</p>
         <button type="button" className="btn btn-block" onClick={() => fileRef.current && fileRef.current.click()}>
-          Import from file
+          Restore from a backup
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
       </section>
@@ -151,24 +140,9 @@ export function Settings() {
             setMeltedState(on);
           }}
         />
-        <p className="muted small">Off shows the three tab buttons as separate circles.</p>
       </section>
 
-      <h2 className="section-title">General</h2>
-      <ul className="list">
-        <li className="row">
-          <span className="row-main">Base currency</span>
-          <span className="muted">RON</span>
-        </li>
-        <li className="row">
-          <span className="row-main">Persistent storage</span>
-          <span className="muted">{persisted == null ? 'Unknown' : persisted ? 'Yes' : 'No'}</span>
-        </li>
-        <li className="row">
-          <span className="row-main">Version</span>
-          <span className="muted small">{buildId()}</span>
-        </li>
-      </ul>
+      <p className="muted small settings-version">Version {buildId()}</p>
 
       {pending && pending.errors && (
         <Dialog title="Invalid file" onClose={() => setPending(null)}>

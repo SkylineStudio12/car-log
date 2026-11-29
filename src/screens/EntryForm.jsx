@@ -1,7 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { useRoute, match, back, navigate } from '../router.js';
-import { ENTRY_TYPES, ENTRY_TYPE_LABELS, BRANDS, brandLabel, categoriesFor, CATEGORY_LABELS } from '../domain/enums.js';
+import {
+  ENTRY_TYPES,
+  ENTRY_TYPE_LABELS,
+  BRANDS,
+  brandLabel,
+  CATEGORY_LABELS,
+  COST_CATEGORIES,
+  isCostType,
+  typeForCategory,
+} from '../domain/enums.js';
 import {
   parseDecimal,
   toInputNumber,
@@ -14,7 +23,7 @@ import {
   formatNumber,
 } from '../domain/format.js';
 import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
-import { fillThird, touch, recentStations, recentPlaces, REFUEL_FIELDS } from '../domain/refuel.js';
+import { fillThird, touch, recentStations, recentPlaces, lastUnitPrice, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
 import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
@@ -44,9 +53,11 @@ export function EntryRoute() {
   const [vehicle] = useActiveVehicle();
   const n = match('/entry/new/:type', path);
   if (n) {
-    if (!ENTRY_TYPES.includes(n.type)) return <Missing text="Unknown type." />;
+    // Services and expenses are added as one "Cost"; old links still work.
+    const type = isCostType(n.type) ? 'cost' : n.type;
+    if (type !== 'cost' && !ENTRY_TYPES.includes(type)) return <Missing text="Unknown type." />;
     if (!vehicle) return <Missing text="Add a vehicle first." href="#/vehicle/new" />;
-    return <EntryForm key={path} type={n.type} vehicleId={vehicle.id} />;
+    return <EntryForm key={path} type={type} vehicleId={vehicle.id} />;
   }
   const m = match('/entry/:id', path);
   const entry = m && entries.find((e) => e.id === m.id);
@@ -192,7 +203,9 @@ function EntryForm({ type, vehicleId, original }) {
 
   async function save(e) {
     e.preventDefault();
-    const { entry, errors } = fromForm(type, f, { original, vehicleId });
+    // A cost is stored as a service or an expense, decided by its category.
+    const storedType = isCostType(type) ? typeForCategory(f.category, original?.type) : type;
+    const { entry, errors } = fromForm(storedType, f, { original, vehicleId });
     setErrors(errors);
     if (Object.keys(errors).length) return;
     await data.saveEntry(entry);
@@ -217,7 +230,25 @@ function EntryForm({ type, vehicleId, original }) {
     navigate('/', { replace: true });
   }
 
-  const pickStation = (s) => setF((x) => ({ ...x, brand: s.brand, place: s.place || '' }));
+  // Picking a recent station also fills in the price per liter last paid
+  // there (when the price is still empty), so typing the total is enough.
+  const pickStation = (s) => {
+    const price = f.unitPrice.trim() ? null : lastUnitPrice(own, s);
+    const nextOrder = price != null ? touch(order, 'unitPrice') : order;
+    if (price != null) setOrder(nextOrder);
+    setF((x) => {
+      const base = { ...x, brand: s.brand, place: s.place || '' };
+      if (price == null) return base;
+      const vals = { liters: x.liters, unitPrice: toInputNumber(price, 3), total: x.money.amount };
+      const filled = fillThird(vals, nextOrder);
+      return {
+        ...base,
+        liters: filled.liters,
+        unitPrice: filled.unitPrice,
+        money: { ...x.money, amount: filled.total },
+      };
+    });
+  };
   const sameStation = (s) => s.brand === f.brand && (s.place || '') === f.place;
 
   const deleteDialog = confirmDelete && (
@@ -233,7 +264,7 @@ function EntryForm({ type, vehicleId, original }) {
     </Dialog>
   );
 
-  if ((type === 'service' || type === 'expense') && !editing) {
+  if (isCostType(type) && !editing) {
     return (
       <main className="screen">
         <CostView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
@@ -242,15 +273,15 @@ function EntryForm({ type, vehicleId, original }) {
     );
   }
 
-  if (type === 'service' || type === 'expense') {
-    const noun = type === 'service' ? 'a service' : 'an expense';
+  if (isCostType(type)) {
+    const artType = f.category ? typeForCategory(f.category, original?.type) : 'expense';
     return (
       <main className="screen">
         <EntryHero
           vehicle={vehicle}
-          title={ENTRY_TYPE_LABELS[type]}
-          subtitle={original ? `Editing · ${formatDate(original.date)}` : `Add ${noun}`}
-          art={HERO_ART[type]}
+          title="Cost"
+          subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a cost'}
+          art={HERO_ART[artType]}
         />
         <form className="form" onSubmit={save} noValidate>
           <section className="card entry-card">
@@ -260,10 +291,10 @@ function EntryForm({ type, vehicleId, original }) {
             )}
             <div className="form-block" role="group" aria-label="Category">
               <span className="form-block-label">
-                <Icon name={type} /> Category
+                <Icon name={artType} /> Category
               </span>
               <div className="chips">
-                {categoriesFor(type).map((c) => (
+                {COST_CATEGORIES.map((c) => (
                   <button
                     key={c}
                     type="button"
@@ -867,7 +898,7 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
       <EntryHero
         vehicle={vehicle}
         title={e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type]}
-        subtitle={`${ENTRY_TYPE_LABELS[e.type]} · ${formatDate(e.date)}`}
+        subtitle={formatDate(e.date)}
         art={HERO_ART[e.type]}
         actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />

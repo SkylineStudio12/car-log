@@ -1,5 +1,8 @@
 // Reminder due computation (docs/data-model.md): next due date and km are
 // computed from the last time it was done plus the interval. Never stored.
+// "Last done" is the later of what the reminder stores and the newest
+// service/expense entry of the same category, so logging the job updates it.
+import { lastOdometerBefore } from './odometer.js';
 
 export const SOON_DAYS = 30;
 export const SOON_KM = 1000;
@@ -42,4 +45,44 @@ export function sortByUrgency(items) {
   const score = (d) =>
     Math.min(d.daysLeft != null ? d.daysLeft / SOON_DAYS : Infinity, d.kmLeft != null ? d.kmLeft / SOON_KM : Infinity);
   return items.slice().sort((a, b) => RANK[a.due.status] - RANK[b.due.status] || score(a.due) - score(b.due));
+}
+
+/** Usual intervals per category, offered when a reminder is created. */
+export const REMINDER_DEFAULTS = {
+  'oil-service': { intervalKm: 15000, intervalMonths: 12 },
+  itp: { intervalMonths: 24 },
+  insurance: { intervalMonths: 12 },
+  vignette: { intervalMonths: 12 },
+  tax: { intervalMonths: 12 },
+  tires: { intervalMonths: 6 },
+  brakes: { intervalKm: 40000 },
+};
+
+/**
+ * The reminder with lastDoneDate/lastDoneOdometer taken from the newest
+ * matching entry when that is more recent than the stored values. Adds
+ * lastDoneFrom: 'entry' (with lastDoneEntryId) or 'manual'.
+ */
+export function withLastDone(r, entries, now = new Date()) {
+  let latest = null;
+  if (r.category) {
+    for (const e of entries) {
+      if (e.vehicleId !== r.vehicleId || e.category !== r.category) continue;
+      if (e.type !== 'service' && e.type !== 'expense') continue;
+      if (Date.parse(e.date) > now.getTime()) continue;
+      if (!latest || Date.parse(e.date) > Date.parse(latest.date)) latest = e;
+    }
+  }
+  if (!latest || (r.lastDoneDate && Date.parse(r.lastDoneDate) >= Date.parse(latest.date))) {
+    return { ...r, lastDoneFrom: 'manual' };
+  }
+  const own = entries.filter((e) => e.vehicleId === r.vehicleId);
+  const odometer = latest.odometer ?? lastOdometerBefore(own, latest.date);
+  return {
+    ...r,
+    lastDoneDate: latest.date,
+    lastDoneOdometer: odometer ?? r.lastDoneOdometer ?? null,
+    lastDoneFrom: 'entry',
+    lastDoneEntryId: latest.id,
+  };
 }

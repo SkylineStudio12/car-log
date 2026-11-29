@@ -45,3 +45,15 @@ test('recent stations and places, newest first and unique', () => {
   assert.deepEqual(recentPlaces(e, { type: 'refuel' }), ['A', 'B']);
   assert.deepEqual(recentPlaces(e, { brand: 'Lukoil' }), ['B']);
 });
+
+import { lastUnitPrice } from '../src/domain/refuel.js';
+
+test('last price per liter at the same brand and place', () => {
+  const e = [
+    { type: 'refuel', brand: 'Petrom', place: 'Centru', unitPrice: 7.1, date: '2026-01-01T10:00:00+02:00' },
+    { type: 'refuel', brand: 'Petrom', place: 'Centru', unitPrice: 7.4, date: '2026-03-01T10:00:00+02:00' },
+    { type: 'refuel', brand: 'OMV', place: 'Centru', unitPrice: 9, date: '2026-04-01T10:00:00+03:00' },
+  ];
+  assert.equal(lastUnitPrice(e, { brand: 'Petrom', place: 'Centru' }), 7.4);
+  assert.equal(lastUnitPrice(e, { brand: 'MOL', place: null }), null);
+});

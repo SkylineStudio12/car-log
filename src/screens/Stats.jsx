@@ -3,7 +3,6 @@ import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
 import { forecastCosts } from '../domain/forecast.js';
-import { Avatar } from '../components/Avatar.jsx';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
 import {
@@ -70,7 +69,7 @@ function timeTicks(points) {
 }
 
 export function Stats() {
-  const { entries, reminders, settings } = useData();
+  const { entries, reminders } = useData();
   const [vehicle] = useActiveVehicle();
   const [range, setRange] = useState('1Y');
   const [selMonth, setSelMonth] = useState(null);
@@ -131,7 +130,6 @@ export function Stats() {
   return (
     <main className="screen">
       <header className="stats-head">
-        <Avatar src={settings.avatar} />
         <div className="row-main">
           <VehiclePicker />
           <span className="muted small">Statistics</span>
@@ -248,7 +246,7 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">Consumption (full to full)</h2>
+        <h2 className="section-title">Consumption</h2>
         {linePoints.length ? (
           <>
             <AreaChart
@@ -296,44 +294,6 @@ export function Stats() {
           </>
         ) : (
           <p className="muted small">You need at least two full tanks with an odometer reading.</p>
-        )}
-      </section>
-
-      <section className="stat-block">
-        <h2 className="section-title">By year</h2>
-        {years.rows.length ? (
-          <>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Year</th>
-                  {SERIES.map((x) => (
-                    <th key={x.key}>{x.label}</th>
-                  ))}
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {years.rows
-                  .slice()
-                  .reverse()
-                  .map((r) => (
-                    <tr key={r.key}>
-                      <td>{r.key}</td>
-                      {SERIES.map((x) => (
-                        <td key={x.key}>{formatNumber(r.groups[x.key], 0)}</td>
-                      ))}
-                      <td>
-                        <strong>{formatNumber(r.total, 0)}</strong>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-            <p className="muted small">Amounts in RON. Purchase and sale prices are not included here.</p>
-          </>
-        ) : (
-          <p className="muted small">No expenses yet.</p>
         )}
       </section>
 
@@ -419,10 +379,6 @@ function Forecast({ forecast, own, selected, onSelect }) {
           </li>
         </ul>
       )}
-      <p className="forecast-note">
-        Fuel from the spread of the last 12 months at recent prices. Yearly costs (insurance, tax, ITP, vignette, tires)
-        repeat a year later. Reminders due soon add what they cost last time.
-      </p>
     </section>
   );
 }

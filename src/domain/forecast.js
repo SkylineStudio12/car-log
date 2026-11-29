@@ -11,7 +11,7 @@
 //   already projected. Km-based due dates use the average km per month.
 import { entryRon } from './money.js';
 import { monthKey, monthRange } from './stats.js';
-import { nextDue } from './reminders.js';
+import { nextDue, withLastDone } from './reminders.js';
 import { currentOdometer } from './odometer.js';
 import { CATEGORY_LABELS } from './enums.js';
 
@@ -139,7 +139,7 @@ export function forecastCosts({ vehicle, entries, reminders = [], now = new Date
   const kmm = kmPerMonth(own, since, now);
   for (const rem of reminders) {
     if (rem.vehicleId !== vehicle.id || !rem.category || projectedCats.has(rem.category)) continue;
-    const due = nextDue(rem, odo, now);
+    const due = nextDue(withLastDone(rem, own, now), odo, now);
     let when = due.dueDate;
     if (due.kmLeft != null && kmm) {
       const byKm = new Date(now.getTime() + Math.max(0, due.kmLeft / kmm) * MONTH);

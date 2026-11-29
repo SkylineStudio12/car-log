@@ -9,13 +9,15 @@ import { useDueReminders } from './Reminders.jsx';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { costOfOwnership } from '../domain/cost.js';
-import { ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel } from '../domain/enums.js';
+import { ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel, isCostType } from '../domain/enums.js';
+
+// The Costs filter covers both stored cost types (service and expense).
+const inFilter = (e, key) => (key === 'cost' ? isCostType(e.type) : e.type === key);
 
 const FILTERS = [
   { key: 'all', label: 'All' },
   { key: 'refuel', label: 'Refuels' },
-  { key: 'service', label: 'Service' },
-  { key: 'expense', label: 'Expenses' },
+  { key: 'cost', label: 'Costs' },
 ];
 import {
   formatDate,
@@ -46,7 +48,7 @@ export function Home() {
   const overall = useMemo(() => overallConsumption(segments), [segments]);
   const due = useDueReminders(vehicle);
   const [filter, setFilter] = useState('all');
-  const shown = useMemo(() => (filter === 'all' ? own : own.filter((e) => e.type === filter)), [own, filter]);
+  const shown = useMemo(() => (filter === 'all' ? own : own.filter((e) => inFilter(e, filter))), [own, filter]);
   const groups = useMemo(() => groupByMonth(shown), [shown]);
   const cost = useMemo(() => (vehicle ? costOfOwnership(vehicle, own) : null), [vehicle, own]);
 
@@ -125,7 +127,9 @@ export function Home() {
           {FILTERS.map((f) => (
             <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
               {f.label}
-              <span className="count">{f.key === 'all' ? own.length : own.filter((e) => e.type === f.key).length}</span>
+              <span className="count">
+                {f.key === 'all' ? own.length : own.filter((e) => inFilter(e, f.key)).length}
+              </span>
             </button>
           ))}
         </div>
