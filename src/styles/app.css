@@ -1986,6 +1986,10 @@ img.themed-dark {
   margin-top: var(--space-1);
 }
 
+.trio-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .trio-tile {
   display: flex;
   flex-direction: column;
