@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
@@ -10,7 +9,7 @@ import { useDueReminders } from './Reminders.jsx';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { costOfOwnership } from '../domain/cost.js';
-import { ENTRY_TYPE_LABELS, CATEGORY_LABELS, FUEL_TYPE_LABELS, brandLabel } from '../domain/enums.js';
+import { ENTRY_TYPE_LABELS, CATEGORY_LABELS, brandLabel } from '../domain/enums.js';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -32,7 +31,7 @@ import {
 export function Home() {
   const data = useData();
   const { entries, settings } = data;
-  const [vehicle] = useActiveVehicle();
+  const [vehicle, selectVehicle] = useActiveVehicle();
 
   const own = useMemo(
     () =>
@@ -89,40 +88,19 @@ export function Home() {
             </a>
           </div>
         </div>
-        <div className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}>
+        {/* Tapping the photo opens the vehicle's details. */}
+        <a
+          href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
+          aria-label="Vehicle details"
+          className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}
+        >
           {vehicle.photo || vehicle.photoDark ? (
             <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
           ) : (
             <Icon name="vehicles" />
           )}
-        </div>
-        <HeroTitle vehicle={vehicle} />
-        <div className="photo-glass">
-          <div className="photo-glass-head">
-            <div className="row-main">
-              {/* The name is the big title over the photo; here the switcher
-                  when there are several vehicles, otherwise the model. */}
-              {data.vehicles.length > 1 ? (
-                <VehiclePicker />
-              ) : (
-                <div className="vehicle-name">{vehicle.model || vehicle.name}</div>
-              )}
-              <div className="vehicle-meta">
-                {[data.vehicles.length > 1 && vehicle.model, FUEL_TYPE_LABELS[vehicle.fuelType]]
-                  .filter(Boolean)
-                  .join(' · ')}
-                {sold && ` · sold ${formatDate(vehicle.sale?.date)}`}
-              </div>
-            </div>
-            <a
-              className="circle circle-action"
-              href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
-              aria-label="Vehicle details"
-            >
-              <Icon name="arrow" />
-            </a>
-          </div>
-        </div>
+        </a>
+        <HeroTitle vehicle={vehicle} vehicles={data.vehicles} onSelect={selectVehicle} />
         <div className="stat-cards">
           <StatCard icon="odometer" label="Odometer" unit="km">
             {sold && vehicle.sale?.odometerEstimated ? '~' : ''}
@@ -217,9 +195,12 @@ function usePhotoInk(src) {
   return ink;
 }
 
-/** Make in small caps, the vehicle's name large, the year under it. */
-function HeroTitle({ vehicle }) {
+/** Make in small caps, the vehicle's name large, the year under it. With
+ * several vehicles the name is also the switcher (an invisible native select
+ * over it, so iOS shows its own picker). */
+function HeroTitle({ vehicle, vehicles, onSelect }) {
   const { make, name, year } = vehicle;
+  const sold = vehicle.status === 'sold';
   const showMake = make && make.trim().toLowerCase() !== (name || '').trim().toLowerCase();
   const light = usePhotoInk(vehicle.photo || vehicle.photoDark);
   const dark = usePhotoInk(vehicle.photoDark || vehicle.photo);
@@ -229,8 +210,32 @@ function HeroTitle({ vehicle }) {
   return (
     <div className="hero-title" style={style}>
       {showMake && <div className="hero-title-make">{make}</div>}
-      <div className="hero-title-name">{name}</div>
-      {year && <div className="hero-title-year">{year}</div>}
+      <div className="hero-title-name">
+        {name}
+        {vehicles.length > 1 && (
+          <>
+            <Icon name="chevron" />
+            <select
+              className="hero-title-switch"
+              value={vehicle.id}
+              onChange={(e) => onSelect(e.target.value)}
+              aria-label="Choose vehicle"
+            >
+              {vehicles.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name}
+                  {v.status === 'sold' ? ' (sold)' : ''}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
+      </div>
+      {(year || sold) && (
+        <div className="hero-title-year">
+          {[year, sold && `Sold ${formatDate(vehicle.sale?.date)}`].filter(Boolean).join(' · ')}
+        </div>
+      )}
     </div>
   );
 }

@@ -45,9 +45,6 @@
   --color-action-text: var(--white);
   --color-tag-bg: var(--paper);
   --color-tag-text: #5f655f;
-  --glass-light: rgba(255, 255, 255, 0.62);
-  --glass-light-border: rgba(255, 255, 255, 0.7);
-  --glass-light-blur: 18px;
   --color-photo-bg: linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
 
   /* Dark surfaces: tab bar, toast */
@@ -152,7 +149,7 @@
   --photo-hero-focus: 60%;
   --photo-fade-top: 30%;
   --photo-fade-bottom: 30%;
-  --photo-glass-overlap: 40px;
+  --stat-cards-overlap: 40px;
   --donut-size: 150px;
   --bar-height: 4px;
   --count-size: 20px;
@@ -200,8 +197,6 @@
     --color-action-text: #0f110f;
     --color-tag-bg: #242824;
     --color-tag-text: #9ba19b;
-    --glass-light: rgba(25, 28, 25, 0.62);
-    --glass-light-border: rgba(255, 255, 255, 0.08);
     --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
     --color-type-bg: #242824;
     --color-type-fg: #f2f3f1;
@@ -246,8 +241,6 @@
   --color-action-text: #0f110f;
   --color-tag-bg: #242824;
   --color-tag-text: #9ba19b;
-  --glass-light: rgba(25, 28, 25, 0.62);
-  --glass-light-border: rgba(255, 255, 255, 0.08);
   --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
   --color-type-bg: #242824;
   --color-type-fg: #f2f3f1;

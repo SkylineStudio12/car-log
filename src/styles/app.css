@@ -102,12 +102,6 @@
   transition: transform var(--duration-fast) ease;
 }
 
-/* Black action button with an arrow, as on the concept's cards. */
-.circle-action {
-  background: var(--color-action);
-  color: var(--color-action-text);
-}
-
 .circle-sm {
   width: var(--circle-sm);
   height: var(--circle-sm);
@@ -444,13 +438,6 @@
   font-family: var(--font-display);
   font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
-}
-
-.vehicle-meta {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-light);
-  color: var(--color-text-muted);
-  margin-top: var(--space-1);
 }
 
 .tag {
@@ -1175,49 +1162,15 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   background: linear-gradient(0deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
 }
 
-.vehicle-hero .photo-glass {
-  z-index: 2;
-  margin-top: calc(var(--photo-glass-overlap) * -1);
-}
-
-.photo-glass {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-panel);
-  background: var(--glass-light);
-  -webkit-backdrop-filter: blur(var(--glass-light-blur)) saturate(1.4);
-  backdrop-filter: blur(var(--glass-light-blur)) saturate(1.4);
-  border: var(--border-width) solid var(--glass-light-border);
-  color: var(--color-text);
-}
-
-.photo-glass-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.photo-glass .vehicle-select,
-.photo-glass .vehicle-name {
-  font-size: var(--font-size-xl);
-  min-height: auto;
-}
-
-.photo-glass .circle {
-  width: var(--circle-sm);
-  height: var(--circle-sm);
-}
-
-/* Odometer, average and cost: three separate cards under the panel. */
+/* Odometer, average and cost: three separate cards overlapping the bottom
+   of the photo. */
 .stat-cards {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: calc(var(--stat-cards-overlap) * -1);
 }
 
 .stat-card {
@@ -1278,6 +1231,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   left: 0;
   right: 30%;
   z-index: 2;
+  /* Taps go through to the photo link, except on the vehicle switcher. */
   /* Ink picked from the photo's brightness behind the title (Home.jsx). */
   color: var(--hero-ink-light, var(--color-text));
   pointer-events: none;
@@ -1298,6 +1252,26 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   line-height: 1;
   letter-spacing: var(--letter-display);
   overflow-wrap: anywhere;
+}
+
+.hero-title-name svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+  margin-left: var(--space-1);
+  vertical-align: middle;
+}
+
+.hero-title-switch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  pointer-events: auto;
+  font-size: var(--font-size-input);
+}
+
+.hero-title-name {
+  position: relative;
 }
 
 .hero-title-year {
