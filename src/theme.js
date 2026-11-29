@@ -42,3 +42,30 @@ export function watchSystemTheme() {
   if (mq.addEventListener) mq.addEventListener('change', on);
   else if (mq.addListener) mq.addListener(on);
 }
+
+// Tab bar style: circles melted together (default) or separate. Some people
+// find the melted shape uncomfortable to look at. Device setting, like the theme.
+const MELT_KEY = 'car-log:tabbar-melted';
+
+export function getMelted() {
+  try {
+    return localStorage.getItem(MELT_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+export function applyMelted(on = getMelted()) {
+  const root = document.documentElement;
+  if (on) delete root.dataset.tabbar;
+  else root.dataset.tabbar = 'separate';
+}
+
+export function setMelted(on) {
+  try {
+    localStorage.setItem(MELT_KEY, on ? 'on' : 'off');
+  } catch {
+    /* private mode: applies for this session only */
+  }
+  applyMelted(on);
+}

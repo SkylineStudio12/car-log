@@ -212,6 +212,30 @@
   transform: scale(0.92);
 }
 
+/* Separate circles (Settings > Melted tab bar off): no blob, each button
+   carries the bar color itself. */
+:root[data-tabbar='separate'] .tabbar {
+  gap: var(--space-3);
+}
+
+:root[data-tabbar='separate'] .tabbar-goo {
+  display: none;
+}
+
+:root[data-tabbar='separate'] .tabbar a:not([aria-current='page']),
+:root[data-tabbar='separate'] .tabbar .tab-plus:not([aria-current='page']):not(.tab-plus-open) {
+  background: linear-gradient(var(--tabbar-btn), var(--tabbar-btn)), var(--tabbar-goo);
+}
+
+:root[data-tabbar='separate'] .tabbar .tab-plus:not([aria-current='page']):not(.tab-plus-open) {
+  background: linear-gradient(var(--tab-plus-bg), var(--tab-plus-bg)), var(--tabbar-goo);
+}
+
+:root[data-tabbar='separate'] .tabbar a,
+:root[data-tabbar='separate'] .tabbar .tab-plus {
+  filter: drop-shadow(var(--tabbar-goo-shadow));
+}
+
 /* ---------- Banners and toast ---------- */
 .banner {
   display: flex;
