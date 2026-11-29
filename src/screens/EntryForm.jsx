@@ -20,6 +20,10 @@ import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect } from '..
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
+import heroRefuel from '../assets/hero-refuel.webp';
+
+// Header art per entry type (bundled); types without one use the vehicle photo.
+const HERO_ART = { refuel: heroRefuel };
 
 export function EntryRoute() {
   const path = useRoute();
@@ -345,7 +349,7 @@ function EntryForm({ type, vehicleId, original }) {
           vehicle={vehicle}
           title="Refuel"
           subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a fuel entry'}
-          focus="rear"
+          art={HERO_ART.refuel}
         />
         <form className="form" onSubmit={save} noValidate>
           <section className="card entry-card">
@@ -603,14 +607,20 @@ function PlaceField({ value, onChange, places }) {
  * faded into the page, behind the back button and the title. `focus` picks
  * the end: rear (refuel) or front.
  */
-function EntryHero({ vehicle, title, subtitle, focus = 'front' }) {
+function EntryHero({ vehicle, title, subtitle, focus = 'front', art }) {
   const photo = vehicle?.photo || vehicle?.photoDark;
   return (
-    <header className={`entry-hero entry-hero-${focus}`}>
-      {photo && (
+    <header className={`entry-hero entry-hero-${art ? 'art' : focus}`}>
+      {art ? (
         <div className="entry-hero-photo" aria-hidden="true">
-          <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+          <img src={art} alt="" />
         </div>
+      ) : (
+        photo && (
+          <div className="entry-hero-photo" aria-hidden="true">
+            <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
+          </div>
+        )
       )}
       <button type="button" className="circle entry-hero-back" aria-label="Back" onClick={() => back('/')}>
         <Icon name="back" />
@@ -684,7 +694,7 @@ function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
   const foreign = e.currency && e.currency !== 'RON';
   return (
     <>
-      <EntryHero vehicle={vehicle} title="Refuel" subtitle={formatDate(e.date)} focus="rear" />
+      <EntryHero vehicle={vehicle} title="Refuel" subtitle={formatDate(e.date)} art={HERO_ART.refuel} />
       <section className="card entry-card entry-view">
         <div className="form-row odo-row">
           <Icon name="odometer" />
