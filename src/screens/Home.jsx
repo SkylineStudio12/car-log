@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -33,7 +33,6 @@ export function Home() {
   const data = useData();
   const { entries, settings } = data;
   const [vehicle] = useActiveVehicle();
-  const heroRef = useHeroScroll();
 
   const own = useMemo(
     () =>
@@ -90,26 +89,9 @@ export function Home() {
             </a>
           </div>
         </div>
-        <div ref={heroRef} className={`vehicle-hero-photo${heroClass(vehicle)}`}>
-          {vehicle.cutout || vehicle.cutoutDark ? (
-            <>
-              {(vehicle.scene || vehicle.sceneDark) && (
-                <div className="hero-scene">
-                  <ThemedImage light={vehicle.scene} dark={vehicle.sceneDark} />
-                </div>
-              )}
-              <div className="hero-car hero-car-cut">
-                <span className="hero-shadow" />
-                <span className="hero-cast" aria-hidden="true">
-                  <ThemedImage light={vehicle.cutout} dark={vehicle.cutoutDark} />
-                </span>
-                <ThemedImage light={vehicle.cutout} dark={vehicle.cutoutDark} />
-              </div>
-            </>
-          ) : vehicle.photo || vehicle.photoDark ? (
-            <div className="hero-car">
-              <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
-            </div>
+        <div className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}>
+          {vehicle.photo || vehicle.photoDark ? (
+            <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
           ) : (
             <Icon name="vehicles" />
           )}
@@ -186,38 +168,6 @@ export function Home() {
       ))}
     </main>
   );
-}
-
-function heroClass(v) {
-  if (v.cutout || v.cutoutDark) return ' hero-layered';
-  return v.photo || v.photoDark ? '' : ' vehicle-hero-empty';
-}
-
-// Scroll progress of the hero animation, 0 at the top of the page and 1 after
-// HERO_SCROLL px, written to --hero-p on the photo; CSS turns it into the
-// car's zoom and slide (app.css, .hero-car).
-const HERO_SCROLL = 220;
-
-function useHeroScroll() {
-  const ref = useRef(null);
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const p = Math.min(1, Math.max(0, window.scrollY / HERO_SCROLL));
-      if (ref.current) ref.current.style.setProperty('--hero-p', p.toFixed(3));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-  return ref;
 }
 
 function groupByMonth(list) {
