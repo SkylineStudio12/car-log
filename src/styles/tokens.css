@@ -147,23 +147,6 @@
   --disabled-opacity: 0.45;
   --photo-size: 72px;
   --photo-hero-height: 220px;
-  --photo-hero-tall: 340px;
-  --hero-zoom: 1.6;
-  --hero-shift: 30%;
-  --hero-drop: 16px;
-  --hero-lift: 24px;
-  --hero-car-inset: 9%;
-  --hero-car-floor: 44px;
-  --hero-cut-zoom: 1.15;
-  --hero-cut-shift: 16%;
-  --hero-scene-drift: 28px;
-  --hero-scene-zoom: 0.05;
-  --hero-scene-focus: 62%;
-  --hero-shadow-color: rgba(15, 17, 15, 0.7);
-  --hero-cast-squash: 0.94;
-  --hero-cast-drop: 2.5%;
-  --hero-cast-blur: 5px;
-  --hero-cast-opacity: 0.9;
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;
   --photo-fade-top: 30%;
@@ -233,7 +216,6 @@
     --color-forecast-hatch: rgba(239, 255, 59, 0.4);
     --color-forecast-edge: rgba(239, 255, 59, 0.7);
     --tabbar-goo: #313531;
-    --hero-shadow-color: rgba(0, 0, 0, 0.85);
     --tabbar-bg: rgba(30, 33, 30, 0.92);
     --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
   }
@@ -280,7 +262,6 @@
   --color-forecast-hatch: rgba(239, 255, 59, 0.4);
   --color-forecast-edge: rgba(239, 255, 59, 0.7);
   --tabbar-goo: #313531;
-  --hero-shadow-color: rgba(0, 0, 0, 0.85);
   --tabbar-bg: rgba(30, 33, 30, 0.92);
   --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
 }

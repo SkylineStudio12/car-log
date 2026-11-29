@@ -1123,114 +1123,15 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   color: var(--color-chart-3);
 }
 
-.vehicle-hero-photo {
-  height: calc(var(--photo-hero-tall) + env(safe-area-inset-top));
-}
-
-/* The car, anchored to the bottom of the photo area. At the top of the page
-   (--hero-p 0) it is zoomed in and pushed right, so the front fills the
-   screen; scrolling to --hero-p 1 slides it to the center at its normal
-   size and a little lower. Scrolling back reverses it. */
-.hero-car {
-  --hero-k: calc(1 - var(--hero-p, 0));
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  transform-origin: 50% 100%;
-  transform: translate3d(
-      calc(var(--hero-shift) * var(--hero-k)),
-      calc(var(--hero-drop) * var(--hero-p, 0) - var(--hero-lift) * var(--hero-k)),
-      0
-    )
-    scale(calc(1 + (var(--hero-zoom) - 1) * var(--hero-k)));
-  will-change: transform;
-}
-
-.hero-car img {
-  /* Full width at the photo's own ratio; very tall photos are capped. */
+.vehicle-hero-photo img {
+  /* Full width at the photo's own ratio, so the whole car shows and the
+     fades sit on the photo's edges. Tall photos are capped and cropped. */
   display: block;
   width: 100%;
   height: auto;
   max-height: var(--photo-hero-max-height);
   object-fit: cover;
   object-position: center var(--photo-hero-focus);
-}
-
-/* Layered hero: scene, then the cut-out car with a contact shadow drawn
-   under it. The scene drifts down a little as you scroll (it is "far"),
-   while the car slides and shrinks into place; the shadow tightens and
-   darkens as the car settles. */
-.hero-scene {
-  position: absolute;
-  inset: 0;
-  transform: translate3d(0, calc(var(--hero-scene-drift) * var(--hero-p, 0)), 0)
-    scale(calc(1 + var(--hero-scene-zoom) * (1 - var(--hero-p, 0))));
-  transform-origin: 50% 60%;
-  will-change: transform;
-}
-
-.hero-scene img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center var(--hero-scene-focus);
-}
-
-.hero-layered .hero-car-cut {
-  /* A cut-out has no empty sky around the car, so it needs less zoom. */
-  --hero-zoom: var(--hero-cut-zoom);
-  --hero-shift: var(--hero-cut-shift);
-  z-index: 2;
-  left: var(--hero-car-inset);
-  right: var(--hero-car-inset);
-  bottom: var(--hero-car-floor);
-}
-
-.hero-car-cut img {
-  position: relative;
-  max-height: none;
-  object-fit: contain;
-}
-
-/* Two shadows ground the car: a wide soft one (ambient), and the car's own
-   silhouette, blacked out, blurred and nudged down (contact). Its lower edge
-   follows the wheels and sills of whatever car the cut-out shows. */
-.hero-shadow {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: -2%;
-  height: 22%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--hero-shadow-color), transparent);
-  opacity: calc(0.7 + 0.3 * var(--hero-p, 0));
-  filter: blur(calc(6px + 8px * (1 - var(--hero-p, 0))));
-}
-
-.hero-cast {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  transform-origin: 50% 100%;
-  transform: translateY(var(--hero-cast-drop)) scaleY(var(--hero-cast-squash));
-  filter: brightness(0) blur(var(--hero-cast-blur));
-  opacity: var(--hero-cast-opacity);
-}
-
-.hero-cast img {
-  position: static;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-scene {
-    transform: none;
-  }
-  .hero-car {
-    --hero-k: 0;
-    transform: translate3d(0, var(--hero-drop), 0);
-  }
 }
 
 /* No photo: a placeholder area with the car icon. */
