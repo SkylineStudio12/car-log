@@ -1,26 +1,38 @@
 import { Icon } from './Icons.jsx';
+import { useActiveVehicle } from '../store.jsx';
 
-const TABS = [
-  { path: '/', label: 'Home', icon: 'home' },
-  { path: '/stats', label: 'Stats', icon: 'stats' },
-  { path: '/reminders', label: 'Reminders', icon: 'reminders' },
-  { path: '/vehicles', label: 'Vehicles', icon: 'vehicles' },
-  { path: '/settings', label: 'Settings', icon: 'settings' },
-];
-
+// Home · + (new refuel) · Stats. Reminders, Vehicles and Settings are
+// reached from the Home top bar (bell, garage, avatar), so they count as Home.
 export function TabBar({ path }) {
-  const active = (t) =>
-    t.path === '/'
-      ? path === '/' || path.startsWith('/entry')
-      : path.startsWith(t.path) || path.startsWith(t.path.slice(0, -1) + '/');
+  const [vehicle] = useActiveVehicle();
+  const canRefuel = vehicle && vehicle.status !== 'sold';
+  const onStats = path.startsWith('/stats');
+  const onRefuel = path === '/entry/new/refuel';
   return (
     <nav className="tabbar">
-      {TABS.map((t) => (
-        <a key={t.path} href={'#' + t.path} aria-current={active(t) ? 'page' : undefined} aria-label={t.label}>
-          <Icon name={t.icon} />
-          <span className="sr-only">{t.label}</span>
+      <a href="#/" aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
+        <Icon name="home" />
+        <span className="sr-only">Home</span>
+      </a>
+      {canRefuel ? (
+        <a
+          className="tab-plus"
+          href="#/entry/new/refuel"
+          aria-current={onRefuel ? 'page' : undefined}
+          aria-label="Add refuel"
+        >
+          <Icon name="plus" />
+          <span className="sr-only">Add refuel</span>
         </a>
-      ))}
+      ) : (
+        <span className="tab-plus" aria-disabled="true" aria-label="Add refuel (no active vehicle)">
+          <Icon name="plus" />
+        </span>
+      )}
+      <a href="#/stats" aria-current={onStats ? 'page' : undefined} aria-label="Stats">
+        <Icon name="stats" />
+        <span className="sr-only">Stats</span>
+      </a>
     </nav>
   );
 }

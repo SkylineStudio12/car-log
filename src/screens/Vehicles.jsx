@@ -51,7 +51,9 @@ function VehicleList() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <span />
+        <a className="circle" href="#/" aria-label="Home">
+          <Icon name="back" />
+        </a>
         <a className="circle" href="#/vehicle/new" aria-label="Add vehicle">
           <Icon name="plus" />
         </a>

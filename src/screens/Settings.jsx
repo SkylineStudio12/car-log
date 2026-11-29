@@ -8,6 +8,7 @@ import { ENTRY_TYPES, ENTRY_TYPE_LABELS } from '../domain/enums.js';
 import { buildId } from '../sw-register.js';
 import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
+import { Icon } from '../components/Icons.jsx';
 import { THEMES, getTheme, setTheme } from '../theme.js';
 
 const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
@@ -74,8 +75,12 @@ export function Settings() {
   return (
     <main className="screen">
       <header className="screen-header">
-        <h1 className="screen-title">Settings</h1>
+        <a className="circle" href="#/" aria-label="Home">
+          <Icon name="back" />
+        </a>
+        <span />
       </header>
+      <h1 className="screen-title">Settings</h1>
 
       {message && (
         <div className="banner" role="status">

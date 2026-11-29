@@ -8,7 +8,6 @@ import { ComingUp } from '../components/ComingUp.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
 import { useDueReminders } from './Reminders.jsx';
-import { exportBackup } from '../backupExport.js';
 import { consumptionSegments, consumptionByEndId, overallConsumption } from '../domain/consumption.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -84,9 +83,9 @@ export function Home() {
             {dueCount > 0 && <span className="notif-badge">{dueCount}</span>}
           </a>
           <div className="home-topbar-group">
-            <button type="button" className="circle" aria-label="Export backup" onClick={() => exportBackup(data)}>
-              <Icon name="upload" />
-            </button>
+            <a className="circle" href="#/vehicles" aria-label="My garage">
+              <Icon name="vehicles" />
+            </a>
             <a className="avatar-link" href="#/settings" aria-label="Settings">
               <Avatar src={settings.avatar} />
             </a>
@@ -146,14 +145,9 @@ export function Home() {
       <BackupBanner />
 
       {!sold && (
-        <div className="btn-row">
-          <a className="btn btn-primary" href="#/entry/new/refuel">
-            <Icon name="refuel" /> Refuel
-          </a>
-          <button type="button" className="btn btn-light" onClick={() => setChoosing(true)}>
-            <Icon name="plus" /> Other
-          </button>
-        </div>
+        <button type="button" className="btn btn-primary btn-block" onClick={() => setChoosing(true)}>
+          <Icon name="plus" /> Add entry
+        </button>
       )}
 
       {!sold && <ComingUp vehicle={vehicle} />}

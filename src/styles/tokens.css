@@ -57,6 +57,7 @@
   --color-on-dark-line: rgba(255, 255, 255, 0.08);
   --tabbar-bg: rgba(18, 20, 18, 0.9);
   --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
+  --tab-plus-bg: rgba(255, 255, 255, 0.14);
 
   /* Entry type icon circles */
   --color-type-bg: var(--tint);
@@ -129,6 +130,9 @@
   --circle-sm: 40px;
   --tabbar-height: 64px;
   --tabbar-inset: 16px;
+  --tabbar-gap: 24px;
+  --tab-plus-size: 56px;
+  --tab-plus-icon: 24px;
   --icon-size: 40px;
   --glyph-size: 20px;
   --tab-icon-size: 21px;
