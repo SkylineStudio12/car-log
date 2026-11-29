@@ -20,10 +20,22 @@ import { Field, NumInput, TextInput, TextArea, Toggle, CurrencySelect } from '..
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
-import heroRefuel from '../assets/hero-refuel.webp';
+import heroRefuelDark from '../assets/hero-refuel-dark.webp';
+import heroServiceLight from '../assets/hero-service-light.webp';
+import heroServiceDark from '../assets/hero-service-dark.webp';
+import heroExpenseLight from '../assets/hero-expense-light.webp';
+import heroExpenseDark from '../assets/hero-expense-dark.webp';
+import heroNoteDark from '../assets/hero-note-dark.webp';
 
-// Header art per entry type (bundled); types without one use the vehicle photo.
-const HERO_ART = { refuel: heroRefuel };
+// Header art per entry type (bundled), light and dark theme versions. A type
+// with only one version uses it in both themes; a type with none (odometer,
+// for now) falls back to the zoomed vehicle photo.
+const HERO_ART = {
+  refuel: { dark: heroRefuelDark },
+  service: { light: heroServiceLight, dark: heroServiceDark },
+  expense: { light: heroExpenseLight, dark: heroExpenseDark },
+  note: { dark: heroNoteDark },
+};
 
 export function EntryRoute() {
   const path = useRoute();
@@ -237,6 +249,7 @@ function EntryForm({ type, vehicleId, original }) {
           vehicle={vehicle}
           title={ENTRY_TYPE_LABELS[type]}
           subtitle={original ? `Editing · ${formatDate(original.date)}` : `Add ${noun}`}
+          art={HERO_ART[type]}
         />
         <form className="form" onSubmit={save} noValidate>
           <section className="card entry-card">
@@ -526,16 +539,15 @@ function EntryForm({ type, vehicleId, original }) {
     );
   }
 
-  // Odometer and note entries keep the simple form.
+  // Odometer and note entries keep the simple form, under the same header.
   return (
     <main className="screen">
-      <header className="screen-header">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back('/')}>
-          <Icon name="back" />
-        </button>
-        <span className="muted small">{vehicle?.name}</span>
-      </header>
-      <h1 className="screen-title screen-title-md">{ENTRY_TYPE_LABELS[type]}</h1>
+      <EntryHero
+        vehicle={vehicle}
+        title={ENTRY_TYPE_LABELS[type]}
+        subtitle={original ? formatDate(original.date) : `Add ${type === 'note' ? 'a note' : 'an odometer reading'}`}
+        art={HERO_ART[type]}
+      />
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
@@ -613,7 +625,7 @@ function EntryHero({ vehicle, title, subtitle, focus = 'front', art }) {
     <header className={`entry-hero entry-hero-${art ? 'art' : focus}`}>
       {art ? (
         <div className="entry-hero-photo" aria-hidden="true">
-          <img src={art} alt="" />
+          <ThemedImage light={art.light || art.dark} dark={art.dark || art.light} />
         </div>
       ) : (
         photo && (
@@ -852,6 +864,7 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
         vehicle={vehicle}
         title={e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type]}
         subtitle={`${ENTRY_TYPE_LABELS[e.type]} · ${formatDate(e.date)}`}
+        art={HERO_ART[e.type]}
       />
       <section className="card entry-card entry-view">
         <div className="form-row odo-row">
