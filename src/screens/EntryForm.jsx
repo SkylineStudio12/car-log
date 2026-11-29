@@ -638,7 +638,6 @@ function EntryHero({ vehicle, title, subtitle, focus = 'front', art }) {
         <Icon name="back" />
       </button>
       <div className="entry-hero-text">
-        {vehicle?.name && <span className="entry-hero-tag">{vehicle.name}</span>}
         <h1 className="entry-hero-title">{title}</h1>
         {subtitle && <p className="entry-hero-sub">{subtitle}</p>}
       </div>

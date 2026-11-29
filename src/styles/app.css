@@ -1889,14 +1889,6 @@ img.themed-dark {
   gap: var(--space-1);
 }
 
-.entry-hero-tag {
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
 .entry-hero-title {
   margin: var(--space-1) 0 0;
   font-family: var(--font-display);
