@@ -920,6 +920,13 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   gap: var(--space-3);
 }
 
+.section-head-aside {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+}
+
 .info-btn {
   width: 32px;
   height: 32px;

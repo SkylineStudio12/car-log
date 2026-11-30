@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
-import { SectionTitle } from '../components/SectionTitle.jsx';
+import { InfoHead, SectionTitle } from '../components/SectionTitle.jsx';
 import { forecastCosts } from '../domain/forecast.js';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -302,7 +302,14 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">By category</h2>
+        <SectionTitle
+          title="By category"
+          info={
+            split.length
+              ? 'Everything you spent on this car since you started logging, converted to RON. Bars are scaled to the largest category; the percentage is its share of the total.'
+              : null
+          }
+        />
         {split.length ? (
           <ul className="bars">
             {split.map((c, i) => (
@@ -347,7 +354,11 @@ function Forecast({ forecast, own, selected, onSelect }) {
   const range = (lo, hi) => `${formatNumber(lo, 0)}–${formatNumber(hi, 0)}`;
   return (
     <section className="stat-block">
-      <div className="card-head">
+      <InfoHead
+        label="Forecast"
+        aside={<span className="muted small">Forecast</span>}
+        info="An estimate from your last 12 months. Fuel is your usual monthly spend, adjusted for recent prices. Insurance, tax, ITP, vignette and tires repeat a year after you last paid them. Reminders due in this period add what you paid last time. The hatched band is the estimated range; the solid line is what you spent."
+      >
         <div>
           <div className="muted small">Next 6 months</div>
           <div className="month-total">
@@ -355,8 +366,7 @@ function Forecast({ forecast, own, selected, onSelect }) {
             <small>RON</small>
           </div>
         </div>
-        <span className="muted small">Forecast</span>
-      </div>
+      </InfoHead>
       <BandChart past={past} future={future} selected={key} onSelect={onSelect} format={compact} />
       {fm && (
         <ul className="forecast-parts">
