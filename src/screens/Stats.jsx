@@ -302,7 +302,14 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">By category</h2>
+        <SectionTitle
+          title="By category"
+          info={
+            split.length
+              ? 'Everything you spent on this car since you started logging, converted to RON. Bars are scaled to the largest category; the percentage is its share of the total.'
+              : null
+          }
+        />
         {split.length ? (
           <ul className="bars">
             {split.map((c, i) => (
