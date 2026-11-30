@@ -913,6 +913,46 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   margin: 0;
 }
 
+.section-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.info-btn {
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px -4px 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.info-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.info-btn.is-open {
+  background: var(--color-icon-btn);
+  color: var(--color-text);
+}
+
+.info-note {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-icon-btn);
+  color: var(--color-text-muted);
+}
+
 .stat-block .list {
   padding: 0;
 }

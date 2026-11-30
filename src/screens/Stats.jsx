@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
+import { SectionTitle } from '../components/SectionTitle.jsx';
 import { forecastCosts } from '../domain/forecast.js';
 import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
@@ -246,7 +247,14 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
-        <h2 className="section-title">Consumption</h2>
+        <SectionTitle
+          title="Consumption"
+          info={
+            linePoints.length
+              ? `Line: average over ${trendWindow} fills. Dots: each full tank. Dashed: overall ${formatConsumption(overall.lPer100)}.`
+              : null
+          }
+        />
         {linePoints.length ? (
           <>
             <AreaChart
@@ -257,10 +265,6 @@ export function Stats() {
               reference={overall.lPer100}
               format={(v) => formatNumber(v, 2, 0)}
             />
-            <p className="muted small">
-              Line: average over {trendWindow} fills. Dots: each full tank. Dashed: overall{' '}
-              {formatConsumption(overall.lPer100)}.
-            </p>
             <table className="table">
               <thead>
                 <tr>
