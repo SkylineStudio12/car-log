@@ -141,6 +141,25 @@
   align-items: center;
 }
 
+.tabbar-liquid .tab-center {
+  position: relative;
+  z-index: 1;
+}
+
+/* The buttons fade as they slide under the +; their liquid keeps the shape,
+   so it reads as melting into the +. */
+.tabbar-liquid .tab-side a {
+  transition:
+    opacity 0.2s ease,
+    transform 0.12s,
+    background var(--duration-fast);
+}
+
+.tabbar-menu-open .tab-side a {
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tabbar-liquid [data-gooey-svg] {
   opacity: var(--tabbar-goo-opacity);
 }
@@ -1849,9 +1868,15 @@ img.themed-dark {
   transition: opacity var(--duration-fast) ease;
 }
 
-/* Icons show once the droplets are out and hide as they fall back in. */
+/* Icons show once the droplets are out and hide as they fall back in;
+   the accent button turns back into plain liquid on the way. */
 .radial:not(.radial-open) .radial-item svg {
   opacity: 0;
+}
+
+.radial:not(.radial-open) .radial-item-main {
+  background: var(--tabbar-btn);
+  color: var(--color-on-dark);
 }
 
 .radial-item:active {
