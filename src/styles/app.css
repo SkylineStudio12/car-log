@@ -1893,8 +1893,7 @@ img.themed-dark {
 }
 
 /* ---------- Voice entry (hold +) ----------
-   The panel sits at the bottom of the screen; voice-glow draws the glow
-   along its edge. */
+   A bottom panel with the voice ring (voice-ring) on top. */
 .voice-layer {
   position: fixed;
   inset: 0;
@@ -1928,7 +1927,7 @@ img.themed-dark {
   align-items: center;
   gap: var(--space-3);
   text-align: center;
-  min-height: 300px;
+  min-height: 400px;
   padding: var(--space-6) var(--card-pad-x) calc(var(--space-6) + env(safe-area-inset-bottom));
   border-radius: inherit;
   background: var(--color-bg);
@@ -1938,25 +1937,9 @@ img.themed-dark {
   margin: 0;
 }
 
-.voice-mark {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.voice-mark-live {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.voice-mark svg {
-  width: 28px;
-  height: 28px;
+.voice-ring {
+  display: block;
+  margin: calc(var(--space-2) * -1) 0;
 }
 
 .voice-title {

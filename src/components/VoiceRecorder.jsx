@@ -2,11 +2,11 @@
 // down (or until Done, when the press was too short, e.g. after the mic
 // permission prompt), then: speech -> text -> draft entry (OpenAI, the
 // user's own key) -> the matching new-entry form, filled in for review.
-// The glow along the panel's edge (voice-glow) follows the voice and turns
-// into a travelling beam while GPT works.
+// A ring of light (voice-ring) bends with the voice while listening and
+// circles while GPT works.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { VoiceBeam, useMicrophone } from 'voice-glow';
+import { VoiceRing, useMicrophone } from 'voice-ring';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { navigate } from '../router.js';
 import { currentOdometer } from '../domain/odometer.js';
@@ -14,11 +14,11 @@ import { recentStations } from '../domain/refuel.js';
 import { toInputDateTime } from '../domain/format.js';
 import { getApiKey, transcribe, parseEntry } from '../voice/openai.js';
 import { setDraft } from '../voice/draft.js';
-import { Icon } from './Icons.jsx';
 
 // A release this soon after the mic went live keeps recording (tap Done).
 const MIN_HOLD_MS = 700;
 const MAX_MS = 60000;
+const RING = 168;
 
 function pickMime() {
   if (typeof MediaRecorder === 'undefined') return null;
@@ -139,18 +139,16 @@ export function VoiceRecorder({ released, onClose }) {
   return createPortal(
     <div className="voice-layer" role="dialog" aria-modal="true" aria-label="Voice entry">
       <div className="voice-backdrop" />
-      <VoiceBeam
-        className="voice-panel"
-        type="mobile"
-        theme="auto"
-        stream={phase === 'listening' ? mic.stream : null}
-        processing={phase === 'thinking'}
-        active={phase === 'listening' || phase === 'thinking' || phase === 'starting'}
-      >
+      <div className="voice-panel">
         <div className="voice-panel-body">
-          <span className={`voice-mark${phase === 'listening' ? ' voice-mark-live' : ''}`}>
-            <Icon name="mic" />
-          </span>
+          <VoiceRing
+            className="voice-ring"
+            size={RING}
+            theme="auto"
+            state={phase === 'listening' ? 'listening' : phase === 'thinking' ? 'processing' : 'idle'}
+            stream={phase === 'listening' ? mic.stream : null}
+            aria-hidden="true"
+          />
           <p className="voice-title" aria-live="polite">
             {title}
           </p>
@@ -211,7 +209,7 @@ export function VoiceRecorder({ released, onClose }) {
             )}
           </div>
         </div>
-      </VoiceBeam>
+      </div>
     </div>,
     document.body,
   );
