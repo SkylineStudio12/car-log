@@ -1,6 +1,6 @@
 // The tab bar's + button. Tap: the entry types pop out of the button as
 // liquid droplets (liquid-gooey) on an arc above it; tap one, or × or outside
-// to close. Hold: voice entry (VoiceRecorder) — speak, release, and the
+// to close. Hold: voice entry (VoiceRecorder) — speak, tap Done, and the
 // matching form opens filled in.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -89,8 +89,8 @@ export function PlusButton({ active, onOpenChange }) {
     navigate(path);
   }
 
-  // Voice entry: { released } while the recorder is up.
-  const [voice, setVoice] = useState(null);
+  // Voice entry: the recorder is up.
+  const [voice, setVoice] = useState(false);
 
   function onPointerDown(e) {
     if (e.button !== 0) return;
@@ -109,7 +109,7 @@ export function PlusButton({ active, onOpenChange }) {
     p.timer = setTimeout(() => {
       p.held = true;
       if (navigator.vibrate) navigator.vibrate(10);
-      setVoice({ released: false });
+      setVoice(true);
     }, HOLD_MS);
     press.current = p;
   }
@@ -128,8 +128,7 @@ export function PlusButton({ active, onOpenChange }) {
     press.current = null;
     if (!p || p.cancelled) return;
     clearTimeout(p.timer);
-    if (p.held) setVoice((v) => v && { ...v, released: true });
-    else openMenu();
+    if (!p.held) openMenu();
   }
 
   function onPointerCancel() {
@@ -137,7 +136,6 @@ export function PlusButton({ active, onOpenChange }) {
     press.current = null;
     if (!p) return;
     clearTimeout(p.timer);
-    if (p.held) setVoice((v) => v && { ...v, released: true });
   }
 
   // Keyboard (Enter/Space) gives a click with detail 0: treat it as a tap.
@@ -210,7 +208,7 @@ export function PlusButton({ active, onOpenChange }) {
           </div>,
           document.body,
         )}
-      {voice && <VoiceRecorder released={voice.released} onClose={() => setVoice(null)} />}
+      {voice && <VoiceRecorder onClose={() => setVoice(false)} />}
     </>
   );
 }

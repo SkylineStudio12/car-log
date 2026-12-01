@@ -1,7 +1,6 @@
-// Voice entry, opened by holding the + button. Records while the finger is
-// down (or until Done, when the press was too short, e.g. after the mic
-// permission prompt), then: speech -> text -> draft entry (OpenAI, the
-// user's own key) -> the matching new-entry form, filled in for review.
+// Voice entry, opened by holding the + button. Records until Done (60 s at
+// most), then: speech -> text -> draft entry (OpenAI, the user's own key) ->
+// the matching new-entry form, filled in for review.
 // A ring of light (voice-ring) bends with the voice while listening and
 // circles while GPT works.
 import { useEffect, useRef, useState } from 'react';
@@ -15,8 +14,6 @@ import { toInputDateTime } from '../domain/format.js';
 import { getApiKey, transcribe, parseEntry } from '../voice/openai.js';
 import { setDraft } from '../voice/draft.js';
 
-// A release this soon after the mic went live keeps recording (tap Done).
-const MIN_HOLD_MS = 700;
 const MAX_MS = 60000;
 const RING = 168;
 
@@ -26,7 +23,7 @@ function pickMime() {
   return types.find((t) => MediaRecorder.isTypeSupported?.(t)) || '';
 }
 
-export function VoiceRecorder({ released, onClose }) {
+export function VoiceRecorder({ onClose }) {
   const { entries } = useData();
   const [vehicle] = useActiveVehicle();
   // Browser voice processing on: cleaner speech for the transcription.
@@ -37,7 +34,6 @@ export function VoiceRecorder({ released, onClose }) {
   const [message, setMessage] = useState('');
   const [heard, setHeard] = useState('');
   const rec = useRef(null);
-  const liveSince = useRef(0);
   const cancelled = useRef(false);
 
   async function begin() {
@@ -58,7 +54,6 @@ export function VoiceRecorder({ released, onClose }) {
     r.onstop = () => finish(new Blob(chunks, { type: r.mimeType || mime || 'audio/webm' }));
     r.start();
     rec.current = r;
-    liveSince.current = Date.now();
     setPhase('listening');
   }
 
@@ -116,10 +111,6 @@ export function VoiceRecorder({ released, onClose }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Released after speaking: that's the end of the note.
-  useEffect(() => {
-    if (released && phase === 'listening' && Date.now() - liveSince.current >= MIN_HOLD_MS) stop();
-  }, [released, phase]);
 
   useEffect(() => {
     if (phase !== 'listening') return undefined;
@@ -129,7 +120,7 @@ export function VoiceRecorder({ released, onClose }) {
 
   const title = {
     starting: 'Starting the microphone…',
-    listening: released ? 'Listening… tap Done when finished' : 'Listening… release when done',
+    listening: 'Listening… tap Done when finished',
     thinking: 'Filling in your entry…',
     error: 'That didn’t work',
     nokey: 'Voice entry needs an OpenAI key',
