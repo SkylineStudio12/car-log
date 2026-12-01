@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PARALLAX_MAX } from '../parallax.js';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -167,7 +168,6 @@ function StatCard({ icon, label, unit, children }) {
 
 // Parallax: writes the page scroll (in px, unitless, capped once the hero is off screen)
 // to --scroll on the hero; CSS moves the photo and title slower than the page.
-const PARALLAX_MAX = 600;
 
 function useParallax() {
   const ref = useRef(null);

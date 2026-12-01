@@ -1222,14 +1222,14 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 /* Where the browser can tie an animation to the page scroll (Safari 26+),
    the parallax runs there instead: it moves in step with the scroll on the
    compositor, so it doesn't lag or shake. Same distances as above over the
-   first 600 px (photo 0.4x, title 0.6x, title gone by 220 px). Home.jsx
+   first 600 px, or the page's whole scroll if shorter (src/parallax.js): photo 0.4x, title 0.6x, title gone by 36.7%. Home.jsx
    then skips its scroll listener. */
 @supports (animation-timeline: scroll()) {
   .vehicle-hero-photo img {
     transform: none;
     animation: hero-photo-parallax linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 600px;
+    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
   }
 
   .hero-title {
@@ -1237,13 +1237,13 @@ input[type='datetime-local']::-webkit-date-and-time-value {
     opacity: 1;
     animation: hero-title-parallax linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 600px;
+    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
   }
 }
 
 @keyframes hero-photo-parallax {
   to {
-    transform: translate3d(0, 240px, 0);
+    transform: translate3d(0, calc(var(--parallax-range, 600) * var(--parallax-photo) * 1px), 0);
   }
 }
 
@@ -1253,7 +1253,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 360px, 0);
+    transform: translate3d(0, calc(var(--parallax-range, 600) * var(--parallax-title) * 1px), 0);
   }
 }
 
@@ -1721,8 +1721,8 @@ img.themed-dark {
 
 .tabbar .tab-plus-open,
 .tabbar .tab-plus-open[aria-current='page'] {
-  background: var(--color-surface);
-  color: var(--color-text);
+  background: var(--tabbar-btn);
+  color: var(--color-on-dark);
 }
 
 .tabbar .tab-plus-open svg {
@@ -1745,46 +1745,69 @@ img.themed-dark {
   background: var(--color-overlay);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  animation: fade-in var(--duration-fast) ease;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
+}
+
+.radial-open .radial-backdrop {
+  opacity: 1;
+}
+
+/* liquid-gooey group: sized and placed from PlusMenu.jsx. */
+.radial-liquid {
+  position: fixed !important;
+  pointer-events: none;
+}
+
+.radial-slot {
+  position: absolute;
+}
+
+.radial-hub,
+.radial-item {
+  display: flex;
+  width: var(--tab-btn, 56px);
+  height: var(--tab-btn, 56px);
+  border-radius: var(--radius-pill);
 }
 
 .radial-item {
-  position: fixed;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  transform: translate(-50%, -50%) translate(var(--dx), var(--dy));
-  animation: radial-in 0.24s var(--ease-sheet) var(--delay) both;
-  -webkit-touch-callout: none;
-  user-select: none;
-}
-
-.radial-circle {
-  width: var(--radial-item-size);
-  height: var(--radial-item-size);
-  border-radius: var(--radius-pill);
-  display: flex;
+  position: relative;
   align-items: center;
   justify-content: center;
-  background: var(--color-surface);
-  color: var(--color-text);
-  box-shadow: var(--tabbar-shadow);
+  padding: 0;
+  border: 0;
+  background: var(--tabbar-btn);
+  box-shadow: inset 0 0 0 var(--border-width) var(--tabbar-btn-ring);
+  color: var(--color-on-dark);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-touch-callout: none;
+  user-select: none;
   transition:
-    transform var(--duration-fast),
-    background var(--duration-fast);
+    background var(--duration-fast),
+    color var(--duration-fast);
 }
 
-.radial-circle svg {
+.radial:not(.radial-open) .radial-item {
+  pointer-events: none;
+}
+
+.radial-item svg {
   width: var(--glyph-size);
   height: var(--glyph-size);
+  transition: opacity var(--duration-fast) ease;
 }
 
-.radial-item-hover .radial-circle,
-.radial-item:active .radial-circle {
+/* Icons show once the droplets are out and hide as they fall back in. */
+.radial:not(.radial-open) .radial-item svg {
+  opacity: 0;
+}
+
+.radial-item-hover,
+.radial-item:active {
   background: var(--color-accent);
   color: var(--color-accent-text);
-  transform: scale(1.12);
 }
 
 .radial-label {
@@ -1797,19 +1820,19 @@ img.themed-dark {
   font-weight: var(--font-weight-medium);
   color: var(--color-on-dark);
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--duration-fast) ease;
 }
 
-@keyframes radial-in {
-  from {
-    transform: translate(-50%, -50%) scale(0.3);
-    opacity: 0;
-  }
+.radial-open .radial-label {
+  opacity: 1;
+  transition-delay: 0.12s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .radial-item,
-  .radial-backdrop {
-    animation: none;
+  .radial-backdrop,
+  .radial-label {
+    transition: none;
   }
 }
 
@@ -2010,13 +2033,13 @@ img.themed-dark {
   .entry-hero-photo {
     animation: hero-photo-parallax linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 600px;
+    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
   }
 
   .entry-hero-text {
     animation: hero-title-parallax linear both;
     animation-timeline: scroll(root block);
-    animation-range: 0 600px;
+    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
   }
 }
 

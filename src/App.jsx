@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { watchParallaxRange } from './parallax.js';
 import { useRoute } from './router.js';
 import { registerServiceWorker } from './sw-register.js';
 import { DataProvider, useData } from './store.jsx';
@@ -38,6 +39,8 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
+
+  useEffect(() => watchParallaxRange(), []);
 
   return (
     <DataProvider>
