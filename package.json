@@ -18,7 +18,7 @@
     "liquid-gooey": "0.2.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "voice-glow": "0.5.0"
+    "voice-ring": "0.2.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

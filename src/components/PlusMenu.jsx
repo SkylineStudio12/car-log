@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 import { Icon } from './Icons.jsx';
 import { navigate } from '../router.js';
 import { Liquid } from 'liquid-gooey';
-import { getAudioContext } from 'voice-glow';
+import { getAudioContext } from 'voice-ring';
 import { VoiceRecorder } from './VoiceRecorder.jsx';
 
 // How long a press must last to count as a hold. Ordinary taps last about
