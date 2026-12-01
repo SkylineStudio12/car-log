@@ -68,6 +68,23 @@ const dom = new JSDOM(html, {
 });
 const { window } = dom;
 window.scrollTo = () => {};
+// Browser APIs every supported browser has but jsdom lacks (used by the
+// liquid-gooey tab bar).
+window.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+window.matchMedia = (query) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addEventListener() {},
+  removeEventListener() {},
+  addListener() {},
+  removeListener() {},
+  dispatchEvent: () => false,
+});
 for (const k of IDB_GLOBALS) window[k] = fakeIDB[k];
 for (const m of html.matchAll(/<script src="([^"]+)"><\/script>/g)) {
   window.eval(readFileSync(join(DIST, m[1]), 'utf8'));
