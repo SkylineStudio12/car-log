@@ -9,7 +9,8 @@ import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { THEMES, getTheme, setTheme, getMelted, setMelted } from '../theme.js';
-import { Toggle } from '../components/Fields.jsx';
+import { Field, Toggle } from '../components/Fields.jsx';
+import { getApiKey, setApiKey } from '../voice/openai.js';
 import { DistortionWave } from 'distortion-waves';
 
 // Wave colour for a restored backup: the app's accent.
@@ -147,6 +148,9 @@ export function Settings() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
       </section>
 
+      <h2 className="section-title">Voice entry</h2>
+      <VoiceKeyCard />
+
       <h2 className="section-title">Appearance</h2>
       <section className="card">
         <div className="segmented" role="group" aria-label="Appearance">
@@ -215,6 +219,59 @@ export function Settings() {
         </Dialog>
       )}
     </main>
+  );
+}
+
+/** OpenAI key for voice entry: kept on this device only, never in a backup. */
+function VoiceKeyCard() {
+  const [saved, setSaved] = useState(() => !!getApiKey());
+  const [value, setValue] = useState('');
+  function save(e) {
+    e.preventDefault();
+    if (!value.trim()) return;
+    setApiKey(value);
+    setValue('');
+    setSaved(true);
+  }
+  return (
+    <section className="card">
+      <p className="muted small">
+        Hold + and say the entry, in Romanian. Your OpenAI API key turns it into text and fills in the form for you
+        to check. The recording and its text go to OpenAI.
+      </p>
+      {saved ? (
+        <div className="voice-key-row">
+          <span>API key saved on this device</span>
+          <button
+            type="button"
+            className="btn btn-small btn-danger"
+            onClick={() => {
+              setApiKey('');
+              setSaved(false);
+            }}
+          >
+            Remove
+          </button>
+        </div>
+      ) : (
+        <form className="form" onSubmit={save}>
+          <Field label="OpenAI API key" hint="Stays on this device. Not included in backups.">
+            <input
+              type="password"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              placeholder="sk-…"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </Field>
+          <button type="submit" className="btn btn-primary btn-block" disabled={!value.trim()}>
+            Save key
+          </button>
+        </form>
+      )}
+    </section>
   );
 }
 

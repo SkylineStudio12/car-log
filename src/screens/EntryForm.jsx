@@ -25,6 +25,7 @@ import {
 import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
 import { fillThird, touch, recentStations, recentPlaces, lastUnitPrice, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
+import { takeDraft, applyDraft } from '../voice/draft.js';
 import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -153,10 +154,17 @@ function EntryForm({ type, vehicleId, original }) {
   const data = useData();
   const vehicle = data.vehicles.find((v) => v.id === vehicleId);
   const own = useMemo(() => data.entries.filter((e) => e.vehicleId === vehicleId), [data.entries, vehicleId]);
-  const [f, setF] = useState(() => toForm(type, original, currentOdometer(vehicle, own)));
-  // For an existing refuel, liters and price count as the known pair, so
-  // correcting the total recomputes the price per liter.
-  const [order, setOrder] = useState(() => (original?.liters != null ? ['liters', 'unitPrice'] : []));
+  // A new entry opened by voice entry starts from the spoken draft.
+  const [init] = useState(() => {
+    const form = toForm(type, original, currentOdometer(vehicle, own));
+    const voice = original ? null : takeDraft(type);
+    if (voice) return { voice, ...applyDraft(form, voice.draft) };
+    // For an existing refuel, liters and price count as the known pair, so
+    // correcting the total recomputes the price per liter.
+    return { voice: null, form, order: original?.liters != null ? ['liters', 'unitPrice'] : [] };
+  });
+  const [f, setF] = useState(init.form);
+  const [order, setOrder] = useState(init.order);
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [more, setMore] = useState(() => !!(original && (original.odometerEstimated || original.missedPrevious)));
@@ -200,6 +208,16 @@ function EntryForm({ type, vehicleId, original }) {
     odoValue != null && prevOdo != null && odoValue < prevOdo
       ? `Lower than the last known odometer (${formatKm(prevOdo)}).`
       : null;
+
+  const voiceBanner = init.voice && (
+    <div className="banner voice-banner">
+      <Icon name="mic" />
+      <span>
+        Filled in from your voice note. Check it and save.
+        <span className="voice-banner-heard">“{init.voice.transcript}”</span>
+      </span>
+    </div>
+  );
 
   async function save(e) {
     e.preventDefault();
@@ -284,6 +302,7 @@ function EntryForm({ type, vehicleId, original }) {
           art={HERO_ART[artType]}
         />
         <form className="form" onSubmit={save} noValidate>
+          {voiceBanner}
           <section className="card entry-card">
             <OdometerRow value={f.odometer} onChange={set('odometer')} />
             {(errors.odometer || odoWarning) && (
@@ -397,6 +416,7 @@ function EntryForm({ type, vehicleId, original }) {
           art={HERO_ART.refuel}
         />
         <form className="form" onSubmit={save} noValidate>
+          {voiceBanner}
           <section className="card entry-card">
             <OdometerRow value={f.odometer} onChange={set('odometer')} />
             {(errors.odometer || odoWarning) && (
@@ -606,6 +626,7 @@ function EntryForm({ type, vehicleId, original }) {
         art={HERO_ART[type]}
       />
       <form className="form" onSubmit={save} noValidate>
+          {voiceBanner}
         <section className="card entry-card">
           {isNote ? noteBlock : odoBlock}
           <DateRowInput value={f.date} onChange={set('date')} />
