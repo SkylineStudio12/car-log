@@ -121,8 +121,8 @@
 }
 
 /* ---------- Tab bar (three melted circles) ----------
-   --tab-btn, --tab-gap and --tab-bleed come from TabBar.jsx, which also
-   draws the blob (.tabbar-goo) behind the buttons from the same numbers. */
+   --tab-btn, --tab-gap and --tab-bleed come from TabBar.jsx. The liquid
+   behind the buttons is drawn by liquid-gooey ([data-gooey-svg]). */
 .tabbar {
   position: fixed;
   left: 0;
@@ -131,22 +131,18 @@
   z-index: 10;
   width: fit-content;
   margin: 0 auto;
+  transition: transform var(--duration-tabbar) var(--ease-sheet);
+}
+
+.tabbar-liquid {
   display: flex;
   justify-content: center;
   gap: var(--tab-gap);
   align-items: center;
-  transition: transform var(--duration-tabbar) var(--ease-sheet);
 }
 
-.tabbar-goo {
-  position: absolute;
-  left: calc(var(--tab-bleed) * -1);
-  top: calc(var(--tab-bleed) * -1);
-  z-index: -1;
-  fill: var(--tabbar-goo);
+.tabbar-liquid [data-gooey-svg] {
   opacity: var(--tabbar-goo-opacity);
-  filter: drop-shadow(var(--tabbar-goo-shadow));
-  pointer-events: none;
 }
 
 .tabbar a,
@@ -167,7 +163,8 @@
 
 /* Dim inactive icons with opacity (as Bike Log does) so overlapping strokes
    don't get denser. */
-.tabbar svg:not(.tabbar-goo) {
+.tabbar a svg,
+.tabbar .tab-plus svg {
   width: var(--tab-icon-size);
   height: var(--tab-icon-size);
   opacity: 0.7;
@@ -208,8 +205,11 @@
 
 /* Classic bar (Settings > Melted tab bar off): no blob; the buttons sit in
    one dark frosted pill, inactive ones transparent, + a little larger. */
-:root[data-tabbar='separate'] .tabbar {
+:root[data-tabbar='separate'] .tabbar-liquid {
   gap: var(--tabbar-classic-gap);
+}
+
+:root[data-tabbar='separate'] .tabbar {
   padding: var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--tabbar-bg);
@@ -218,7 +218,7 @@
   box-shadow: var(--tabbar-shadow);
 }
 
-:root[data-tabbar='separate'] .tabbar-goo {
+:root[data-tabbar='separate'] .tabbar [data-gooey-svg] {
   display: none;
 }
 
