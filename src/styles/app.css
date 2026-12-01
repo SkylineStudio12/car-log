@@ -1884,19 +1884,6 @@ img.themed-dark {
   color: var(--color-accent-text);
 }
 
-.radial-label {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-bottom: var(--space-1);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-on-dark);
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity var(--duration-fast) ease;
-}
 
 /* Refuel, the common one, in the accent. */
 .radial-item-main {
@@ -1905,14 +1892,9 @@ img.themed-dark {
   box-shadow: none;
 }
 
-.radial-open .radial-label {
-  opacity: 1;
-  transition-delay: 0.12s;
-}
 
 @media (prefers-reduced-motion: reduce) {
-  .radial-backdrop,
-  .radial-label {
+  .radial-backdrop {
     transition: none;
   }
 }

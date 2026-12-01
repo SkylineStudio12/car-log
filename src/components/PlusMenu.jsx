@@ -17,7 +17,7 @@ export const HOLD_MS = 350;
 const MOVE_CANCEL = 10;
 // Items sit on an arc this far from the button centre, close enough to
 // stretch a liquid neck as they leave it, far enough to part at rest.
-const RADIUS = 84;
+const RADIUS = 90;
 const ITEM = 56;
 // The liquid group's box: wide and tall enough for the whole arc, with the
 // button centre at HUB_X, HUB_Y inside it.
@@ -36,17 +36,14 @@ const ITEMS = [
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
 ];
 
-// Around the button: left, above, right. Home and Stats are tucked behind
-// the + while the menu is open (TabBar), so the sides are free.
-const ANGLES = [180, 90, 0];
-const RADIUS_X = RADIUS;
-function arcOffsets(n) {
-  return ANGLES.slice(0, n).map((deg) => {
-    const rad = (deg * Math.PI) / 180;
-    return { x: Math.round(Math.cos(rad) * RADIUS_X), y: Math.round(-Math.sin(rad) * RADIUS) };
-  });
-}
-const OFFSETS = arcOffsets(ITEMS.length);
+// Around the button like the reference: upper left, above, upper right.
+// Home and Stats are tucked behind the + while the menu is open (TabBar).
+const SPOTS = [
+  { x: -76, y: -48 },
+  { x: 0, y: -90 },
+  { x: 76, y: -48 },
+];
+const OFFSETS = SPOTS.slice(0, ITEMS.length);
 
 export function PlusButton({ active, onOpenChange }) {
   const [open, setOpen] = useState(false);
@@ -201,11 +198,11 @@ export function PlusButton({ active, onOpenChange }) {
                     role="menuitem"
                     tabIndex={expanded ? 0 : -1}
                     data-radial={item.key}
+                    aria-label={item.label}
                     className={`radial-item${item.key === 'refuel' ? ' radial-item-main' : ''}`}
                     onClick={() => go(item.path)}
                   >
                     <Icon name={item.icon} />
-                    <span className="radial-label">{item.label}</span>
                   </button>
                 </Liquid.Item>
               ))}
