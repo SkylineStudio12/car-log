@@ -57,7 +57,6 @@
   --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
   --tabbar-goo: #1b1e1b;
   --tabbar-goo-opacity: 1;
-  --tabbar-goo-shadow: 0 10px 18px rgba(15, 17, 15, 0.28);
   --tabbar-btn: rgba(255, 255, 255, 0.06);
   --tabbar-btn-ring: rgba(255, 255, 255, 0.05);
   --tab-plus-bg: rgba(255, 255, 255, 0.14);
@@ -224,7 +223,6 @@
     --color-forecast-edge: rgba(239, 255, 59, 0.7);
     --tabbar-goo: #313531;
     --tabbar-bg: rgba(30, 33, 30, 0.92);
-    --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
   }
 }
 
@@ -269,5 +267,4 @@
   --color-forecast-edge: rgba(239, 255, 59, 0.7);
   --tabbar-goo: #313531;
   --tabbar-bg: rgba(30, 33, 30, 0.92);
-  --tabbar-goo-shadow: 0 10px 18px rgba(0, 0, 0, 0.5);
 }
