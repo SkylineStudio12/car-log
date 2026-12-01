@@ -1,12 +1,14 @@
-// The tab bar's + button. Tap: new refuel. Hold: the other entry types pop
-// out of the button as liquid droplets (liquid-gooey) on an arc above it;
-// slide onto an item and release, or release first and tap an item. Tap ×
-// or outside to close.
+// The tab bar's + button. Tap: the entry types pop out of the button as
+// liquid droplets (liquid-gooey) on an arc above it; tap one, or × or outside
+// to close. Hold: voice entry (VoiceRecorder) — speak, release, and the
+// matching form opens filled in.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from './Icons.jsx';
 import { navigate } from '../router.js';
 import { Liquid } from 'liquid-gooey';
+import { getAudioContext } from 'voice-glow';
+import { VoiceRecorder } from './VoiceRecorder.jsx';
 
 // How long a press must last to count as a hold. Ordinary taps last about
 // 100-150 ms; iOS uses ~500 ms for its own long-press.
@@ -15,7 +17,7 @@ export const HOLD_MS = 350;
 const MOVE_CANCEL = 10;
 // Items sit on an arc this far from the button centre, close enough to
 // stretch a liquid neck as they leave it, far enough to part at rest.
-const RADIUS = 104;
+const RADIUS = 118;
 const ITEM = 56;
 // The liquid group's box: wide and tall enough for the whole arc, with the
 // button centre at HUB_X, HUB_Y inside it.
@@ -26,21 +28,23 @@ const HUB_Y = BOX_H - ITEM / 2 - 8;
 // How long the droplets take to fall back in before the menu unmounts.
 const CLOSE_MS = 320;
 
+// Left to right; refuel, the common one, at the top.
 const ITEMS = [
   { key: 'cost', label: 'Cost', icon: 'expense', path: '/entry/new/cost' },
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
+  { key: 'refuel', label: 'Refuel', icon: 'refuel', path: '/entry/new/refuel' },
   { key: 'note', label: 'Note', icon: 'note', path: '/entry/new/note' },
   { key: 'reminder', label: 'Reminder', icon: 'reminders', path: '/reminder/new' },
 ];
 
-// Evenly on an arc above the button, from left to right.
+// On an arc above the button, from left to right. The arc is a little
+// narrower than it is tall so the end labels stay on screen.
+const ANGLES = [164, 130, 90, 50, 16];
+const RADIUS_X = 104;
 function arcOffsets(n) {
-  const from = 155;
-  const to = 25;
-  return Array.from({ length: n }, (_, i) => {
-    const deg = from - ((from - to) * i) / (n - 1);
+  return ANGLES.slice(0, n).map((deg) => {
     const rad = (deg * Math.PI) / 180;
-    return { x: Math.round(Math.cos(rad) * RADIUS), y: Math.round(-Math.sin(rad) * RADIUS) };
+    return { x: Math.round(Math.cos(rad) * RADIUS_X), y: Math.round(-Math.sin(rad) * RADIUS) };
   });
 }
 const OFFSETS = arcOffsets(ITEMS.length);
@@ -50,7 +54,6 @@ export function PlusButton({ active, onOpenChange }) {
   // Mounted while open and while the droplets fall back in after closing.
   const [shown, setShown] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [hover, setHover] = useState(null);
   const [center, setCenter] = useState(null);
   const btn = useRef(null);
   const press = useRef(null); // { x, y, timer, opened, cancelled }
@@ -83,13 +86,15 @@ export function PlusButton({ active, onOpenChange }) {
 
   function close() {
     setOpen(false);
-    setHover(null);
   }
 
   function go(path) {
     close();
     navigate(path);
   }
+
+  // Voice entry: { released } while the recorder is up.
+  const [voice, setVoice] = useState(null);
 
   function onPointerDown(e) {
     if (e.button !== 0) return;
@@ -99,28 +104,27 @@ export function PlusButton({ active, onOpenChange }) {
       close();
       return;
     }
+    // Safari starts audio only inside a user gesture: wake the shared audio
+    // context now, in case this press becomes a hold that opens the mic.
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
     e.currentTarget.setPointerCapture(e.pointerId);
-    const p = { x: e.clientX, y: e.clientY, opened: false, cancelled: false };
+    const p = { x: e.clientX, y: e.clientY, held: false, cancelled: false };
     p.timer = setTimeout(() => {
-      p.opened = true;
-      openMenu();
+      p.held = true;
+      if (navigator.vibrate) navigator.vibrate(10);
+      setVoice({ released: false });
     }, HOLD_MS);
     press.current = p;
   }
 
   function onPointerMove(e) {
     const p = press.current;
-    if (!p || p.cancelled) return;
-    if (!p.opened) {
-      if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_CANCEL) {
-        clearTimeout(p.timer);
-        p.cancelled = true;
-      }
-      return;
+    if (!p || p.cancelled || p.held) return;
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > MOVE_CANCEL) {
+      clearTimeout(p.timer);
+      p.cancelled = true;
     }
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const item = el && el.closest('[data-radial]');
-    setHover(item ? item.dataset.radial : null);
   }
 
   function onPointerUp() {
@@ -128,24 +132,21 @@ export function PlusButton({ active, onOpenChange }) {
     press.current = null;
     if (!p || p.cancelled) return;
     clearTimeout(p.timer);
-    if (!p.opened) {
-      navigate('/entry/new/refuel');
-      return;
-    }
-    // Released over an item: take it. Otherwise the menu stays open for a tap.
-    const item = ITEMS.find((i) => i.key === hover);
-    if (item) go(item.path);
+    if (p.held) setVoice((v) => v && { ...v, released: true });
+    else openMenu();
   }
 
   function onPointerCancel() {
     const p = press.current;
     press.current = null;
-    if (p) clearTimeout(p.timer);
+    if (!p) return;
+    clearTimeout(p.timer);
+    if (p.held) setVoice((v) => v && { ...v, released: true });
   }
 
   // Keyboard (Enter/Space) gives a click with detail 0: treat it as a tap.
   function onClick(e) {
-    if (e.detail === 0 && !open) navigate('/entry/new/refuel');
+    if (e.detail === 0 && !open) openMenu();
   }
 
   return (
@@ -155,7 +156,7 @@ export function PlusButton({ active, onOpenChange }) {
         type="button"
         className={`tab-plus${open ? ' tab-plus-open' : ''}`}
         aria-current={active ? 'page' : undefined}
-        aria-label={open ? 'Close menu' : 'Add refuel (hold for more)'}
+        aria-label={open ? 'Close menu' : 'Add entry (hold to speak)'}
         aria-expanded={open}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -175,7 +176,7 @@ export function PlusButton({ active, onOpenChange }) {
             <div className="radial-backdrop" onPointerDown={close} />
             <Liquid
               className="radial-liquid"
-              blur={10}
+              blur={7}
               contrast={40}
               fill="var(--tabbar-goo)"
               shadow="0 10px 18px rgba(15, 17, 15, 0.3)"
@@ -200,7 +201,9 @@ export function PlusButton({ active, onOpenChange }) {
                     role="menuitem"
                     tabIndex={expanded ? 0 : -1}
                     data-radial={item.key}
-                    className={`radial-item${hover === item.key ? ' radial-item-hover' : ''}`}
+                    className={`radial-item${
+                      i === 0 ? ' radial-item-left' : i === ITEMS.length - 1 ? ' radial-item-right' : ''
+                    }${item.key === 'refuel' ? ' radial-item-main' : ''}`}
                     onClick={() => go(item.path)}
                   >
                     <Icon name={item.icon} />
@@ -212,6 +215,7 @@ export function PlusButton({ active, onOpenChange }) {
           </div>,
           document.body,
         )}
+      {voice && <VoiceRecorder released={voice.released} onClose={() => setVoice(null)} />}
     </>
   );
 }

@@ -60,3 +60,10 @@ Current `schemaVersion`: 1.
 ## Computed values
 - Consumption: full-to-full. Sum liters of all refuels after a full fill up to and including the next full fill, divide by km between the two full fills. Partial fills are included in the liters, never used as boundaries. A `missedPrevious` refuel breaks the chain. A refuel with unknown liters after the last full fill is ignored for consumption.
 - Cost per km: (purchase − sale + all entry amounts in RON) / (sale or current odometer − purchase odometer).
+
+## Device-only settings (not in the database or backups)
+
+Kept in `localStorage` on the device; never exported:
+
+- `car-log:theme`, `car-log:tabbar-melted`: appearance.
+- `car-log:openai-key`: the user's own OpenAI API key for voice entry (hold +). Sent only to api.openai.com. A voice entry creates no new fields: the spoken note fills a normal new-entry form, which the user reviews and saves (`source: app`).

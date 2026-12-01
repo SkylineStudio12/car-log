@@ -1854,7 +1854,6 @@ img.themed-dark {
   opacity: 0;
 }
 
-.radial-item-hover,
 .radial-item:active {
   background: var(--color-accent);
   color: var(--color-accent-text);
@@ -1874,6 +1873,32 @@ img.themed-dark {
   transition: opacity var(--duration-fast) ease;
 }
 
+/* The two ends of the arc label outwards, clear of their neighbours. */
+.radial-item-left .radial-label,
+.radial-item-right .radial-label {
+  bottom: auto;
+  top: 50%;
+  margin: 0;
+}
+
+.radial-item-left .radial-label {
+  left: auto;
+  right: 100%;
+  transform: translate(calc(var(--space-2) * -1), -50%);
+}
+
+.radial-item-right .radial-label {
+  left: 100%;
+  transform: translate(var(--space-2), -50%);
+}
+
+/* Refuel, the common one, in the accent. */
+.radial-item-main {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: none;
+}
+
 .radial-open .radial-label {
   opacity: 1;
   transition-delay: 0.12s;
@@ -1884,6 +1909,113 @@ img.themed-dark {
   .radial-label {
     transition: none;
   }
+}
+
+/* ---------- Voice entry (hold +) ----------
+   The panel sits at the bottom of the screen; voice-glow draws the glow
+   along its edge. */
+.voice-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.voice-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: fade-in var(--duration-fast) ease;
+}
+
+.voice-panel {
+  position: relative;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  animation: sheet-in var(--duration-sheet) var(--ease-sheet);
+}
+
+.voice-panel-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  min-height: 300px;
+  padding: var(--space-6) var(--card-pad-x) calc(var(--space-6) + env(safe-area-inset-bottom));
+  border-radius: inherit;
+  background: var(--color-bg);
+}
+
+.voice-panel-body p {
+  margin: 0;
+}
+
+.voice-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.voice-mark-live {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.voice-mark svg {
+  width: 28px;
+  height: 28px;
+}
+
+.voice-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-input);
+  font-weight: var(--font-weight-medium);
+}
+
+.voice-heard {
+  font-style: italic;
+}
+
+.voice-actions {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.voice-banner {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.voice-banner svg {
+  flex: none;
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+}
+
+.voice-banner-heard {
+  display: block;
+  margin-top: var(--space-1);
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.voice-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 /* ---------- Forecast band ---------- */
