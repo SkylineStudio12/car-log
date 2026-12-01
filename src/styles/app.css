@@ -839,6 +839,56 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   animation: sheet-in var(--duration-sheet) var(--ease-sheet);
 }
 
+/* Import sheet: distortion-waves carries the confirmation into the receipt.
+   The wave element is the sheet; each view brings the sheet's padding and an
+   opaque background, as the library needs. */
+.dialog-wave {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dialog-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-height: 90vh;
+  overflow: auto;
+  background: var(--color-bg);
+  padding: var(--space-5) var(--card-pad-x) calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.import-done {
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.import-done .dialog-actions {
+  align-self: stretch;
+  margin-top: auto;
+}
+
+.import-done-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.import-done-mark svg {
+  width: 30px;
+  height: 30px;
+}
+
+.import-done p {
+  margin: 0;
+}
+
 .dialog .screen-title {
   font-size: var(--font-size-xl);
 }
