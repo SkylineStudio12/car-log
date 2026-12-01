@@ -10,6 +10,10 @@ import { Avatar } from '../components/Avatar.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { THEMES, getTheme, setTheme, getMelted, setMelted } from '../theme.js';
 import { Toggle } from '../components/Fields.jsx';
+import { DistortionWave } from 'distortion-waves';
+
+// Wave colour for a restored backup: the app's accent.
+const WAVE_COLOR = '#efff3b';
 
 const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
 import { resizePhoto, AVATAR_MAX } from '../photo.js';
@@ -18,8 +22,10 @@ export function Settings() {
   const data = useData();
   const { settings, vehicles, entries, reminders } = data;
   const [message, setMessage] = useState(null);
-  const [pending, setPending] = useState(null); // { summary, warnings, data } | { errors }
+  const [pending, setPending] = useState(null); // { summary, warnings, data, current } | { errors }
+  const [restored, setRestored] = useState(false);
   const fileRef = useRef(null);
+  const importBtn = useRef(null);
 
   const [theme, setThemeState] = useState(getTheme);
   const [melted, setMeltedState] = useState(getMelted);
@@ -58,14 +64,33 @@ export function Settings() {
     }
     const v = validateBackup(raw);
     if (!v.ok) setPending({ errors: v.errors });
-    else setPending({ summary: summarize(v.data), warnings: v.warnings, data: v.data, fileName: file.name });
+    else
+      setPending({
+        summary: summarize(v.data),
+        warnings: v.warnings,
+        data: v.data,
+        fileName: file.name,
+        // Frozen, so the warning doesn't change under the wave once the data is replaced.
+        current: { vehicles: vehicles.length, entries: entries.length },
+      });
   }
 
+  // Import, then a wave from the Import button turns the sheet into a receipt.
+  const importing = useRef(false);
   async function confirmImport() {
+    // Ignore a second tap while the data is written or the wave runs.
+    if (importing.current) return;
+    importing.current = true;
     await data.replaceAll(pending.data);
+    setRestored(true);
+  }
+
+  function closeImport() {
+    const done = restored;
     setPending(null);
-    setMessage('Datele au fost importate.');
-    location.hash = '#/';
+    setRestored(false);
+    importing.current = false;
+    if (done) location.hash = '#/';
   }
 
   return (
@@ -158,22 +183,65 @@ export function Settings() {
       )}
 
       {pending && pending.summary && (
-        <Dialog title="Confirm import" onClose={() => setPending(null)}>
-          <ImportSummary summary={pending.summary} warnings={pending.warnings} fileName={pending.fileName} />
-          <div className="banner banner-warning">
-            All current data ({vehicles.length} vehicles, {entries.length} entries) will be deleted and replaced.
-          </div>
-          <div className="btn-row dialog-actions">
-            <button type="button" className="btn" onClick={() => setPending(null)}>
-              Cancel
-            </button>
-            <button type="button" className="btn btn-primary" onClick={confirmImport}>
-              Import
-            </button>
-          </div>
+        <Dialog bare title="Confirm import" onClose={closeImport}>
+          <DistortionWave
+            className="dialog dialog-wave"
+            role="dialog"
+            aria-modal="true"
+            aria-label={restored ? 'Backup restored' : 'Confirm import'}
+            revealed={restored}
+            source={importBtn}
+            type="vertical"
+            palette={WAVE_COLOR}
+            revealedContent={<ImportDone summary={pending.summary} onDone={closeImport} />}
+          >
+            <div className="dialog-view">
+              <h2 className="screen-title">Confirm import</h2>
+              <ImportSummary summary={pending.summary} warnings={pending.warnings} fileName={pending.fileName} />
+              <div className="banner banner-warning">
+                All current data ({pending.current.vehicles} vehicles, {pending.current.entries} entries) will be
+                deleted and replaced.
+              </div>
+              <div className="btn-row dialog-actions">
+                <button type="button" className="btn" onClick={closeImport}>
+                  Cancel
+                </button>
+                <button ref={importBtn} type="button" className="btn btn-primary" onClick={confirmImport}>
+                  Import
+                </button>
+              </div>
+            </div>
+          </DistortionWave>
         </Dialog>
       )}
     </main>
+  );
+}
+
+/** What the wave leaves behind: the restored backup at a glance. */
+function ImportDone({ summary, onDone }) {
+  const n = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+  return (
+    <div className="dialog-view import-done">
+      <span className="import-done-mark">
+        <Icon name="check" />
+      </span>
+      <h2 className="screen-title">Backup restored</h2>
+      <p className="muted">
+        {n(summary.vehicles.length, 'vehicle', 'vehicles')} · {n(summary.entries, 'entry', 'entries')} ·{' '}
+        {n(summary.reminders, 'reminder', 'reminders')}
+      </p>
+      {summary.from && (
+        <p className="muted small">
+          {formatDate(summary.from)} – {formatDate(summary.to)}
+        </p>
+      )}
+      <div className="dialog-actions">
+        <button type="button" className="btn btn-primary btn-block" onClick={onDone}>
+          Done
+        </button>
+      </div>
+    </div>
   );
 }
 
