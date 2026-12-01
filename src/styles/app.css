@@ -1873,25 +1873,6 @@ img.themed-dark {
   transition: opacity var(--duration-fast) ease;
 }
 
-/* The two ends of the arc label outwards, clear of their neighbours. */
-.radial-item-left .radial-label,
-.radial-item-right .radial-label {
-  bottom: auto;
-  top: 50%;
-  margin: 0;
-}
-
-.radial-item-left .radial-label {
-  left: auto;
-  right: 100%;
-  transform: translate(calc(var(--space-2) * -1), -50%);
-}
-
-.radial-item-right .radial-label {
-  left: 100%;
-  transform: translate(var(--space-2), -50%);
-}
-
 /* Refuel, the common one, in the accent. */
 .radial-item-main {
   background: var(--color-accent);

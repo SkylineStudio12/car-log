@@ -28,18 +28,17 @@ const HUB_Y = BOX_H - ITEM / 2 - 8;
 // How long the droplets take to fall back in before the menu unmounts.
 const CLOSE_MS = 320;
 
-// Left to right; refuel, the common one, at the top.
+// Left to right; refuel, the common one, at the top. Notes come by voice
+// (hold +) and reminders from the Reminders screen.
 const ITEMS = [
   { key: 'cost', label: 'Cost', icon: 'expense', path: '/entry/new/cost' },
-  { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
   { key: 'refuel', label: 'Refuel', icon: 'refuel', path: '/entry/new/refuel' },
-  { key: 'note', label: 'Note', icon: 'note', path: '/entry/new/note' },
-  { key: 'reminder', label: 'Reminder', icon: 'reminders', path: '/reminder/new' },
+  { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
 ];
 
-// On an arc above the button, from left to right. The arc is a little
-// narrower than it is tall so the end labels stay on screen.
-const ANGLES = [164, 130, 90, 50, 16];
+// On an arc above the button, from left to right; a little narrower than
+// it is tall.
+const ANGLES = [150, 90, 30];
 const RADIUS_X = 104;
 function arcOffsets(n) {
   return ANGLES.slice(0, n).map((deg) => {
@@ -201,9 +200,7 @@ export function PlusButton({ active, onOpenChange }) {
                     role="menuitem"
                     tabIndex={expanded ? 0 : -1}
                     data-radial={item.key}
-                    className={`radial-item${
-                      i === 0 ? ' radial-item-left' : i === ITEMS.length - 1 ? ' radial-item-right' : ''
-                    }${item.key === 'refuel' ? ' radial-item-main' : ''}`}
+                    className={`radial-item${item.key === 'refuel' ? ' radial-item-main' : ''}`}
                     onClick={() => go(item.path)}
                   >
                     <Icon name={item.icon} />
