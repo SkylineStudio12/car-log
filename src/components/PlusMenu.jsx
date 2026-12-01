@@ -17,7 +17,7 @@ export const HOLD_MS = 350;
 const MOVE_CANCEL = 10;
 // Items sit on an arc this far from the button centre, close enough to
 // stretch a liquid neck as they leave it, far enough to part at rest.
-const RADIUS = 118;
+const RADIUS = 84;
 const ITEM = 56;
 // The liquid group's box: wide and tall enough for the whole arc, with the
 // button centre at HUB_X, HUB_Y inside it.
@@ -36,10 +36,10 @@ const ITEMS = [
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
 ];
 
-// On an arc above the button, from left to right; a little narrower than
-// it is tall.
-const ANGLES = [150, 90, 30];
-const RADIUS_X = 104;
+// Around the button: left, above, right. Home and Stats are tucked behind
+// the + while the menu is open (TabBar), so the sides are free.
+const ANGLES = [180, 90, 0];
+const RADIUS_X = RADIUS;
 function arcOffsets(n) {
   return ANGLES.slice(0, n).map((deg) => {
     const rad = (deg * Math.PI) / 180;
@@ -192,7 +192,8 @@ export function PlusButton({ active, onOpenChange }) {
                   style={{ left: HUB_X - ITEM / 2, top: HUB_Y - ITEM / 2 }}
                   x={expanded ? OFFSETS[i].x : 0}
                   y={expanded ? OFFSETS[i].y : 0}
-                  transition="bouncy"
+                  // Springy on the way out; no overshoot past the + on the way back.
+                  transition={expanded ? 'bouncy' : 'smooth'}
                   delay={expanded ? i * 30 : (ITEMS.length - 1 - i) * 20}
                 >
                   <button

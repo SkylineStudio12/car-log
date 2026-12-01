@@ -44,6 +44,7 @@ const BTN = 56;
 const GAP = 2;
 const BLEED = 16; // room below the bar for the goo and its shadow when hidden
 const GOO_BLUR = 12;
+const TUCK = 'smooth';
 const GOO_SHADOW = '0 10px 18px rgba(15, 17, 15, 0.3)';
 
 // Home · + (new refuel) · Stats. Reminders, Vehicles and Settings are
@@ -55,6 +56,9 @@ export function TabBar({ path }) {
   const onRefuel = path === '/entry/new/refuel';
   const hidden = useHideOnScroll(path);
   const [menuOpen, setMenuOpen] = useState(false);
+  // With the + menu open, Home and Stats melt into the + so the menu can sit
+  // around it; they come back once the droplets are in again.
+  const tuck = menuOpen ? BTN + GAP : 0;
   const cls = ['tabbar', hidden && !menuOpen && 'tabbar-hidden', menuOpen && 'tabbar-menu-open'].filter(Boolean);
   return (
     <nav
@@ -68,13 +72,13 @@ export function TabBar({ path }) {
         fill="var(--tabbar-goo)"
         shadow={GOO_SHADOW}
       >
-        <Liquid.Item>
-          <a href="#/" aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
+        <Liquid.Item className="tab-side" x={tuck} transition={TUCK}>
+          <a href="#/" tabIndex={menuOpen ? -1 : undefined} aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
             <Icon name="home" />
             <span className="sr-only">Home</span>
           </a>
         </Liquid.Item>
-        <Liquid.Item>
+        <Liquid.Item className="tab-center">
           {canRefuel ? (
             <PlusButton active={onRefuel} onOpenChange={setMenuOpen} />
           ) : (
@@ -83,8 +87,8 @@ export function TabBar({ path }) {
             </span>
           )}
         </Liquid.Item>
-        <Liquid.Item>
-          <a href="#/stats" aria-current={onStats ? 'page' : undefined} aria-label="Stats">
+        <Liquid.Item className="tab-side" x={-tuck} transition={TUCK}>
+          <a href="#/stats" tabIndex={menuOpen ? -1 : undefined} aria-current={onStats ? 'page' : undefined} aria-label="Stats">
             <Icon name="stats" />
             <span className="sr-only">Stats</span>
           </a>
