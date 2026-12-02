@@ -189,11 +189,10 @@ export function Settings() {
 
 const SUB_TITLES = { profile: 'Profile', backup: 'Backup', voice: 'Voice entry' };
 
-/** Card head: section icon and title, a chevron when it opens a sub-page. */
-function CardHead({ icon, title, href }) {
+/** Card head: section title, a chevron when it opens a sub-page. */
+function CardHead({ title, href }) {
   const inner = (
     <>
-      <Icon name={icon} />
       <h2 className="set-title">{title}</h2>
       {href && (
         <span className="set-chevron">
@@ -304,7 +303,7 @@ function SettingsHome(props) {
   return (
     <>
       <section className="card set-card">
-        <CardHead icon="user" title="Profile" href="#/settings/profile" />
+        <CardHead title="Profile" href="#/settings/profile" />
         <div className="set-profile">
           <Avatar src={settings.avatar} className="avatar-lg" />
           <PhotoActions {...props} />
@@ -312,18 +311,18 @@ function SettingsHome(props) {
       </section>
 
       <section className="card set-card">
-        <CardHead icon="cloud" title="Backup" />
+        <CardHead title="Backup" />
         <BackupStatus lastBackupAt={settings.lastBackupAt} href="#/settings/backup" />
         <BackupButtons {...props} />
       </section>
 
       <section className="card set-card">
-        <CardHead icon="voice" title="Voice entry" href="#/settings/voice" />
+        <CardHead title="Voice entry" href="#/settings/voice" />
         <KeyRow {...props} href="#/settings/voice" />
       </section>
 
       <section className="card set-card">
-        <CardHead icon="brush" title="Appearance" />
+        <CardHead title="Appearance" />
         <div className="segmented set-segmented" role="group" aria-label="Appearance">
           {THEMES.map((t) => (
             <button
@@ -383,7 +382,7 @@ function BackupPage({ settings, onExport, onRestore }) {
       </section>
 
       <section className="card set-card">
-        <CardHead icon="upload" title="Export" />
+        <CardHead title="Export" />
         <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
         <button type="button" className="btn btn-primary btn-block" onClick={onExport}>
           <Icon name="upload" />
@@ -392,7 +391,7 @@ function BackupPage({ settings, onExport, onRestore }) {
       </section>
 
       <section className="card set-card">
-        <CardHead icon="download" title="Restore" />
+        <CardHead title="Restore" />
         <p className="muted small">
           Replaces all data on this device with a backup file. You see what is in the file before anything changes.
         </p>
@@ -403,7 +402,7 @@ function BackupPage({ settings, onExport, onRestore }) {
       </section>
 
       <section className="card set-card">
-        <CardHead icon="info" title="What a backup holds" />
+        <CardHead title="What a backup holds" />
         <p className="muted small">
           Vehicles, entries, reminders, storage and your profile photo. The OpenAI API key and the appearance settings
           stay on this device only.
@@ -425,7 +424,7 @@ function VoicePage({ keySaved, saveKey, removeKey }) {
   return (
     <>
       <section className="card set-card">
-        <CardHead icon="voice" title="How it works" />
+        <CardHead title="How it works" />
         <p className="muted small">
           Hold + and say the entry, in Romanian. Your OpenAI API key turns it into text and fills in the form for you to
           check. The recording and its text go to OpenAI.
@@ -433,7 +432,7 @@ function VoicePage({ keySaved, saveKey, removeKey }) {
       </section>
 
       <section className="card set-card">
-        <CardHead icon="key" title="OpenAI API key" />
+        <CardHead title="OpenAI API key" />
         {keySaved ? (
           <>
             <KeyRow keySaved removeKey={removeKey} />
