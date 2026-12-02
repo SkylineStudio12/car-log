@@ -2870,8 +2870,9 @@ img.themed-dark {
 }
 
 /* ---------- Settings (screens/Settings.jsx) ----------
-   Short cards with a section icon and title; the longer text lives on the
-   sub-pages behind the chevrons. */
+   Short cards with a section title; the longer text lives on the sub-pages
+   behind the chevrons. Title, rows, badges and icons all start at the card's
+   left padding edge. */
 .set-card {
   padding: var(--space-5) var(--card-pad-x);
   gap: var(--space-4);
@@ -2887,13 +2888,10 @@ img.themed-dark {
   border-radius: var(--radius-sm);
 }
 
-.set-head > svg,
 .set-toggle .toggle svg {
   width: var(--set-icon);
   height: var(--set-icon);
   flex: none;
-  /* Centred over the 32px badges and icons of the rows below. */
-  margin: 0 calc((var(--set-badge) - var(--set-icon)) / 2);
 }
 
 .set-title {
@@ -2975,7 +2973,9 @@ img.themed-dark {
   height: var(--set-badge);
 }
 
-/* A row inside a card: badge or icon, text, then a chevron or a link. */
+/* A row inside a card: badge or icon, text, then a chevron or a link. The
+   icon sits flush left in a badge-wide slot so row text lines up with the
+   backup row's. */
 .set-row {
   display: flex;
   align-items: center;
@@ -3002,7 +3002,6 @@ img.themed-dark {
 
 .set-row-icon {
   display: inline-flex;
-  justify-content: center;
   width: var(--set-badge);
   flex: none;
   color: var(--color-text-muted);
