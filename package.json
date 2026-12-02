@@ -16,6 +16,7 @@
     "distortion-waves": "0.1.0",
     "idb": "^8.0.4",
     "liquid-gooey": "0.2.2",
+    "lucide-react": "1.85.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "voice-ring": "0.2.0"
