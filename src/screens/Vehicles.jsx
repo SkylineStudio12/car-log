@@ -11,6 +11,7 @@ import { resizePhoto, imageSize } from '../photo.js';
 const LOW_RES_WIDTH = 1000;
 import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
 import { useDueReminders } from './Reminders.jsx';
@@ -59,16 +60,16 @@ function Garage({ tab }) {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <a className="circle" href="#/" aria-label="Home">
-          <Icon name="back" />
-        </a>
-        <a className="circle" href={`#${current.add}`} aria-label={current.addLabel}>
-          <Icon name="plus" />
-        </a>
-      </header>
-      <h1 className="screen-title">Garage</h1>
-      <p className="screen-sub">{tab === 'cars' ? garageSummary(vehicles, entries) : storageSummary(storage)}</p>
+      <PageHeader
+        back="#/"
+        title="Garage"
+        subtitle={tab === 'cars' ? garageSummary(vehicles, entries) : storageSummary(storage)}
+        right={
+          <a className="circle page-head-btn" href={`#${current.add}`} aria-label={current.addLabel}>
+            <Icon name="plus" />
+          </a>
+        }
+      />
       <div className="tabs" role="group" aria-label="Garage">
         {TABS.map((t) => (
           <button
@@ -324,13 +325,11 @@ function VehicleForm({ id }) {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back('/vehicles')}>
-          <Icon name="back" />
-        </button>
-        <span />
-      </header>
-      <h1 className="screen-title screen-title-md">{original ? 'Edit vehicle' : 'New vehicle'}</h1>
+      <PageHeader
+        back="/vehicles"
+        title={original ? 'Edit vehicle' : 'New vehicle'}
+        subtitle={original ? original.name : 'Add a vehicle'}
+      />
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">

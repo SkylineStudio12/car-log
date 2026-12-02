@@ -30,24 +30,7 @@ import { available, isUsedUp, UNIT_LABELS } from '../domain/storage.js';
 import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { ThemedImage } from '../components/ThemedImage.jsx';
-import heroRefuelLight from '../assets/hero-refuel-light.webp';
-import heroRefuelDark from '../assets/hero-refuel-dark.webp';
-import heroServiceLight from '../assets/hero-service-light.webp';
-import heroServiceDark from '../assets/hero-service-dark.webp';
-import heroExpenseLight from '../assets/hero-expense-light.webp';
-import heroExpenseDark from '../assets/hero-expense-dark.webp';
-import heroNoteDark from '../assets/hero-note-dark.webp';
-
-// Header art per entry type (bundled), light and dark theme versions. A type
-// with only one version uses it in both themes; a type with none (odometer,
-// for now) falls back to the zoomed vehicle photo.
-const HERO_ART = {
-  refuel: { light: heroRefuelLight, dark: heroRefuelDark },
-  service: { light: heroServiceLight, dark: heroServiceDark },
-  expense: { light: heroExpenseLight, dark: heroExpenseDark },
-  note: { dark: heroNoteDark },
-};
+import { PageHeader } from '../components/PageHeader.jsx';
 
 export function EntryRoute() {
   const path = useRoute();
@@ -308,7 +291,7 @@ function EntryForm({ type, vehicleId, original }) {
   if (isCostType(type) && !editing) {
     return (
       <main className="screen">
-        <CostView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        <CostView entry={original} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
         {deleteDialog}
       </main>
     );
@@ -318,12 +301,7 @@ function EntryForm({ type, vehicleId, original }) {
     const artType = f.category ? typeForCategory(f.category, original?.type) : 'expense';
     return (
       <main className="screen">
-        <EntryHero
-          vehicle={vehicle}
-          title="Cost"
-          subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a cost'}
-          art={HERO_ART[artType]}
-        />
+        <EntryHeader title="Cost" subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a cost'} />
         <form className="form" onSubmit={save} noValidate>
           {voiceBanner}
           <section className="card entry-card">
@@ -426,7 +404,7 @@ function EntryForm({ type, vehicleId, original }) {
   if (type === 'refuel' && !editing) {
     return (
       <main className="screen">
-        <RefuelView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        <RefuelView entry={original} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
         {deleteDialog}
       </main>
     );
@@ -440,11 +418,9 @@ function EntryForm({ type, vehicleId, original }) {
         : null;
     return (
       <main className="screen">
-        <EntryHero
-          vehicle={vehicle}
+        <EntryHeader
           title="Refuel"
           subtitle={original ? `Editing · ${formatDate(original.date)}` : 'Add a fuel entry'}
-          art={HERO_ART.refuel}
         />
         <form className="form" onSubmit={save} noValidate>
           {voiceBanner}
@@ -626,7 +602,7 @@ function EntryForm({ type, vehicleId, original }) {
   if (!editing) {
     return (
       <main className="screen">
-        <SimpleView entry={original} vehicle={vehicle} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
+        <SimpleView entry={original} onEdit={startEdit} onDelete={() => setConfirmDelete(true)} />
         {deleteDialog}
       </main>
     );
@@ -648,16 +624,14 @@ function EntryForm({ type, vehicleId, original }) {
   );
   return (
     <main className="screen">
-      <EntryHero
-        vehicle={vehicle}
+      <EntryHeader
         title={ENTRY_TYPE_LABELS[type]}
         subtitle={
           original ? `Editing · ${formatDate(original.date)}` : `Add ${isNote ? 'a note' : 'an odometer reading'}`
         }
-        art={HERO_ART[type]}
       />
       <form className="form" onSubmit={save} noValidate>
-          {voiceBanner}
+        {voiceBanner}
         <section className="card entry-card">
           {isNote ? noteBlock : odoBlock}
           <DateRowInput value={f.date} onChange={set('date')} />
@@ -698,40 +672,15 @@ function EntryForm({ type, vehicleId, original }) {
   );
 }
 
-/**
- * Form header: the vehicle's own photo, zoomed on one end of the car and
- * faded into the page, behind the back button and the title. `focus` picks
- * the end: rear (refuel) or front.
- */
-function EntryHero({ vehicle, title, subtitle, focus = 'front', art, actions }) {
-  const photo = vehicle?.photo || vehicle?.photoDark;
+/** Entry page header: back above the title; Edit and Delete on the right of a saved entry. */
+function EntryHeader({ title, subtitle, actions }) {
   return (
-    <header className={`entry-hero entry-hero-${art ? 'art' : focus}`}>
-      {art ? (
-        <div className="entry-hero-photo" aria-hidden="true">
-          <ThemedImage light={art.light || art.dark} dark={art.dark || art.light} />
-        </div>
-      ) : (
-        photo && (
-          <div className="entry-hero-photo" aria-hidden="true">
-            <ThemedImage light={vehicle.photo} dark={vehicle.photoDark} />
-          </div>
-        )
-      )}
-      {/* Fixed bar: back on the left, the page's actions on the right. It
-          stays put while the page scrolls under it (app.css). */}
-      <div className="entry-topbar">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back('/')}>
-          <Icon name="back" />
-        </button>
-        {actions && <div className="entry-topbar-actions">{actions}</div>}
-      </div>
-      <div className="entry-topbar-space" aria-hidden="true" />
-      <div className="entry-hero-text">
-        <h1 className="entry-hero-title">{title}</h1>
-        {subtitle && <p className="entry-hero-sub">{subtitle}</p>}
-      </div>
-    </header>
+    <PageHeader
+      back="/"
+      title={<h1 className="page-head-title entry-title">{title}</h1>}
+      subtitle={subtitle}
+      right={actions}
+    />
   );
 }
 
@@ -785,7 +734,7 @@ function TrioTile({ icon, label, unit, value, onChange, hot }) {
  * instead of inputs, and only the details that were filled in. Edit opens
  * the form.
  */
-function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
+function RefuelView({ entry: e, onEdit, onDelete }) {
   const num = (n, d) => (n == null ? '–' : formatNumber(n, d, d));
   const station = [e.brand && brandLabel(e.brand), e.place].filter(Boolean).join(' · ');
   const flags = [
@@ -795,11 +744,9 @@ function RefuelView({ entry: e, vehicle, onEdit, onDelete }) {
   const foreign = e.currency && e.currency !== 'RON';
   return (
     <>
-      <EntryHero
-        vehicle={vehicle}
+      <EntryHeader
         title="Refuel"
         subtitle={formatDate(e.date)}
-        art={HERO_ART.refuel}
         actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />
       <section className="card entry-card entry-view">
@@ -1036,15 +983,13 @@ function FromStorage({ rows, onChange, storage, originalUsed, error }) {
   );
 }
 
-function CostView({ entry: e, vehicle, onEdit, onDelete }) {
+function CostView({ entry: e, onEdit, onDelete }) {
   const foreign = e.currency && e.currency !== 'RON';
   return (
     <>
-      <EntryHero
-        vehicle={vehicle}
+      <EntryHeader
         title={e.category ? CATEGORY_LABELS[e.category] : ENTRY_TYPE_LABELS[e.type]}
         subtitle={formatDate(e.date)}
-        art={HERO_ART[e.type]}
         actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />
       <section className="card entry-card entry-view">
@@ -1120,7 +1065,7 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
 }
 
 /** A saved odometer reading or note, read-only. */
-function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
+function SimpleView({ entry: e, onEdit, onDelete }) {
   const isNote = e.type === 'note';
   const odoRow = e.odometer != null && (
     <div className="form-row odo-row">
@@ -1142,11 +1087,9 @@ function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
   const secondary = isNote ? odoRow : noteBlock;
   return (
     <>
-      <EntryHero
-        vehicle={vehicle}
+      <EntryHeader
         title={ENTRY_TYPE_LABELS[e.type]}
         subtitle={formatDate(e.date)}
-        art={HERO_ART[e.type]}
         actions={<ViewActions onEdit={onEdit} onDelete={onDelete} />}
       />
       <section className="card entry-card entry-view">
@@ -1182,14 +1125,19 @@ function SimpleView({ entry: e, vehicle, onEdit, onDelete }) {
   );
 }
 
-/** Edit and Delete, in the top bar of a saved entry. */
+/** Edit and Delete, on the right of a saved entry's header. */
 function ViewActions({ onEdit, onDelete }) {
   return (
     <>
-      <button type="button" className="circle" aria-label="Edit" onClick={onEdit}>
+      <button type="button" className="circle page-head-btn" aria-label="Edit" onClick={onEdit}>
         <Icon name="edit" />
       </button>
-      <button type="button" className="circle entry-delete" aria-label="Delete" onClick={onDelete}>
+      <button
+        type="button"
+        className="circle page-head-btn page-head-btn-danger"
+        aria-label="Delete"
+        onClick={onDelete}
+      >
         <Icon name="trash" />
       </button>
     </>

@@ -6,6 +6,7 @@ import { useData } from '../store.jsx';
 import { useRoute, match, back, navigate } from '../router.js';
 import { Field, NumInput, TextInput, TextArea, Select } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { SERVICE_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_LABELS } from '../domain/enums.js';
 import { STORAGE_UNITS, UNIT_LABELS, isUsedUp, sortStorage } from '../domain/storage.js';
@@ -189,13 +190,11 @@ function StorageForm({ id }) {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back(STORAGE_LIST)}>
-          <Icon name="back" />
-        </button>
-        <span />
-      </header>
-      <h1 className="screen-title screen-title-md">{original ? original.name : 'New item'}</h1>
+      <PageHeader
+        back={STORAGE_LIST}
+        title={original ? original.name : 'New item'}
+        subtitle={original ? 'Storage item' : 'Add to storage'}
+      />
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
           <Field label="Name" error={errors.name}>

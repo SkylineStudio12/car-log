@@ -1,13 +1,12 @@
 import { useData, useActiveVehicle } from '../store.jsx';
 
 /** Vehicle name, as a switcher when there is more than one vehicle.
- * `sub` renders it as the muted line under a screen title. */
+ * `sub` renders it as the muted subtitle of a PageHeader. */
 export function VehiclePicker({ sub = false }) {
   const { vehicles } = useData();
   const [vehicle, setActive] = useActiveVehicle();
   if (!vehicle) return null;
-  if (vehicles.length < 2)
-    return sub ? <p className="screen-sub">{vehicle.name}</p> : <div className="vehicle-name">{vehicle.name}</div>;
+  if (vehicles.length < 2) return sub ? vehicle.name : <div className="vehicle-name">{vehicle.name}</div>;
   return (
     <select
       className={sub ? 'vehicle-select vehicle-select-sub' : 'vehicle-select'}
