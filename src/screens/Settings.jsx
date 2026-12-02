@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useData } from '../store.jsx';
+import { useRoute } from '../router.js';
 import { validateBackup, summarize } from '../db/backup.js';
 import { exportBackup } from '../backupExport.js';
 import { formatDate, formatDateTime } from '../domain/format.js';
@@ -9,32 +10,35 @@ import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
+import { BACKUP_MAX_AGE_DAYS, backupIsStale } from '../components/BackupBanner.jsx';
 import { THEMES, getTheme, setTheme, getMelted, setMelted } from '../theme.js';
 import { Field, Toggle } from '../components/Fields.jsx';
 import { getApiKey, setApiKey } from '../voice/openai.js';
+import { resizePhoto, AVATAR_MAX } from '../photo.js';
 import { DistortionWave } from 'distortion-waves';
 
 // Wave colour for a restored backup: the app's accent.
 const WAVE_COLOR = '#efff3b';
 
 const THEME_LABELS = { system: 'System', light: 'Light', dark: 'Dark' };
-import { resizePhoto, AVATAR_MAX } from '../photo.js';
 
+/**
+ * Settings: a short page of four cards (#/settings), with the longer
+ * explanations and secondary controls on sub-pages behind the chevrons
+ * (#/settings/profile, /backup, /voice). One component serves them all, so
+ * the restore input and its dialogs exist on every one of them.
+ */
 export function Settings() {
+  const path = useRoute();
+  const sub = path.split('/')[2] || '';
   const data = useData();
-  const { settings, vehicles, entries, reminders } = data;
+  const { settings, vehicles, entries } = data;
   const [message, setMessage] = useState(null);
   const [pending, setPending] = useState(null); // { summary, warnings, data, current } | { errors }
   const [restored, setRestored] = useState(false);
   const fileRef = useRef(null);
   const importBtn = useRef(null);
-
-  const [theme, setThemeState] = useState(getTheme);
-  const [melted, setMeltedState] = useState(getMelted);
-  function chooseTheme(t) {
-    setTheme(t);
-    setThemeState(t);
-  }
+  const [keySaved, setKeySaved] = useState(() => !!getApiKey());
 
   async function onAvatar(e) {
     const file = e.target.files && e.target.files[0];
@@ -95,9 +99,34 @@ export function Settings() {
     if (done) location.hash = '#/';
   }
 
+  const removeKey = () => {
+    setApiKey('');
+    setKeySaved(false);
+  };
+
+  const ctx = {
+    settings,
+    onAvatar,
+    removeAvatar: () => data.saveSettings({ avatar: null }),
+    onExport,
+    onRestore: () => fileRef.current && fileRef.current.click(),
+    keySaved,
+    saveKey: (k) => {
+      setApiKey(k);
+      setKeySaved(true);
+    },
+    removeKey,
+  };
+
+  const Page = { profile: ProfilePage, backup: BackupPage, voice: VoicePage }[sub] || SettingsHome;
+
   return (
-    <main className="screen">
-      <PageHeader back="#/" title="Settings" subtitle="Profile, backup, voice and appearance" />
+    <main className="screen settings">
+      {Page === SettingsHome ? (
+        <PageHeader back="#/" title="Settings" />
+      ) : (
+        <PageHeader back="/settings" title={SUB_TITLES[sub]} />
+      )}
 
       {message && (
         <div className="banner" role="status">
@@ -105,68 +134,9 @@ export function Settings() {
         </div>
       )}
 
-      <h2 className="section-title">Profile</h2>
-      <section className="card">
-        <div className="vehicle-header">
-          <Avatar src={settings.avatar} className="avatar-lg" />
-          <div className="btn-row">
-            <label className="btn btn-small">
-              {settings.avatar ? 'Change photo' : 'Add photo'}
-              <input type="file" accept="image/*" hidden onChange={onAvatar} />
-            </label>
-            {settings.avatar && (
-              <button
-                type="button"
-                className="btn btn-small btn-danger"
-                onClick={() => data.saveSettings({ avatar: null })}
-              >
-                Remove
-              </button>
-            )}
-          </div>
-        </div>
-      </section>
+      <Page {...ctx} />
 
-      <h2 className="section-title">Backup</h2>
-      <section className="card">
-        <div>
-          <div>Last backup</div>
-          <div className="muted small">{settings.lastBackupAt ? formatDateTime(settings.lastBackupAt) : 'Never'}</div>
-        </div>
-        <button type="button" className="btn btn-primary btn-block" onClick={onExport}>
-          Export backup
-        </button>
-        <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
-        <button type="button" className="btn btn-block" onClick={() => fileRef.current && fileRef.current.click()}>
-          Restore from a backup
-        </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
-      </section>
-
-      <h2 className="section-title">Voice entry</h2>
-      <VoiceKeyCard />
-
-      <h2 className="section-title">Appearance</h2>
-      <section className="card">
-        <div className="segmented" role="group" aria-label="Appearance">
-          {THEMES.map((t) => (
-            <button key={t} type="button" aria-pressed={theme === t} onClick={() => chooseTheme(t)}>
-              {THEME_LABELS[t]}
-            </button>
-          ))}
-        </div>
-        <p className="muted small">System follows the iPhone's light or dark setting. Saved on this device only.</p>
-        <Toggle
-          label="Melted tab bar"
-          checked={melted}
-          onChange={(on) => {
-            setMelted(on);
-            setMeltedState(on);
-          }}
-        />
-      </section>
-
-      <p className="muted small settings-version">Version {buildId()}</p>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onFile} />
 
       {pending && pending.errors && (
         <Dialog title="Invalid file" onClose={() => setPending(null)}>
@@ -217,56 +187,279 @@ export function Settings() {
   );
 }
 
+const SUB_TITLES = { profile: 'Profile', backup: 'Backup', voice: 'Voice entry' };
+
+/** Card head: section icon and title, a chevron when it opens a sub-page. */
+function CardHead({ icon, title, href }) {
+  const inner = (
+    <>
+      <Icon name={icon} />
+      <h2 className="set-title">{title}</h2>
+      {href && (
+        <span className="set-chevron">
+          <Icon name="chevronRight" />
+        </span>
+      )}
+    </>
+  );
+  return href ? (
+    <a className="set-head" href={href}>
+      {inner}
+    </a>
+  ) : (
+    <div className="set-head">{inner}</div>
+  );
+}
+
+/** Change / Add photo and Remove, as pills. */
+function PhotoActions({ settings, onAvatar, removeAvatar }) {
+  return (
+    <div className="set-photo-actions">
+      <label className="btn btn-small set-pill">
+        <Icon name="camera" />
+        {settings.avatar ? 'Change photo' : 'Add photo'}
+        <input type="file" accept="image/*" hidden onChange={onAvatar} />
+      </label>
+      {settings.avatar && (
+        <button type="button" className="btn btn-small set-pill set-pill-danger" onClick={removeAvatar}>
+          <Icon name="trash" />
+          Remove
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Green check for a recent backup, an accent dot when there is none or it is old. */
+function BackupStatus({ lastBackupAt, href }) {
+  const ok = !backupIsStale(lastBackupAt);
+  const inner = (
+    <>
+      <span className={ok ? 'set-badge set-badge-ok' : 'set-badge set-badge-due'} aria-hidden="true">
+        {ok && <Icon name="check" />}
+      </span>
+      <span className="set-row-text">
+        <span>{lastBackupAt ? 'Last backup' : 'No backup yet'}</span>
+        <span className="set-row-sub">{lastBackupAt ? formatDateTime(lastBackupAt) : 'Export a copy to Files'}</span>
+      </span>
+      {href && (
+        <span className="set-chevron">
+          <Icon name="chevronRight" />
+        </span>
+      )}
+    </>
+  );
+  return href ? (
+    <a className="set-row" href={href}>
+      {inner}
+    </a>
+  ) : (
+    <div className="set-row">{inner}</div>
+  );
+}
+
+function BackupButtons({ onExport, onRestore }) {
+  return (
+    <div className="set-btns">
+      <button type="button" className="btn btn-primary" onClick={onExport}>
+        <Icon name="upload" />
+        Export backup
+      </button>
+      <button type="button" className="btn" onClick={onRestore}>
+        <Icon name="download" />
+        Restore
+      </button>
+    </div>
+  );
+}
+
+function KeyRow({ keySaved, removeKey, href }) {
+  if (keySaved)
+    return (
+      <div className="set-row">
+        <span className="set-row-icon set-row-icon-ok">
+          <Icon name="key" />
+        </span>
+        <span className="set-row-text">API key saved</span>
+        <button type="button" className="set-link set-link-danger" onClick={removeKey}>
+          Remove
+        </button>
+      </div>
+    );
+  return (
+    <a className="set-row" href={href}>
+      <span className="set-row-icon">
+        <Icon name="key" />
+      </span>
+      <span className="set-row-text muted">No API key</span>
+      <span className="set-link">Add API key</span>
+    </a>
+  );
+}
+
+function SettingsHome(props) {
+  const { settings } = props;
+  const [theme, setThemeState] = useState(getTheme);
+  const [melted, setMeltedState] = useState(getMelted);
+  return (
+    <>
+      <section className="card set-card">
+        <CardHead icon="user" title="Profile" href="#/settings/profile" />
+        <div className="set-profile">
+          <Avatar src={settings.avatar} className="avatar-lg" />
+          <PhotoActions {...props} />
+        </div>
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="cloud" title="Backup" />
+        <BackupStatus lastBackupAt={settings.lastBackupAt} href="#/settings/backup" />
+        <BackupButtons {...props} />
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="voice" title="Voice entry" href="#/settings/voice" />
+        <KeyRow {...props} href="#/settings/voice" />
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="brush" title="Appearance" />
+        <div className="segmented set-segmented" role="group" aria-label="Appearance">
+          {THEMES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              aria-pressed={theme === t}
+              onClick={() => {
+                setTheme(t);
+                setThemeState(t);
+              }}
+            >
+              {THEME_LABELS[t]}
+            </button>
+          ))}
+        </div>
+        <hr className="set-divider" />
+        <div className="set-toggle">
+          <Toggle
+            label={
+              <>
+                <Icon name="layers" />
+                Melted tab bar
+              </>
+            }
+            checked={melted}
+            onChange={(on) => {
+              setMelted(on);
+              setMeltedState(on);
+            }}
+          />
+        </div>
+      </section>
+
+      <p className="muted small settings-version">Version {buildId()}</p>
+    </>
+  );
+}
+
+function ProfilePage(props) {
+  return (
+    <section className="card set-card set-profile-big">
+      <Avatar src={props.settings.avatar} className="avatar-xl" />
+      <PhotoActions {...props} />
+      <p className="muted small">Shown on Home. Saved in your backups.</p>
+    </section>
+  );
+}
+
+function BackupPage({ settings, onExport, onRestore }) {
+  return (
+    <>
+      <section className="card set-card">
+        <BackupStatus lastBackupAt={settings.lastBackupAt} />
+        <p className="muted small">
+          Home reminds you when the last backup is more than {BACKUP_MAX_AGE_DAYS} days old.
+        </p>
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="upload" title="Export" />
+        <p className="muted small">Opens the share sheet. Choose “Save to Files” and a folder in iCloud Drive.</p>
+        <button type="button" className="btn btn-primary btn-block" onClick={onExport}>
+          <Icon name="upload" />
+          Export backup
+        </button>
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="download" title="Restore" />
+        <p className="muted small">
+          Replaces all data on this device with a backup file. You see what is in the file before anything changes.
+        </p>
+        <button type="button" className="btn btn-block" onClick={onRestore}>
+          <Icon name="download" />
+          Restore from a backup
+        </button>
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="info" title="What a backup holds" />
+        <p className="muted small">
+          Vehicles, entries, reminders, storage and your profile photo. The OpenAI API key and the appearance settings
+          stay on this device only.
+        </p>
+      </section>
+    </>
+  );
+}
+
 /** OpenAI key for voice entry: kept on this device only, never in a backup. */
-function VoiceKeyCard() {
-  const [saved, setSaved] = useState(() => !!getApiKey());
+function VoicePage({ keySaved, saveKey, removeKey }) {
   const [value, setValue] = useState('');
   function save(e) {
     e.preventDefault();
     if (!value.trim()) return;
-    setApiKey(value);
+    saveKey(value);
     setValue('');
-    setSaved(true);
   }
   return (
-    <section className="card">
-      <p className="muted small">
-        Hold + and say the entry, in Romanian. Your OpenAI API key turns it into text and fills in the form for you
-        to check. The recording and its text go to OpenAI.
-      </p>
-      {saved ? (
-        <div className="voice-key-row">
-          <span>API key saved on this device</span>
-          <button
-            type="button"
-            className="btn btn-small btn-danger"
-            onClick={() => {
-              setApiKey('');
-              setSaved(false);
-            }}
-          >
-            Remove
-          </button>
-        </div>
-      ) : (
-        <form className="form" onSubmit={save}>
-          <Field label="OpenAI API key" hint="Stays on this device. Not included in backups.">
-            <input
-              type="password"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              placeholder="sk-…"
-              value={value}
-              onChange={(e) => setValue(e.target.value)}
-            />
-          </Field>
-          <button type="submit" className="btn btn-primary btn-block" disabled={!value.trim()}>
-            Save key
-          </button>
-        </form>
-      )}
-    </section>
+    <>
+      <section className="card set-card">
+        <CardHead icon="voice" title="How it works" />
+        <p className="muted small">
+          Hold + and say the entry, in Romanian. Your OpenAI API key turns it into text and fills in the form for you to
+          check. The recording and its text go to OpenAI.
+        </p>
+      </section>
+
+      <section className="card set-card">
+        <CardHead icon="key" title="OpenAI API key" />
+        {keySaved ? (
+          <>
+            <KeyRow keySaved removeKey={removeKey} />
+            <p className="muted small">Stays on this device. Not included in backups.</p>
+          </>
+        ) : (
+          <form className="form" onSubmit={save}>
+            <Field label="API key" hint="Stays on this device. Not included in backups.">
+              <input
+                className="input"
+                type="password"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                placeholder="sk-…"
+                value={value}
+                onChange={(e) => setValue(e.target.value)}
+              />
+            </Field>
+            <button type="submit" className="btn btn-primary btn-block" disabled={!value.trim()}>
+              Save key
+            </button>
+          </form>
+        )}
+      </section>
+    </>
   );
 }
 

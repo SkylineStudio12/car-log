@@ -2154,13 +2154,6 @@ img.themed-dark {
   color: var(--color-text-muted);
 }
 
-.voice-key-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 /* ---------- Storage ---------- */
 .entry-view a.form-row {
   color: inherit;
@@ -2874,6 +2867,242 @@ img.themed-dark {
 .entry-source {
   margin: 0;
   text-align: center;
+}
+
+/* ---------- Settings (screens/Settings.jsx) ----------
+   Short cards with a section icon and title; the longer text lives on the
+   sub-pages behind the chevrons. */
+.set-card {
+  padding: var(--space-5) var(--card-pad-x);
+  gap: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.set-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.set-head > svg,
+.set-toggle .toggle svg {
+  width: var(--set-icon);
+  height: var(--set-icon);
+  flex: none;
+  /* Centred over the 32px badges and icons of the rows below. */
+  margin: 0 calc((var(--set-badge) - var(--set-icon)) / 2);
+}
+
+.set-title {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-tight);
+}
+
+.set-chevron {
+  display: inline-flex;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.set-chevron svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+}
+
+.set-head:focus-visible,
+.set-row:focus-visible,
+.set-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Profile: photo with its two pills. */
+.set-profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.set-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.set-pill {
+  gap: var(--space-1);
+  padding: var(--space-2) 10px;
+  white-space: nowrap;
+}
+
+.set-pill svg {
+  width: var(--font-size-input);
+  height: var(--font-size-input);
+}
+
+.btn.set-pill-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.set-profile-big {
+  align-items: center;
+  text-align: center;
+}
+
+.set-profile-big .set-photo-actions {
+  justify-content: center;
+}
+
+.set-profile-big p {
+  margin: 0;
+}
+
+.avatar-xl {
+  width: var(--photo-size-xl);
+  height: var(--photo-size-xl);
+}
+
+.avatar-xl svg {
+  width: var(--set-badge);
+  height: var(--set-badge);
+}
+
+/* A row inside a card: badge or icon, text, then a chevron or a link. */
+.set-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--touch-target);
+  color: inherit;
+  text-decoration: none;
+  font-size: var(--font-size-md);
+  border-radius: var(--radius-sm);
+}
+
+.set-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.set-row-sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.set-row-icon {
+  display: inline-flex;
+  justify-content: center;
+  width: var(--set-badge);
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.set-row-icon svg {
+  width: var(--set-icon);
+  height: var(--set-icon);
+}
+
+.set-row-icon-ok {
+  color: var(--color-success);
+}
+
+.set-badge {
+  width: var(--set-badge);
+  height: var(--set-badge);
+  flex: none;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.set-badge-ok {
+  background: var(--color-success-soft);
+}
+
+.set-badge-ok svg {
+  width: var(--font-size-md);
+  height: var(--font-size-md);
+  padding: 3px;
+  box-sizing: content-box;
+  border-radius: var(--radius-pill);
+  background: var(--color-success);
+  color: var(--white);
+  stroke-width: 3;
+}
+
+/* No backup yet, or an old one: the banner's accent dot. */
+.set-badge-due {
+  background: var(--color-surface-muted);
+}
+
+.set-badge-due::before {
+  content: '';
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-accent-text-soft);
+}
+
+.set-link {
+  flex: none;
+  border: 0;
+  padding: var(--space-2) 0;
+  background: none;
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.set-link-danger {
+  color: var(--color-danger);
+}
+
+.set-btns {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-3);
+}
+
+.set-btns .btn {
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.set-segmented button {
+  min-height: var(--touch-target);
+  font-size: var(--font-size-md);
+}
+
+.set-divider {
+  margin: 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.set-toggle .toggle > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-weight: var(--font-weight-regular);
+}
+
+.set-card p {
+  margin: 0;
 }
 
 .settings-version {
