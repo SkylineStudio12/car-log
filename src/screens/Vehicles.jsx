@@ -150,7 +150,7 @@ function CarCard({ vehicle: v, onHome }) {
           <span className="garage-card-backdrop" aria-hidden="true">
             <ThemedImage className="garage-card-blur" light={v.photo} dark={v.photoDark} />
           </span>
-          <span className="garage-card-frame">
+          <span className="garage-card-frame" data-vt="car-photo" data-vt-id={v.id}>
             <ThemedImage className="garage-card-photo" light={v.photo} dark={v.photoDark} />
           </span>
         </>
@@ -338,12 +338,14 @@ function VehicleForm({ id }) {
             hint="Shown on Home in the light theme."
             value={f.photo}
             onChange={setPhoto('photo')}
+            vtId={original?.id}
           />
           <PhotoField
             label="Photo for dark theme"
             hint="Optional. Shown instead in the dark theme, e.g. the same car on a dark background."
             value={f.photoDark}
             onChange={setPhoto('photoDark')}
+            vtId={original?.id}
           />
           <Field label="Name" error={errors.name}>
             <TextInput
@@ -472,7 +474,7 @@ function NotFound() {
 }
 
 /** Photo picker with preview, delete and the stored size. */
-function PhotoField({ label, hint, value, onChange }) {
+function PhotoField({ label, hint, value, onChange, vtId }) {
   const [error, setError] = useState(null);
   const [size, setSize] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -505,7 +507,11 @@ function PhotoField({ label, hint, value, onChange }) {
     <div className="field" role="group" aria-label={label}>
       <span className="field-label">{label}</span>
       <div className="vehicle-header">
-        <span className="vehicle-photo">{value && <img src={value} alt="" />}</span>
+        {/* The Garage card or the Home photo of this car shrinks into it
+            (pageTransition.js). */}
+        <span className="vehicle-photo" {...(value && vtId ? { 'data-vt': 'car-photo', 'data-vt-id': vtId } : {})}>
+          {value && <img src={value} alt="" />}
+        </span>
         <div className="btn-row">
           <label className="btn btn-small">
             {value ? 'Change' : 'Add'}

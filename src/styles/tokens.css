@@ -194,6 +194,12 @@
   --duration-fast: 0.15s;
   --duration-sheet: 0.32s;
   --duration-tabbar: 0.28s;
+  /* Page transitions (app.css): the page slide, and the shared photo or
+     icon growing into the next page's header. */
+  --ease-page: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-page: 0.28s;
+  --duration-morph: 0.38s;
+  --page-shift: 32px;
 }
 
 /* ---------- Dark theme ----------

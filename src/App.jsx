@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { watchParallaxRange } from './parallax.js';
 import { Storage } from './screens/Storage.jsx';
 import { useRoute } from './router.js';
@@ -38,7 +38,9 @@ export function App() {
     registerServiceWorker((apply) => setApplyUpdate(() => apply));
   }, []);
 
-  useEffect(() => {
+  // Layout effect: it runs inside a page transition's update, before the
+  // router restores the scroll position on Back (router.js).
+  useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [path]);
 
@@ -47,6 +49,8 @@ export function App() {
   return (
     <DataProvider>
       <div className={path.startsWith('/entry/') ? 'app app-no-tabbar' : 'app'}>
+        {/* Shade behind the iOS status bar (app.css). */}
+        <div className="status-scrim" aria-hidden="true" />
         <Screen path={path} />
         {applyUpdate && (
           <button type="button" className="update-banner" onClick={applyUpdate}>

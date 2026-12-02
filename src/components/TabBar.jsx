@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icons.jsx';
 import { useActiveVehicle } from '../store.jsx';
 import { PlusButton } from './PlusMenu.jsx';
@@ -11,22 +11,30 @@ const MIN_DELTA = 8;
 
 function useHideOnScroll(path) {
   const [hidden, setHidden] = useState(false);
-  useEffect(() => setHidden(false), [path]);
+  const lastRef = useRef(0);
   useEffect(() => {
-    let last = window.scrollY;
+    setHidden(false);
+    // Back restores the page's scroll position (router.js): that jump is
+    // not the finger moving, so it must not hide the bar.
+    const f = requestAnimationFrame(() => (lastRef.current = window.scrollY));
+    return () => cancelAnimationFrame(f);
+  }, [path]);
+  useEffect(() => {
+    lastRef.current = window.scrollY;
     let frame = 0;
     const onScroll = () => {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
         const y = window.scrollY;
+        const last = lastRef.current;
         const maxY = document.documentElement.scrollHeight - window.innerHeight;
         if (y < SHOW_NEAR_TOP) setHidden(false);
         else if (y > maxY - 2) {
           // Ignore the iOS bounce at the bottom edge.
         } else if (y - last > MIN_DELTA) setHidden(true);
         else if (last - y > MIN_DELTA) setHidden(false);
-        if (Math.abs(y - last) > MIN_DELTA || y < SHOW_NEAR_TOP) last = y;
+        if (Math.abs(y - last) > MIN_DELTA || y < SHOW_NEAR_TOP) lastRef.current = y;
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
