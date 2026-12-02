@@ -35,6 +35,9 @@
   --color-primary-text: var(--white);
   --color-danger: var(--warn);
   --color-danger-text: var(--white);
+  --color-danger-soft: rgba(229, 101, 78, 0.12);
+  --color-success: #4fb52e;
+  --color-success-soft: rgba(79, 181, 46, 0.14);
   --color-focus: var(--accent-ink);
   --color-overlay: rgba(10, 12, 10, 0.55);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -156,6 +159,9 @@
   --focus-ring-width: 2px;
   --disabled-opacity: 0.45;
   --photo-size: 72px;
+  --photo-size-xl: 112px;
+  --set-icon: 22px;
+  --set-badge: 32px;
   --photo-hero-height: 220px;
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;
@@ -249,6 +255,9 @@
     --tabbar-goo: #313531;
     --tabbar-bg: rgba(30, 33, 30, 0.92);
     --color-garage-card-ring: rgba(255, 255, 255, 0.08);
+    --color-danger-soft: rgba(229, 101, 78, 0.16);
+    --color-success: #74d04f;
+    --color-success-soft: rgba(116, 208, 79, 0.16);
   }
 }
 
@@ -294,4 +303,7 @@
   --tabbar-goo: #313531;
   --tabbar-bg: rgba(30, 33, 30, 0.92);
   --color-garage-card-ring: rgba(255, 255, 255, 0.08);
+  --color-danger-soft: rgba(229, 101, 78, 0.16);
+  --color-success: #74d04f;
+  --color-success-soft: rgba(116, 208, 79, 0.16);
 }
