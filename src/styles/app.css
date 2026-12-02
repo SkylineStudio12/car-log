@@ -1360,8 +1360,13 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 .vehicle-hero-photo::before {
-  /* No fade at the top: the photo runs up under the status bar. */
-  display: none;
+  /* Under the status bar the photo runs to the top edge with no fade. When
+     iOS keeps the page below an opaque status bar (safe area 0, e.g. the app
+     was added to the home screen before the switch), a short fade softens
+     the cut: max() turns it off as soon as there is a safe area. */
+  top: var(--photo-hero-offset);
+  height: max(0px, calc(28px - env(safe-area-inset-top) * 100));
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
 }
 
 /* The page runs under the iOS status bar (black-translucent), whose text is
@@ -1373,7 +1378,9 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   left: 0;
   right: 0;
   z-index: 60;
-  height: calc(env(safe-area-inset-top) + 8px);
+  /* Only as tall as the status bar the page runs under: nothing when iOS
+     keeps the page below it (an app added before black-translucent). */
+  height: env(safe-area-inset-top);
   background: linear-gradient(180deg, var(--status-scrim), transparent);
   pointer-events: none;
 }
