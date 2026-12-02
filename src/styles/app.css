@@ -1593,7 +1593,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   outline-offset: 2px;
 }
 
-/* ---------- Stats header, hero number and period switch ---------- */
+/* ---------- Stats header, period picker and hero number ---------- */
 .stats-head {
   display: flex;
   align-items: center;
@@ -1604,6 +1604,37 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 .stats-head .vehicle-name {
   font-size: var(--font-size-xl);
   min-height: auto;
+}
+
+/* Keep the vehicle chevron next to the name, clear of the period pill. */
+.stats-head .vehicle-select {
+  align-self: flex-start;
+}
+
+/* Period for the whole Stats page: a native select styled as a small pill.
+   16px text keeps iOS from zooming in when it opens. */
+.period-select {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  align-self: flex-start;
+  min-height: var(--circle-sm);
+  padding: 0 calc(var(--space-5) + var(--space-1)) 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23878d87' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right var(--space-3) center / 16px;
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.period-select:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .stats-hero {
@@ -1664,30 +1695,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 .chart .chart-bubble text {
   fill: var(--color-bubble-text);
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-.periods {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-1);
-}
-
-.periods button {
-  flex: 1;
-  min-height: var(--circle-sm);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-family: var(--font-family);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-}
-
-.periods button[aria-pressed='true'] {
-  background: var(--color-surface);
-  color: var(--color-text);
   font-weight: var(--font-weight-medium);
 }
 
@@ -1935,14 +1942,12 @@ img.themed-dark {
   color: var(--color-accent-text);
 }
 
-
 /* Refuel, the common one, in the accent. */
 .radial-item-main {
   background: var(--color-accent);
   color: var(--color-accent-text);
   box-shadow: none;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .radial-backdrop {
@@ -2170,11 +2175,7 @@ img.themed-dark {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: repeating-linear-gradient(
-    -55deg,
-    var(--gauge-hatch) 0 3px,
-    transparent 3px 7px
-  );
+  background: repeating-linear-gradient(-55deg, var(--gauge-hatch) 0 3px, transparent 3px 7px);
 }
 
 .gauge-scale {

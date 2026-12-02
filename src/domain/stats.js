@@ -28,6 +28,12 @@ export function categoryLabel(key) {
 
 const groupOf = (e) => (e.type === 'refuel' ? 'fuel' : e.type);
 
+/** True when `iso` falls in [from, to]; a missing bound is open. */
+export function inRange(iso, from, to) {
+  const t = Date.parse(iso);
+  return (from == null || t >= from.getTime()) && (to == null || t <= to.getTime());
+}
+
 /**
  * Sums costs by period. Returns [{ key, total, groups: {fuel, service, expense} }]
  * sorted by key, with empty periods filled in between the first and last.
@@ -78,12 +84,16 @@ function yearRange(from, to) {
   return out;
 }
 
-/** Totals per category key, largest first: [{ key, label, total, share }]. */
-export function categorySplit(entries) {
+/**
+ * Totals per category key, largest first: [{ key, label, total, share }].
+ * Optional `from`/`to` dates limit it to entries in that range.
+ */
+export function categorySplit(entries, from, to) {
   const map = new Map();
   let sum = 0;
   for (const e of entries) {
     if (e.amount == null || !GROUPS.includes(groupOf(e))) continue;
+    if (!inRange(e.date, from, to)) continue;
     const ron = entryRon(e);
     if (ron == null) continue;
     const k = categoryKey(e);
@@ -96,10 +106,14 @@ export function categorySplit(entries) {
 }
 
 /** Consumption per year, from segments grouped by the year they end in. */
-export function consumptionByYear(segments) {
+export const consumptionByYear = (segments) => consumptionByPeriod(segments, 'year');
+
+/** Consumption per 'year' or 'month', grouped by when each segment ends. */
+export function consumptionByPeriod(segments, period = 'year') {
+  const keyOf = period === 'month' ? monthKey : yearKey;
   const map = new Map();
   for (const s of segments) {
-    const k = yearKey(s.endDate);
+    const k = keyOf(s.endDate);
     const r = map.get(k) || { key: k, km: 0, liters: 0 };
     r.km += s.km;
     r.liters += s.liters;
@@ -125,12 +139,13 @@ export function fuelTotals(entries) {
 // ---------- Period views (Stats header chart and month columns) ----------
 
 export const PERIODS = [
-  { key: '1M', label: '1M', months: 1 },
-  { key: '3M', label: '3M', months: 3 },
-  { key: '6M', label: '6M', months: 6 },
-  { key: '1Y', label: '1Y', months: 12 },
-  { key: 'ALL', label: 'All', months: null },
+  { key: '1M', label: '1 month', since: 'last month', months: 1 },
+  { key: '3M', label: '3 months', since: 'last 3 months', months: 3 },
+  { key: '6M', label: '6 months', since: 'last 6 months', months: 6 },
+  { key: '1Y', label: '1 year', since: 'last year', months: 12 },
+  { key: 'ALL', label: 'All time', since: 'all time', months: null },
 ];
+export const DEFAULT_PERIOD = '1Y';
 
 /** End of the Stats timeline: the sale for a sold vehicle, otherwise now. */
 export function statsEnd(vehicle, entries, now = new Date()) {
@@ -178,13 +193,18 @@ export function cumulativeCost(entries, start, end) {
   return { points, total: y, count: list.length };
 }
 
-/** Totals for the last `n` months ending with the month of `end`. */
-export function lastMonths(entries, end, n = 6) {
+/**
+ * Totals for the last `n` months ending with the month of `end`. With `from`,
+ * months before the month of `from` are left out (so fewer than `n`).
+ */
+export function lastMonths(entries, end, n = 6, from) {
   const endKey = monthKey(end.toISOString());
   const d = new Date(end);
   d.setDate(1);
   d.setMonth(d.getMonth() - (n - 1));
-  const keys = monthRange(monthKey(d.toISOString()), endKey);
+  let startKey = monthKey(d.toISOString());
+  if (from) startKey = [startKey, monthKey(from.toISOString())].sort()[1];
+  const keys = monthRange(startKey, endKey);
   const { rows } = costsByPeriod(entries, 'month');
   const byKey = new Map(rows.map((r) => [r.key, r]));
   return keys.map((k) => byKey.get(k) || { key: k, total: 0, groups: { fuel: 0, service: 0, expense: 0 } });
