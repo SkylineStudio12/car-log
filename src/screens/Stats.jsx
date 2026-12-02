@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
 import { InfoHead, SectionTitle } from '../components/SectionTitle.jsx';
@@ -169,7 +170,7 @@ export function Stats() {
   if (!vehicle) {
     return (
       <main className="screen">
-        <h1 className="screen-title">Stats</h1>
+        <PageHeader title="Stats" subtitle="Statistics" />
         <p className="empty">No vehicles.</p>
       </main>
     );
@@ -209,25 +210,25 @@ export function Stats() {
 
   return (
     <main className="screen">
-      <header className="stats-head">
-        <div className="row-main">
-          <VehiclePicker />
-          <span className="muted small">Statistics</span>
-        </div>
-        <select
-          className="period-select"
-          value={year != null ? `Y${year}` : range}
-          onChange={(e) => !e.target.value.startsWith('Y') && chooseRange(e.target.value)}
-          aria-label="Statistics period"
-        >
-          {PERIODS.map((x) => (
-            <option key={x.key} value={x.key}>
-              {x.label}
-            </option>
-          ))}
-          {year != null && <option value={`Y${year}`}>{year}</option>}
-        </select>
-      </header>
+      <PageHeader
+        title={<VehiclePicker />}
+        subtitle="Statistics"
+        right={
+          <select
+            className="period-select"
+            value={year != null ? `Y${year}` : range}
+            onChange={(e) => !e.target.value.startsWith('Y') && chooseRange(e.target.value)}
+            aria-label="Statistics period"
+          >
+            {PERIODS.map((x) => (
+              <option key={x.key} value={x.key}>
+                {x.label}
+              </option>
+            ))}
+            {year != null && <option value={`Y${year}`}>{year}</option>}
+          </select>
+        }
+      />
 
       <section className="stats-hero">
         <div className="stats-hero-label">Running costs · {since}</div>

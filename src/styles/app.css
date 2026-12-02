@@ -24,31 +24,12 @@
   animation: fade-in var(--duration-fast) ease;
 }
 
-.screen-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-}
-
 .screen-title {
   font-family: var(--font-display);
   font-size: var(--font-size-display);
   font-weight: var(--font-weight-display);
   line-height: 1.1;
   letter-spacing: var(--letter-display);
-}
-
-.screen-title-md {
-  font-size: var(--font-size-xxl);
-}
-
-.screen-sub {
-  font-size: var(--font-size-input);
-  font-weight: var(--font-weight-light);
-  color: var(--color-text-muted);
-  margin-top: calc(var(--space-2) * -1);
 }
 
 .section-title {
@@ -583,12 +564,15 @@
   color: inherit;
 }
 
-.vehicle-select-sub {
+/* As a PageHeader subtitle (Reminders): muted body text. 16px keeps iOS
+   from zooming in when it opens. */
+.page-head-sub .vehicle-select-sub {
+  font-family: var(--font-family);
   font-size: var(--font-size-input);
-  font-weight: var(--font-weight-light);
+  font-weight: var(--font-weight-regular);
   letter-spacing: 0;
   color: var(--color-text-muted);
-  min-height: var(--circle-sm);
+  min-height: auto;
 }
 
 .vehicle-header {
@@ -1587,22 +1571,73 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   outline-offset: 2px;
 }
 
-/* ---------- Stats header, period picker and hero number ---------- */
-.stats-head {
+/* ---------- Page header (components/PageHeader.jsx) ----------
+   Title with a muted subtitle under it and a white pill or round buttons on
+   the right, on the plain page background. Back, when there is one, sits in
+   its own row above. Below the status bar through .app's safe-area padding. */
+.page-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.page-head-nav {
+  display: flex;
+}
+
+.page-head-row {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
 
-.stats-head .vehicle-select,
-.stats-head .vehicle-name {
-  font-size: var(--font-size-xl);
-  min-height: auto;
+.page-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-/* Keep the vehicle chevron next to the name, clear of the period pill. */
-.stats-head .vehicle-select {
+.page-head-title,
+.page-head-text > .vehicle-select,
+.page-head-text > .vehicle-name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-display);
+  letter-spacing: var(--letter-display);
+  min-height: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the vehicle chevron next to the name, clear of the right slot. */
+.page-head-text > .vehicle-select {
   align-self: flex-start;
+}
+
+.page-head-sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.page-head-right {
+  flex: none;
+  align-self: flex-start;
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Round buttons in the right slot: white, like the Stats period pill. */
+.page-head-btn {
+  width: var(--circle-sm);
+  height: var(--circle-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.page-head-btn svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* Period for the whole Stats page: a native select styled as a small pill.
@@ -2559,177 +2594,9 @@ img.themed-dark {
 }
 
 /* ---------- Entry form (refuel first) ---------- */
-/* Header: the vehicle photo, zoomed on one end of the car, faded into the
-   page behind the back button and title. */
-.entry-hero {
-  position: relative;
-  margin: calc(var(--space-5) * -1 - env(safe-area-inset-top)) calc(var(--pad) * -1) 0;
-  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--pad) var(--space-2);
-  min-height: calc(var(--entry-hero-height) + env(safe-area-inset-top));
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--space-4);
-  overflow: hidden;
-}
-
-.entry-hero-photo {
-  position: absolute;
-  inset: 0 0 0 30%;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.entry-hero-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(var(--entry-hero-zoom));
-}
-
-.entry-hero-rear .entry-hero-photo img {
-  object-position: right center;
-  transform-origin: 85% 55%;
-}
-
-.entry-hero-art .entry-hero-photo {
-  inset: 0;
-}
-
-/* Bundled art (refuel): the full image, fuel door kept in view on the right. */
-.entry-hero-art .entry-hero-photo img {
-  object-position: 70% 50%;
-  transform: none;
-}
-
-.entry-hero-front .entry-hero-photo img {
-  object-position: left center;
-  transform-origin: 20% 60%;
-}
-
-/* Fade the photo into the page: from the left (behind the text) and the
-   bottom (into the first card). */
-.entry-hero-photo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--color-bg) 0%, var(--color-bg-transparent) 55%),
-    linear-gradient(0deg, var(--color-bg) 0%, var(--color-bg-transparent) 45%),
-    linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 30%);
-}
-
-.vehicle-sold .entry-hero-photo img {
-  filter: grayscale(1);
-}
-
-.entry-hero-text {
-  position: relative;
-}
-
-/* Top bar of entry pages: fixed, so back (left) and the page's actions
-   (right) stay in reach while scrolling. It gains a frosted page-colored
-   background once the header has scrolled away. */
-.entry-topbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 20;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  padding: calc(var(--space-5) + env(safe-area-inset-top)) var(--pad) var(--space-3);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  pointer-events: none;
-}
-
-.entry-topbar > *,
-.entry-topbar-actions > * {
-  pointer-events: auto;
-}
-
-.entry-topbar-actions {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.entry-topbar .entry-delete {
-  background: var(--color-icon-btn);
-}
-
-.entry-topbar-space {
-  height: var(--touch-target);
-  flex: none;
-}
-
-@supports (animation-timeline: scroll()) {
-  .entry-topbar {
-    animation: topbar-frost linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 80px 160px;
-  }
-
-  /* Same parallax as Home: photo 0.4x, title 0.6x fading out. */
-  .entry-hero-photo {
-    animation: hero-photo-parallax linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
-  }
-
-  .entry-hero-text {
-    animation: hero-title-parallax linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
-  }
-}
-
-@keyframes topbar-frost {
-  from {
-    background-color: var(--color-bg-transparent);
-    -webkit-backdrop-filter: blur(0);
-    backdrop-filter: blur(0);
-  }
-  to {
-    background-color: var(--color-bg-frost);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .entry-hero-photo,
-  .entry-hero-text {
-    animation: none;
-  }
-}
-
 /* Entry pages have no tab bar: no room kept for it at the bottom. */
 .app-no-tabbar {
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
-}
-
-.entry-hero-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-}
-
-.entry-hero-title {
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-display);
-  font-size: var(--font-size-display);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.05;
-  letter-spacing: var(--letter-display);
-}
-
-.entry-hero-sub {
-  margin: 0;
-  color: var(--color-text-muted);
 }
 
 /* Rows inside the form cards: icon, label, value. */
@@ -2970,8 +2837,7 @@ img.themed-dark {
   flex: 1;
 }
 
-.entry-delete {
-  background: var(--color-danger-soft);
+.page-head-btn-danger {
   color: var(--color-danger);
 }
 

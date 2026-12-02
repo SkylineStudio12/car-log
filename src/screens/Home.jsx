@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARALLAX_MAX } from '../parallax.js';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { BackupBanner } from '../components/BackupBanner.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ComingUp } from '../components/ComingUp.jsx';
 import { Avatar } from '../components/Avatar.jsx';
@@ -56,8 +57,7 @@ export function Home() {
   if (!vehicle) {
     return (
       <main className="screen">
-        <h1 className="screen-title">Car Log</h1>
-        <p className="screen-sub">No vehicles yet</p>
+        <PageHeader title="Car Log" subtitle="No vehicles yet" />
         <section className="card intro-card">
           <p>Every fill-up, every service, every expense. All in one place.</p>
           <a className="btn btn-primary btn-block" href="#/vehicle/new">

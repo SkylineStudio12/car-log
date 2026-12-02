@@ -21,7 +21,6 @@
   /* ---------- Color ---------- */
   --color-bg: var(--paper);
   --color-bg-transparent: rgba(242, 243, 241, 0);
-  --color-bg-frost: rgba(242, 243, 241, 0.82);
   /* Behind the (white) iOS status bar text, so it reads on light pages. */
   --status-scrim: rgba(15, 17, 15, 0.28);
   --color-surface: var(--white);
@@ -36,7 +35,6 @@
   --color-primary-text: var(--white);
   --color-danger: var(--warn);
   --color-danger-text: var(--white);
-  --color-danger-soft: rgba(229, 101, 78, 0.14);
   --color-focus: var(--accent-ink);
   --color-overlay: rgba(10, 12, 10, 0.55);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -171,8 +169,6 @@
   --font-size-hero: 44px;
   --font-size-hero-title: 48px;
   --photo-hero-offset: 16px;
-  --entry-hero-height: 200px;
-  --entry-hero-zoom: 1.7;
   --parallax-photo: 0.4;
   --parallax-title: 0.6;
   --parallax-title-fade: 220;
@@ -209,7 +205,6 @@
     color-scheme: dark;
     --color-bg: #0f110f;
     --color-bg-transparent: rgba(15, 17, 15, 0);
-    --color-bg-frost: rgba(15, 17, 15, 0.82);
     --status-scrim: transparent;
     --color-surface: #191c19;
     --color-surface-muted: #242824;
@@ -255,7 +250,6 @@
   color-scheme: dark;
   --color-bg: #0f110f;
   --color-bg-transparent: rgba(15, 17, 15, 0);
-  --color-bg-frost: rgba(15, 17, 15, 0.82);
   --status-scrim: transparent;
   --color-surface: #191c19;
   --color-surface-muted: #242824;

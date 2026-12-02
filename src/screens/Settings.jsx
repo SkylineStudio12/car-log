@@ -7,6 +7,7 @@ import { ENTRY_TYPES, ENTRY_TYPE_LABELS } from '../domain/enums.js';
 import { buildId } from '../sw-register.js';
 import { Dialog } from '../components/Dialog.jsx';
 import { Avatar } from '../components/Avatar.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { THEMES, getTheme, setTheme, getMelted, setMelted } from '../theme.js';
 import { Field, Toggle } from '../components/Fields.jsx';
@@ -96,13 +97,7 @@ export function Settings() {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <a className="circle" href="#/" aria-label="Home">
-          <Icon name="back" />
-        </a>
-        <span />
-      </header>
-      <h1 className="screen-title">Settings</h1>
+      <PageHeader back="#/" title="Settings" subtitle="Profile, backup, voice and appearance" />
 
       {message && (
         <div className="banner" role="status">

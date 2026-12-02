@@ -4,6 +4,7 @@ import { useRoute, match, back, navigate } from '../router.js';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Field, NumInput, TextInput, Select } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
+import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { nextDue, sortByUrgency, withLastDone, REMINDER_DEFAULTS } from '../domain/reminders.js';
 import { currentOdometer } from '../domain/odometer.js';
@@ -65,18 +66,18 @@ function ReminderList() {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <a className="circle" href="#/" aria-label="Home">
-          <Icon name="back" />
-        </a>
-        {vehicle && (
-          <a className="circle" href="#/reminder/new" aria-label="Add reminder">
-            <Icon name="plus" />
-          </a>
-        )}
-      </header>
-      <h1 className="screen-title">Reminders</h1>
-      <VehiclePicker sub />
+      <PageHeader
+        back="#/"
+        title="Reminders"
+        subtitle={<VehiclePicker sub />}
+        right={
+          vehicle && (
+            <a className="circle page-head-btn" href="#/reminder/new" aria-label="Add reminder">
+              <Icon name="plus" />
+            </a>
+          )
+        }
+      />
       {!vehicle && <p className="empty">No vehicles.</p>}
       {vehicle && items.length === 0 && (
         <p className="empty">No reminders. Add, for example, an oil service, ITP or insurance.</p>
@@ -215,13 +216,7 @@ function ReminderForm({ id }) {
 
   return (
     <main className="screen">
-      <header className="screen-header">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back('/reminders')}>
-          <Icon name="back" />
-        </button>
-        <span className="muted small">{vehicle.name}</span>
-      </header>
-      <h1 className="screen-title screen-title-md">{original ? 'Reminder' : 'New reminder'}</h1>
+      <PageHeader back="/reminders" title={original ? 'Reminder' : 'New reminder'} subtitle={vehicle.name} />
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
           <Field label="Category">
