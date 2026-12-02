@@ -26,6 +26,7 @@ import { currentOdometer, lastOdometerBefore } from '../domain/odometer.js';
 import { fillThird, touch, recentStations, recentPlaces, lastUnitPrice, REFUEL_FIELDS } from '../domain/refuel.js';
 import { newId } from '../id.js';
 import { takeDraft, applyDraft } from '../voice/draft.js';
+import { available, isUsedUp, UNIT_LABELS } from '../domain/storage.js';
 import { Field, NumInput, Toggle, CurrencySelect } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -101,10 +102,12 @@ function toForm(type, e, prefillOdometer) {
     unitPrice: toInputNumber(e?.unitPrice, 4),
     isFull: e ? e.isFull !== false : true,
     missedPrevious: !!e?.missedPrevious,
+    // costs: parts and consumables taken from storage
+    used: (e?.usedFromStorage || []).map((u) => ({ itemId: u.itemId, quantity: toInputNumber(u.quantity, 3) })),
   };
 }
 
-function fromForm(type, f, { original, vehicleId }) {
+function fromForm(type, f, { original, vehicleId, storageLimit }) {
   const errors = {};
   const date =
     original && toInputDateTime(original.date) === f.date ? original.date : fromInputDateTime(f.date) || toIsoLocal();
@@ -138,6 +141,22 @@ function fromForm(type, f, { original, vehicleId }) {
     notes: f.notes.trim() || null,
     source: original?.source || 'app',
   };
+  delete entry.usedFromStorage;
+  if (type === 'service' || type === 'expense') {
+    const used = [];
+    for (const u of f.used || []) {
+      if (!u.itemId) continue;
+      const q = parseDecimal(u.quantity);
+      if (!(q > 0)) {
+        errors.used = 'Enter how much you used.';
+        continue;
+      }
+      const max = storageLimit ? storageLimit(u.itemId) : Infinity;
+      if (q > max + 1e-9) errors.used = `Only ${formatNumber(max, 2, 0)} left of that item.`;
+      used.push({ itemId: u.itemId, quantity: q });
+    }
+    if (used.length) entry.usedFromStorage = used;
+  }
   if (type === 'refuel') {
     entry.liters = f.liters.trim() ? parseDecimal(f.liters) : null;
     entry.unitPrice = f.unitPrice.trim() ? parseDecimal(f.unitPrice) : null;
@@ -223,7 +242,11 @@ function EntryForm({ type, vehicleId, original }) {
     e.preventDefault();
     // A cost is stored as a service or an expense, decided by its category.
     const storedType = isCostType(type) ? typeForCategory(f.category, original?.type) : type;
-    const { entry, errors } = fromForm(storedType, f, { original, vehicleId });
+    const storageLimit = (itemId) => {
+      const it = data.storage.find((i) => i.id === itemId);
+      return it ? available(it, original?.usedFromStorage) : 0;
+    };
+    const { entry, errors } = fromForm(storedType, f, { original, vehicleId, storageLimit });
     setErrors(errors);
     if (Object.keys(errors).length) return;
     await data.saveEntry(entry);
@@ -339,6 +362,14 @@ function EntryForm({ type, vehicleId, original }) {
             {errors.amount && <span className="field-error">{errors.amount}</span>}
             <DateRowInput value={f.date} onChange={set('date')} />
           </section>
+
+          <FromStorage
+            rows={f.used}
+            onChange={set('used')}
+            storage={data.storage}
+            originalUsed={original?.usedFromStorage}
+            error={errors.used}
+          />
 
           <section className="card entry-card">
             <PlaceInput value={f.place} onChange={set('place')} places={places} placeholder="Garage, shop or city" />
@@ -912,6 +943,99 @@ function NoteInput({ value, onChange, rows = 2 }) {
 }
 
 /** A saved service or expense, read-only (same idea as RefuelView). */
+/** Read-only list of what a cost took from storage. */
+function UsedFromStorage({ used }) {
+  const { storage } = useData();
+  return (
+    <section className="card entry-card entry-view">
+      <span className="form-block-label">
+        <Icon name="shelf" /> From storage
+      </span>
+      {used.map((u, i) => {
+        const it = storage.find((x) => x.id === u.itemId);
+        return (
+          <a key={i} className="form-row" href={it ? `#/storage/${encodeURIComponent(it.id)}` : undefined}>
+            <span className="form-row-label">{it ? it.name : 'Removed item'}</span>
+            <span className="form-row-value">
+              {formatNumber(u.quantity, 2, 0)} {it ? UNIT_LABELS[it.unit] : ''}
+            </span>
+          </a>
+        );
+      })}
+    </section>
+  );
+}
+
+/**
+ * Cost form block: what this cost took from storage. Each row is an item
+ * and a quantity; saving takes it off the shelf (db.putEntry).
+ */
+function FromStorage({ rows, onChange, storage, originalUsed, error }) {
+  const usedIds = new Set(rows.map((r) => r.itemId));
+  const inUse = new Set((originalUsed || []).map((u) => u.itemId));
+  // Items with something left, plus any this entry already holds.
+  const choosable = storage
+    .filter((it) => !isUsedUp(it) || inUse.has(it.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (!choosable.length && !rows.length) return null;
+  const setRow = (i, patch) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const free = choosable.filter((it) => !usedIds.has(it.id));
+  return (
+    <section className="card entry-card">
+      <span className="form-block-label">
+        <Icon name="shelf" /> From storage
+      </span>
+      {rows.map((r, i) => {
+        const it = storage.find((x) => x.id === r.itemId);
+        const left = it ? available(it, originalUsed) : 0;
+        return (
+          <div key={i} className="storage-use-row">
+            <select
+              className="input"
+              value={r.itemId}
+              aria-label="Item"
+              onChange={(e) => setRow(i, { itemId: e.target.value })}
+            >
+              {choosable
+                .filter((x) => x.id === r.itemId || !usedIds.has(x.id))
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+            </select>
+            <NumInput
+              value={r.quantity}
+              onChange={(v) => setRow(i, { quantity: v })}
+              aria-label="Quantity used"
+              placeholder={it ? `${formatNumber(left, 2, 0)} left` : ''}
+            />
+            <span className="storage-use-unit">{it ? UNIT_LABELS[it.unit] : ''}</span>
+            <button
+              type="button"
+              className="circle circle-sm"
+              aria-label="Remove"
+              onClick={() => onChange(rows.filter((_, j) => j !== i))}
+            >
+              <Icon name="trash" />
+            </button>
+          </div>
+        );
+      })}
+      {error && <span className="field-error">{error}</span>}
+      {free.length > 0 && (
+        <button
+          type="button"
+          className="btn btn-small"
+          onClick={() => onChange([...rows, { itemId: free[0].id, quantity: '' }])}
+        >
+          <Icon name="plus" /> Use something from storage
+        </button>
+      )}
+    </section>
+  );
+}
+
 function CostView({ entry: e, vehicle, onEdit, onDelete }) {
   const foreign = e.currency && e.currency !== 'RON';
   return (
@@ -951,6 +1075,8 @@ function CostView({ entry: e, vehicle, onEdit, onDelete }) {
           <span className="form-row-value">{formatDateTime(e.date)}</span>
         </div>
       </section>
+
+      {e.usedFromStorage?.length > 0 && <UsedFromStorage used={e.usedFromStorage} />}
 
       {(e.place || e.notes || foreign || e.odometerEstimated) && (
         <section className="card entry-card entry-view">

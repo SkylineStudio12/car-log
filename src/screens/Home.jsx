@@ -84,6 +84,9 @@ export function Home() {
             {dueCount > 0 && <span className="notif-badge">{dueCount}</span>}
           </a>
           <div className="home-topbar-group">
+            <a className="circle" href="#/storage" aria-label="Storage">
+              <Icon name="shelf" />
+            </a>
             <a className="circle" href="#/vehicles" aria-label="My garage">
               <Icon name="vehicles" />
             </a>

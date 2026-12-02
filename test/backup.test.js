@@ -14,16 +14,20 @@ test('fixture validates and round-trips through buildBackup', () => {
 
 test('buildBackup has the documented top-level shape', () => {
   const b = buildBackup({ vehicles: [], entries: [], reminders: [], settings: {} }, new Date('2026-11-28T07:00:00Z'));
-  assert.deepEqual(Object.keys(b), ['schemaVersion', 'exportedAt', 'vehicles', 'entries', 'reminders', 'settings']);
-  assert.equal(b.schemaVersion, 1);
+  assert.deepEqual(Object.keys(b), ['schemaVersion', 'exportedAt', 'vehicles', 'entries', 'reminders', 'storage', 'settings']);
+  assert.equal(b.schemaVersion, 2);
+  assert.deepEqual(b.storage, []);
   assert.equal(b.exportedAt, '2026-11-28T09:00:00+02:00');
   assert.deepEqual(b.settings, { baseCurrency: 'RON', lastBackupAt: null, avatar: null });
   assert.equal(backupFileName(new Date('2026-11-28T07:00:00Z')), 'car-log-backup-2026-11-28.json');
 });
 
 test('rejects wrong or missing schemaVersion', () => {
-  assert.equal(validateBackup({ ...fixture(), schemaVersion: 2 }).ok, false);
-  assert.match(validateBackup({ ...fixture(), schemaVersion: 2 }).errors[0], /newer version/);
+  assert.equal(validateBackup({ ...fixture(), schemaVersion: 3 }).ok, false);
+  assert.match(validateBackup({ ...fixture(), schemaVersion: 3 }).errors[0], /newer version/);
+  // v1 (no storage) and v2 both import.
+  assert.equal(validateBackup({ ...fixture(), schemaVersion: 1 }).ok, true);
+  assert.equal(validateBackup({ ...fixture(), schemaVersion: 2, storage: [] }).ok, true);
   assert.equal(validateBackup({ vehicles: [], entries: [], reminders: [] }).ok, false);
   assert.equal(validateBackup(null).ok, false);
   assert.equal(validateBackup([]).ok, false);

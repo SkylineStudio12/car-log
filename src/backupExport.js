@@ -7,10 +7,10 @@ import { toIsoLocal } from './domain/format.js';
 
 /** @returns {'shared'|'downloaded'|'cancelled'} */
 export async function exportBackup(data) {
-  const { vehicles, entries, reminders, settings } = data;
+  const { vehicles, entries, reminders, storage, settings } = data;
   const now = new Date();
   const json = JSON.stringify(
-    buildBackup({ vehicles, entries, reminders, settings: { ...settings, lastBackupAt: toIsoLocal(now) } }, now),
+    buildBackup({ vehicles, entries, reminders, storage, settings: { ...settings, lastBackupAt: toIsoLocal(now) } }, now),
     null,
     2,
   );

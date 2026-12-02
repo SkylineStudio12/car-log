@@ -67,3 +67,18 @@ Kept in `localStorage` on the device; never exported:
 
 - `car-log:theme`, `car-log:tabbar-melted`: appearance.
 - `car-log:openai-key`: the user's own OpenAI API key for voice entry (hold +). Sent only to api.openai.com. A voice entry creates no new fields: the spoken note fills a normal new-entry form, which the user reviews and saves (`source: app`).
+
+## Storage (schemaVersion 2)
+
+Parts and consumables bought but not yet fitted (oil, filters, pads…), like Bike Log's shelf. IndexedDB store `storage` (DB version 2); in the backup as `storage: []`. A schemaVersion 1 backup still imports, with an empty storage.
+
+Storage item:
+
+- `id`, `name` (e.g. "Castrol Edge 5W-30")
+- `category`: one of the cost categories, or null
+- `quantity`: number left on the shelf (0 = used up; kept, listed under "Used up")
+- `unit`: `pcs` | `L` | `set`
+- `vehicleId`: optional, the vehicle it's meant for (null = any)
+- `price`, `currency` (RON), `rateToRon`, `purchasedAt`, `place`, `notes`: optional
+
+Entries (service/expense) gain an optional `usedFromStorage: [{ itemId, quantity }]`. Saving an entry moves each item's `quantity` by the difference between the stored entry's list and the new one, in the same transaction; deleting the entry puts it all back. Deleting a storage item removes it from the entries that used it (their costs stay).

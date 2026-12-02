@@ -52,7 +52,7 @@ export function dueText(due) {
   if (due.kmLeft != null) {
     parts.push(due.kmLeft < 0 ? `${formatKm(-due.kmLeft)} overdue` : `in ${formatKm(due.kmLeft)}`);
   } else if (due.dueKm != null) {
-    parts.push(`la ${formatKm(due.dueKm)}`);
+    parts.push(`at ${formatKm(due.dueKm)}`);
   }
   return parts.length ? parts.join(' · ') : 'Enter when it was last done.';
 }
