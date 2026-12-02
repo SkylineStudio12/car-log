@@ -139,6 +139,20 @@
   justify-content: center;
   gap: var(--tab-gap);
   align-items: center;
+  /* Room for the liquid's shadow inside the group's own box: Safari paints
+     the moving liquid on a layer the size of that box, so a shadow reaching
+     past it was cut off while Home and Stats slid back out. The negative
+     margin keeps the bar's size and position. */
+  padding: var(--tab-shadow-room) calc(var(--tab-shadow-room) * 1.5) calc(var(--tab-shadow-room) * 2);
+  margin: calc(var(--tab-shadow-room) * -1) calc(var(--tab-shadow-room) * -1.5) calc(var(--tab-shadow-room) * -2);
+  --tab-shadow-room: 24px;
+  pointer-events: none;
+}
+
+/* Only the buttons take taps, not the shadow room around them. */
+.tabbar-liquid a,
+.tabbar-liquid .tab-plus {
+  pointer-events: auto;
 }
 
 .tabbar-liquid .tab-center {
