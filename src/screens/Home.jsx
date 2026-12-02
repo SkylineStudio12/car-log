@@ -96,6 +96,8 @@ export function Home() {
         <a
           href={`#/vehicle/${encodeURIComponent(vehicle.id)}`}
           aria-label="Vehicle details"
+          data-vt="car-photo"
+          data-vt-id={vehicle.id}
           className={`vehicle-hero-photo${vehicle.photo || vehicle.photoDark ? '' : ' vehicle-hero-empty'}`}
         >
           {vehicle.photo || vehicle.photoDark ? (
@@ -325,7 +327,9 @@ function EntryRow({ entry: e, consumption }) {
           <Icon name={e.type} />
         </span>
         <span className="row-main">
-          <span className="row-title">{entryTitle(e)}</span>
+          <span className="row-title" data-vt="entry-title" data-vt-id={e.id}>
+            {entryTitle(e)}
+          </span>
           <span className="row-sub">{sub}</span>
         </span>
         {(e.amount != null || side) && (

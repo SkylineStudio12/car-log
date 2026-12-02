@@ -1349,8 +1349,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 
 /* The page runs under the iOS status bar (black-translucent), whose text is
    white: a soft shade behind it keeps the clock readable on light pages. */
-.app::before {
-  content: '';
+.status-scrim {
   position: fixed;
   top: 0;
   left: 0;
@@ -2880,4 +2879,165 @@ img.themed-dark {
 .settings-version {
   margin: 0;
   text-align: center;
+}
+
+/* ---------- Page transitions (View Transitions API) ----------
+   src/pageTransition.js runs every route change through
+   document.startViewTransition where the browser has it. <html data-nav>
+   is forward, back or replace; <html data-vt-active> is set while one runs.
+   Without the API none of this applies and pages change as before. */
+
+/* The page itself slides in from the side it is coming from, so the
+   screen's own fade-in would only add a second fade. */
+:root[data-nav] .screen {
+  animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-page);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(root) {
+  animation-name: vt-page-out;
+}
+
+::view-transition-new(root) {
+  animation-name: vt-page-in;
+}
+
+:root[data-nav='back']::view-transition-old(root) {
+  animation-name: vt-page-out-back;
+}
+
+:root[data-nav='back']::view-transition-new(root) {
+  animation-name: vt-page-in-back;
+}
+
+/* Tab switches and redirects: a plain crossfade. */
+:root[data-nav='replace']::view-transition-old(root) {
+  animation-name: vt-fade-out;
+}
+
+:root[data-nav='replace']::view-transition-new(root) {
+  animation-name: vt-fade-in;
+}
+
+@keyframes vt-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-shift));
+  }
+}
+
+@keyframes vt-page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--page-shift) * -0.5));
+  }
+}
+
+@keyframes vt-page-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--page-shift) * -0.5));
+  }
+}
+
+@keyframes vt-page-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(var(--page-shift));
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Shared elements: the car photo and the entry's title move and grow into
+   the next page's header (Back: shrink back into the list). The row's icon
+   just goes with the page. */
+::view-transition-group(car-photo),
+::view-transition-group(entry-title) {
+  animation-duration: var(--duration-morph);
+  animation-timing-function: var(--ease-page);
+}
+
+/* Fill the moving box and crop instead of stretching when the two ends
+   differ in shape (a capped hero photo). */
+::view-transition-old(car-photo),
+::view-transition-new(car-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation-duration: var(--duration-morph);
+  animation-timing-function: var(--ease-page);
+}
+
+/* Titles scale with the box's height (the font size), from the left edge,
+   whatever their widths: the row's small title grows into the page's. */
+::view-transition-old(entry-title),
+::view-transition-new(entry-title) {
+  width: auto;
+  height: 100%;
+  animation-duration: var(--duration-morph);
+}
+
+/* The tab bar and the status-bar shade stay where they are. Named only
+   while a transition runs: a view-transition-name would otherwise cut the
+   tab bar's glass off from the page behind it. */
+:root[data-vt-active] .tabbar {
+  view-transition-name: tabbar;
+}
+
+:root[data-vt-active] .status-scrim {
+  view-transition-name: status-scrim;
+}
+
+::view-transition-group(tabbar),
+::view-transition-group(status-scrim),
+::view-transition-old(tabbar),
+::view-transition-new(tabbar),
+::view-transition-old(status-scrim),
+::view-transition-new(status-scrim) {
+  animation: none;
+}
+
+/* Pages without a tab bar (entries): it fades out or back in. */
+::view-transition-old(tabbar):only-child {
+  animation: vt-fade-out var(--duration-page) var(--ease-page) both;
+}
+
+::view-transition-new(tabbar):only-child {
+  animation: vt-fade-in var(--duration-page) var(--ease-page) both;
+}
+
+/* Reduced motion: no slide and no morph (pageTransition.js names no shared
+   elements then), only a quick crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  :root[data-nav]::view-transition-old(root) {
+    animation: vt-fade-out var(--duration-fast) linear both;
+  }
+
+  ::view-transition-new(root),
+  :root[data-nav]::view-transition-new(root) {
+    animation: vt-fade-in var(--duration-fast) linear both;
+  }
+
+  ::view-transition-old(tabbar):only-child,
+  ::view-transition-new(tabbar):only-child {
+    animation-duration: var(--duration-fast);
+  }
 }
