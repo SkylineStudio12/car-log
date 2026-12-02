@@ -1454,7 +1454,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   margin-top: var(--space-1);
   font-family: var(--font-display);
   font-size: var(--font-size-hero-title);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-display);
   line-height: 1;
   letter-spacing: var(--letter-display);
   overflow-wrap: anywhere;
