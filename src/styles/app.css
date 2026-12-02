@@ -2070,8 +2070,11 @@ img.themed-dark {
 }
 
 /* ---------- Garage cards (Bike Log's garage) ----------
-   The photo fills the card; a frosted dark bar at the bottom holds the name,
-   the odometer and a chevron. The card is dark in both themes (Bike Log's
+   The whole photo sits across the top of the card at its own aspect ratio (no
+   cover crop: studio shots keep the car in the lower half of the frame). A
+   blurred, darkened copy of it fills the card behind, and the frosted dark bar
+   with the name, the odometer and a chevron sits just under the photo,
+   overlapping only its bottom edge. The card is dark in both themes (Bike Log's
    ink gradient) so the white text on the glass always reads, with or
    without a photo. */
 .garage-cards {
@@ -2086,7 +2089,6 @@ img.themed-dark {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: var(--space-3);
   border-radius: var(--radius-lg);
   overflow: hidden;
   background: var(--color-garage-card-bg);
@@ -2105,18 +2107,49 @@ img.themed-dark {
   outline-offset: var(--focus-ring-width);
 }
 
-.garage-card-photo {
+/* With a photo the card is as tall as the photo plus the bar. */
+.garage-card-has-photo {
+  min-height: 0;
+  justify-content: flex-start;
+}
+
+.garage-card-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.garage-card-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--garage-card-backdrop-shade);
+}
+
+.garage-card-blur {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center bottom;
+  filter: blur(var(--garage-card-backdrop-blur));
+  transform: scale(1.3);
 }
 
-.garage-card-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--garage-card-scrim);
+.garage-card-frame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+/* The whole photo, full width, at its own aspect ratio. Its bottom edge
+   fades into the blurred copy where the bar overlaps it. */
+.garage-card-photo {
+  width: 100%;
+  height: auto;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
 }
 
 /* No photo: the car icon, faint, above the glass bar. */
@@ -2152,6 +2185,7 @@ img.themed-dark {
 
 .garage-card-glass {
   position: relative;
+  margin: var(--space-3);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -2161,6 +2195,10 @@ img.themed-dark {
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
   border: var(--border-width) solid var(--color-on-dark-line);
+}
+
+.garage-card-has-photo .garage-card-glass {
+  margin-top: calc(-1 * var(--garage-card-overlap));
 }
 
 .garage-card-name {
@@ -2202,9 +2240,27 @@ img.themed-dark {
   min-height: var(--garage-card-sold-height);
 }
 
+/* Sold: a short card. The whole car, small and grey, centred on the blurred
+   copy; its sides fade out so the photo's own edges do not show. */
 .garage-card-sold .garage-card-photo {
+  width: auto;
+  max-width: 100%;
+  height: var(--garage-card-sold-photo);
+  object-fit: contain;
   filter: grayscale(1);
-  opacity: 0.75;
+  opacity: 0.8;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent),
+    linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
+  mask-composite: intersect;
+}
+
+.garage-card-sold .garage-card-blur {
+  filter: blur(var(--garage-card-backdrop-blur)) grayscale(1);
 }
 
 /* A sold card is too short for the placeholder icon above the glass bar. */

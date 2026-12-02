@@ -67,7 +67,8 @@
   --color-garage-card-bg:
     radial-gradient(120% 90% at 85% -10%, rgba(239, 255, 59, 0.12), transparent 55%),
     linear-gradient(165deg, var(--ink-soft) 0%, var(--ink) 62%);
-  --garage-card-scrim: linear-gradient(180deg, transparent 45%, rgba(10, 12, 10, 0.45) 100%);
+  /* Darkens the blurred copy of the photo that fills the card under the bar. */
+  --garage-card-backdrop-shade: rgba(10, 12, 10, 0.42);
   --color-glass: rgba(15, 17, 15, 0.34);
   --color-garage-go-bg: var(--white);
   --color-garage-go-fg: var(--ink);
@@ -185,6 +186,10 @@
   --garage-card-height: 240px;
   --garage-card-sold-height: 130px;
   --garage-card-glass-room: 72px;
+  /* How much of the photo's bottom edge the glass bar overlaps. */
+  --garage-card-overlap: 16px;
+  --garage-card-sold-photo: 96px;
+  --garage-card-backdrop-blur: 28px;
   --garage-card-icon: 72px;
   --glass-blur: 22px;
 

@@ -125,8 +125,11 @@ function CarList() {
   );
 }
 
-/** Bike Log's garage card: the photo fills the card, a frosted bar at the
- * bottom holds the name, the odometer and a chevron. Opens the car's page. */
+/** Bike Log's garage card: the whole photo across the top at its own aspect
+ * ratio, a blurred copy of it filling the card behind, and a frosted bar just
+ * under the photo with the name, the odometer and a chevron. The bar only
+ * overlaps the photo's bottom edge, so it never covers the car. Opens the
+ * car's page. */
 function CarCard({ vehicle: v, onHome }) {
   const { entries } = useData();
   const due = useDueReminders(v);
@@ -137,11 +140,18 @@ function CarCard({ vehicle: v, onHome }) {
   const km = (sold && v.sale?.odometerEstimated ? '~' : '') + formatKm(odo);
   const hasPhoto = !!(v.photo || v.photoDark);
   return (
-    <a className={`garage-card${sold ? ' garage-card-sold' : ''}`} href={`#/vehicle/${encodeURIComponent(v.id)}`}>
+    <a
+      className={`garage-card${sold ? ' garage-card-sold' : ''}${hasPhoto ? ' garage-card-has-photo' : ''}`}
+      href={`#/vehicle/${encodeURIComponent(v.id)}`}
+    >
       {hasPhoto ? (
         <>
-          <ThemedImage className="garage-card-photo" light={v.photo} dark={v.photoDark} />
-          <span className="garage-card-scrim" />
+          <span className="garage-card-backdrop" aria-hidden="true">
+            <ThemedImage className="garage-card-blur" light={v.photo} dark={v.photoDark} />
+          </span>
+          <span className="garage-card-frame">
+            <ThemedImage className="garage-card-photo" light={v.photo} dark={v.photoDark} />
+          </span>
         </>
       ) : (
         <span className="garage-card-empty">
