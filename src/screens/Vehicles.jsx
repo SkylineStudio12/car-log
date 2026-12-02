@@ -20,9 +20,11 @@ import { isUsedUp } from '../domain/storage.js';
 
 export function Vehicles() {
   const path = useRoute();
-  if (path === '/vehicle/new') return <VehicleForm />;
+  // Keyed by route: going from one car's form to another's (or from New)
+  // starts over instead of keeping the last car's fields.
+  if (path === '/vehicle/new') return <VehicleForm key="new" />;
   const m = match('/vehicle/:id', path);
-  if (m) return <VehicleForm id={m.id} />;
+  if (m) return <VehicleForm key={m.id} id={m.id} />;
   return <Garage tab={path === STORAGE_LIST ? 'storage' : 'cars'} />;
 }
 
@@ -278,7 +280,9 @@ function VehicleForm({ id }) {
   const [f, setF] = useState(() => toForm(original));
   const [errors, setErrors] = useState({});
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [, setActive] = useActiveVehicle();
+  const [active, setActive] = useActiveVehicle();
+  // A new vehicle goes on Home once added, unless switched off in the header.
+  const [showOnHome, setShowOnHome] = useState(true);
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
   // Photos of an existing vehicle save as soon as they are picked or deleted,
   // on their own: the rest of the form still waits for Save.
@@ -301,7 +305,7 @@ function VehicleForm({ id }) {
     setErrors(errors);
     if (Object.keys(errors).length) return;
     await data.saveVehicle(vehicle);
-    if (!original) setActive(vehicle.id);
+    if (!original && (showOnHome || data.vehicles.length === 0)) setActive(vehicle.id);
     back('/vehicles');
   }
 
@@ -327,26 +331,43 @@ function VehicleForm({ id }) {
     <main className="screen">
       <PageHeader
         back="/vehicles"
-        title={original ? 'Edit vehicle' : 'New vehicle'}
-        subtitle={original ? original.name : 'Add a vehicle'}
+        title={original ? original.name : 'New vehicle'}
+        subtitle={original ? editSubtitle(original) : 'Add a vehicle to your garage.'}
+        right={
+          <HomeButton
+            original={original}
+            count={data.vehicles.length}
+            onHome={original ? active?.id === original.id : showOnHome}
+            onToggle={original ? () => setActive(original.id) : () => setShowOnHome((on) => !on)}
+          />
+        }
       />
 
-      <form className="form" onSubmit={save} noValidate>
-        <section className="card">
-          <PhotoField
-            label="Photo"
-            hint="Shown on Home in the light theme."
+      <form className="form veh-form" onSubmit={save} noValidate>
+        <section className="card set-card">
+          <CardTitle>Photos</CardTitle>
+          <PhotoRow
+            title="Main photo"
+            sub="Light theme"
             value={f.photo}
             onChange={setPhoto('photo')}
             vtId={original?.id}
           />
-          <PhotoField
-            label="Photo for dark theme"
-            hint="Optional. Shown instead in the dark theme, e.g. the same car on a dark background."
+          <PhotoRow
+            title="Dark theme"
+            sub="Optional"
             value={f.photoDark}
             onChange={setPhoto('photoDark')}
             vtId={original?.id}
           />
+          <p className="muted small">
+            Shown on Home. The dark theme photo replaces the main one in the dark theme, e.g. the same car on a dark
+            background.{original && ' Photo changes save right away.'}
+          </p>
+        </section>
+
+        <section className="card set-card">
+          <CardTitle>Vehicle details</CardTitle>
           <Field label="Name" error={errors.name}>
             <TextInput
               value={f.name}
@@ -376,19 +397,19 @@ function VehicleForm({ id }) {
           </div>
         </section>
 
-        <h2 className="section-title">Purchase</h2>
-        <section className="card">
+        <section className="card set-card">
+          <CardTitle>Purchase</CardTitle>
           <div className="field-row">
             <Field label="Date">
-              <input
-                className="input"
-                type="date"
-                value={f.purchaseDate}
-                onChange={(e) => set('purchaseDate')(e.target.value)}
-              />
+              <DateInput value={f.purchaseDate} onChange={set('purchaseDate')} />
             </Field>
             <Field label="Odometer">
-              <NumInput integer value={f.purchaseOdometer} onChange={set('purchaseOdometer')} />
+              <NumInput
+                integer
+                value={f.purchaseOdometer}
+                onChange={set('purchaseOdometer')}
+                placeholder="e.g. 120000 km"
+              />
             </Field>
           </div>
           <MoneyFields
@@ -402,29 +423,28 @@ function VehicleForm({ id }) {
           </Field>
         </section>
 
-        <h2 className="section-title">Sale</h2>
-        <section className="card">
-          <Toggle label="Vehicle has been sold" checked={f.sold} onChange={toggleSold} />
+        <section className="card set-card">
+          <CardTitle>Sale</CardTitle>
+          <div className="set-toggle">
+            <Toggle label="Vehicle has been sold" checked={f.sold} onChange={toggleSold} />
+          </div>
           {f.sold && (
             <>
               <div className="field-row">
                 <Field label="Date">
-                  <input
-                    className="input"
-                    type="date"
-                    value={f.saleDate}
-                    onChange={(e) => set('saleDate')(e.target.value)}
-                  />
+                  <DateInput value={f.saleDate} onChange={set('saleDate')} />
                 </Field>
                 <Field label="Odometer" error={errors.saleOdometer}>
                   <NumInput integer value={f.saleOdometer} onChange={set('saleOdometer')} />
                 </Field>
               </div>
-              <Toggle
-                label="Estimated odometer"
-                checked={f.saleOdometerEstimated}
-                onChange={set('saleOdometerEstimated')}
-              />
+              <div className="set-toggle">
+                <Toggle
+                  label="Estimated odometer"
+                  checked={f.saleOdometerEstimated}
+                  onChange={set('saleOdometerEstimated')}
+                />
+              </div>
               <MoneyFields label="Price" value={f.saleMoney} onChange={set('saleMoney')} error={errors.saleMoney} />
               <Field label="Note">
                 <TextArea value={f.saleNotes} onChange={set('saleNotes')} />
@@ -433,11 +453,12 @@ function VehicleForm({ id }) {
           )}
         </section>
 
-        <button type="submit" className="btn btn-primary btn-block">
-          Save
+        <button type="submit" className="btn btn-primary btn-block veh-submit">
+          {original ? 'Save' : 'Add vehicle'}
         </button>
         {original && (
-          <button type="button" className="btn btn-danger btn-block" onClick={() => setConfirmDelete(true)}>
+          <button type="button" className="btn btn-block veh-delete" onClick={() => setConfirmDelete(true)}>
+            <Icon name="trash" />
             Delete vehicle
           </button>
         )}
@@ -462,6 +483,58 @@ function VehicleForm({ id }) {
   );
 }
 
+/** "Sold · BMW 320d 2015"; "Edit details and photos." when there is nothing to say. */
+function editSubtitle(v) {
+  const what = [v.make, v.model, v.year].filter(Boolean).join(' ');
+  return [v.status === 'sold' && 'Sold', what].filter(Boolean).join(' · ') || 'Edit details and photos.';
+}
+
+/** Top right: which car Home shows, filled while on. For a new vehicle it
+ * says whether the car goes on Home once added (asked only when there are
+ * other cars; the first car is on Home anyway). For an existing one it puts
+ * the car on Home at once, like the switcher on Home (shown only when there
+ * is more than one car, as the Garage's "On Home" tag). */
+function HomeButton({ original, count, onHome, onToggle }) {
+  if (original ? count < 2 : count < 1) return null;
+  let label = 'Show on Home after adding';
+  if (original) label = onHome ? 'Shown on Home' : 'Show on Home';
+  return (
+    <button
+      type="button"
+      className="circle page-head-btn veh-home"
+      aria-label={label}
+      title={label}
+      aria-pressed={onHome}
+      onClick={onToggle}
+    >
+      <Icon name="bookmark" />
+    </button>
+  );
+}
+
+function CardTitle({ children }) {
+  return (
+    <div className="set-head">
+      <h2 className="set-title">{children}</h2>
+    </div>
+  );
+}
+
+/** Native date input with a calendar icon, and "Select date" while empty. */
+function DateInput({ value, onChange }) {
+  return (
+    <span className={value ? 'veh-date' : 'veh-date veh-date-empty'}>
+      <Icon name="calendar" />
+      <input className="input" type="date" value={value} onChange={(e) => onChange(e.target.value)} />
+      {!value && (
+        <span className="veh-date-ph" aria-hidden="true">
+          Select date
+        </span>
+      )}
+    </span>
+  );
+}
+
 function NotFound() {
   return (
     <main className="screen">
@@ -473,8 +546,9 @@ function NotFound() {
   );
 }
 
-/** Photo picker with preview, delete and the stored size. */
-function PhotoField({ label, hint, value, onChange, vtId }) {
+/** One photo: thumbnail, title, the stored size, then change and delete
+ * (Add while there is none). */
+function PhotoRow({ title, sub, value, onChange, vtId }) {
   const [error, setError] = useState(null);
   const [size, setSize] = useState(null);
   const [saved, setSaved] = useState(false);
@@ -503,36 +577,56 @@ function PhotoField({ label, hint, value, onChange, vtId }) {
     }
   }
 
+  const lowRes = value && size && size.width < LOW_RES_WIDTH;
+  let meta = null;
+  if (value && size) meta = `${saved ? 'Saved · ' : ''}${size.width} × ${size.height} px`;
+  else if (!value && saved) meta = 'Photo deleted';
+  const picker = <input type="file" accept="image/*" hidden onChange={onFile} />;
+  const what = title.toLowerCase();
+
   return (
-    <div className="field" role="group" aria-label={label}>
-      <span className="field-label">{label}</span>
-      <div className="vehicle-header">
+    <div className="veh-photo" role="group" aria-label={title}>
+      <div className="veh-photo-row">
         {/* The Garage card or the Home photo of this car shrinks into it
             (pageTransition.js). */}
-        <span className="vehicle-photo" {...(value && vtId ? { 'data-vt': 'car-photo', 'data-vt-id': vtId } : {})}>
-          {value && <img src={value} alt="" />}
+        <span className="veh-thumb" {...(value && vtId ? { 'data-vt': 'car-photo', 'data-vt-id': vtId } : {})}>
+          {value ? <img src={value} alt="" /> : <Icon name="camera" />}
         </span>
-        <div className="btn-row">
-          <label className="btn btn-small">
-            {value ? 'Change' : 'Add'}
-            <input type="file" accept="image/*" hidden onChange={onFile} />
-          </label>
-          {value && (
-            <button type="button" className="btn btn-small btn-danger" onClick={() => change(null)}>
-              Delete
-            </button>
+        <span className="veh-photo-text">
+          <span className="veh-photo-title">{title}</span>
+          <span className="veh-photo-sub">{sub}</span>
+          {meta && (
+            <span className={lowRes ? 'veh-photo-meta veh-photo-low' : 'veh-photo-meta'} title="Stored size">
+              {meta}
+            </span>
           )}
-        </div>
+        </span>
+        {value ? (
+          <span className="veh-photo-btns">
+            <label className="circle circle-sm veh-icon-btn" aria-label={`Change ${what}`} title={`Change ${what}`}>
+              <Icon name="edit" />
+              {picker}
+            </label>
+            <button
+              type="button"
+              className="circle circle-sm veh-icon-btn veh-icon-danger"
+              aria-label={`Delete ${what}`}
+              title={`Delete ${what}`}
+              onClick={() => change(null)}
+            >
+              <Icon name="trash" />
+            </button>
+          </span>
+        ) : (
+          <label className="btn btn-small set-pill veh-add" aria-label={`Add ${what}`}>
+            <Icon name="plus" />
+            Add
+            {picker}
+          </label>
+        )}
       </div>
       {error && <span className="field-error">{error}</span>}
-      {value && size ? (
-        <span className={size.width < LOW_RES_WIDTH ? 'field-error' : 'field-hint'}>
-          {saved ? 'Saved · ' : ''}Stored at {size.width} × {size.height} px
-          {size.width < LOW_RES_WIDTH && '. Low resolution: pick a larger photo for a sharp Home screen.'}
-        </span>
-      ) : (
-        <span className="field-hint">{saved ? 'Photo deleted.' : hint}</span>
-      )}
+      {lowRes && <span className="field-error">Low resolution: pick a larger photo for a sharp Home screen.</span>}
     </div>
   );
 }

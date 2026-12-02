@@ -3109,6 +3109,209 @@ img.themed-dark {
   text-align: center;
 }
 
+/* ---------- Vehicle form (screens/Vehicles.jsx, VehicleForm) ----------
+   #/vehicle/new and #/vehicle/:id in the Settings card style (.set-card,
+   .set-title): Photos, Vehicle details, Purchase and Sale cards, then a black
+   Save pill and a soft red Delete. Everything starts at the card's left
+   padding edge. */
+
+/* The Home bookmark sits at the top right, level with the back button, and
+   matches it; filled while this car is (or will be) the one on Home. */
+.page-head:has(.veh-home) {
+  position: relative;
+}
+
+.page-head:has(.page-head-nav .circle) .page-head-right:has(.veh-home) {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+.circle.veh-home {
+  width: var(--touch-target);
+  height: var(--touch-target);
+  background: var(--color-icon-btn);
+  box-shadow: none;
+}
+
+.veh-home svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+}
+
+.veh-home[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.veh-home:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Photos: thumbnail, title and theme, then round change and delete. */
+.veh-photo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.veh-photo-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.veh-thumb {
+  width: var(--veh-thumb-w);
+  height: var(--veh-thumb-h);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-photo-bg);
+  color: var(--color-text-muted);
+}
+
+.veh-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.veh-thumb svg {
+  width: var(--glyph-size);
+  height: var(--glyph-size);
+}
+
+.veh-photo-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.veh-photo-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-tight);
+}
+
+.veh-photo-sub {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.veh-photo-meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.veh-photo-low {
+  color: var(--color-danger);
+}
+
+.veh-photo-btns {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.veh-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.veh-icon-danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.veh-icon-btn:focus-within,
+.veh-add:focus-within {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.veh-add {
+  flex: none;
+}
+
+/* Selects get a chevron (fuel, currency). */
+.veh-form select.input {
+  padding-right: calc(var(--space-3) * 2 + 18px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f958f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-3) center;
+  background-size: 18px;
+}
+
+/* Date with a calendar icon in front, and "Select date" while empty. */
+.veh-date {
+  position: relative;
+  display: block;
+}
+
+.veh-date > svg,
+.veh-date-ph {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--color-text-muted);
+}
+
+.veh-date > svg {
+  left: var(--space-3);
+  width: 20px;
+  height: 20px;
+}
+
+.veh-date-ph {
+  left: calc(var(--space-3) + 20px + var(--space-2));
+  font-size: var(--font-size-input);
+  white-space: nowrap;
+}
+
+.veh-date .input {
+  padding-left: calc(var(--space-3) + 20px + var(--space-2));
+}
+
+/* Desktop browsers: their picker button covers the whole field, unseen,
+   so the calendar icon in front is the only one and any tap opens it. */
+.veh-date .input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.veh-date-empty .input:not(:focus)::-webkit-datetime-edit {
+  color: transparent;
+}
+
+.veh-date-empty .input:focus + .veh-date-ph {
+  display: none;
+}
+
+.veh-submit {
+  min-height: var(--veh-submit-h);
+  margin-top: var(--space-2);
+}
+
+.btn.veh-delete {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
 /* ---------- Page transitions (View Transitions API) ----------
    src/pageTransition.js runs every route change through
    document.startViewTransition where the browser has it. <html data-nav>

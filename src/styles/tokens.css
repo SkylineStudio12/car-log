@@ -162,6 +162,9 @@
   --photo-size-xl: 112px;
   --set-icon: 22px;
   --set-badge: 32px;
+  --veh-thumb-w: 88px;
+  --veh-thumb-h: 60px;
+  --veh-submit-h: 54px;
   --photo-hero-height: 220px;
   --photo-hero-max-height: 60vh;
   --photo-hero-focus: 60%;

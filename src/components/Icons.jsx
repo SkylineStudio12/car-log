@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Banknote,
   Bell,
+  Bookmark,
   Calendar,
   Camera,
   ChartColumn,
@@ -70,6 +71,7 @@ const ICONS = {
   camera: Camera,
   key: KeyRound,
   layers: Layers,
+  bookmark: Bookmark,
 };
 
 export function Icon({ name }) {
