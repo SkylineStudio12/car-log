@@ -1,6 +1,7 @@
 // Form building blocks. Numeric fields keep the raw text the user typed (so
 // "53," survives while typing) and are parsed with parseDecimal on save.
 import { CURRENCIES } from '../domain/enums.js';
+import { Icon } from './Icons.jsx';
 
 /** `group` renders a div instead of a label, for chip groups (a label would
  * forward taps on its text to the first button). */
@@ -88,5 +89,21 @@ export function MoneyFields({ label, value, onChange, error }) {
         </Field>
       )}
     </>
+  );
+}
+
+/** Native date input with a calendar icon, and "Select date" while empty
+ * (vehicle and reminder forms; styles in the Vehicle form block). */
+export function DateInput({ value, onChange }) {
+  return (
+    <span className={value ? 'veh-date' : 'veh-date veh-date-empty'}>
+      <Icon name="calendar" />
+      <input className="input" type="date" value={value} onChange={(e) => onChange(e.target.value)} />
+      {!value && (
+        <span className="veh-date-ph" aria-hidden="true">
+          Select date
+        </span>
+      )}
+    </span>
   );
 }

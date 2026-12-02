@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { useRoute, match, back, navigate } from '../router.js';
 import { VehiclePicker } from '../components/VehiclePicker.jsx';
-import { Field, NumInput, TextInput, Select } from '../components/Fields.jsx';
+import { Field, NumInput, TextInput, Select, DateInput } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -60,6 +60,15 @@ export function dueText(due) {
 
 export const STATUS_LABELS = { overdue: 'Overdue', soon: 'Soon', ok: 'OK', unknown: '–' };
 
+/** List groups, in order; empty ones are left out. Each status has its own
+ * pill except "unknown", whose group title already says it. */
+const GROUPS = [
+  { title: 'Due', statuses: ['overdue'] },
+  { title: 'Coming up', statuses: ['soon'] },
+  { title: 'In good shape', statuses: ['ok'] },
+  { title: 'Not tracked yet', statuses: ['unknown'] },
+];
+
 function ReminderList() {
   const [vehicle] = useActiveVehicle();
   const items = useDueReminders(vehicle);
@@ -78,26 +87,62 @@ function ReminderList() {
           )
         }
       />
-      {!vehicle && <p className="empty">No vehicles.</p>}
-      {vehicle && items.length === 0 && (
-        <p className="empty">No reminders. Add, for example, an oil service, ITP or insurance.</p>
+      {!vehicle && (
+        <section className="card set-card">
+          <p className="muted">No vehicles.</p>
+        </section>
       )}
-      {items.length > 0 && <ReminderRows items={items} />}
+      {vehicle && items.length === 0 && (
+        <section className="card set-card">
+          <CardTitle>No reminders</CardTitle>
+          <p className="muted small">Track an oil service, ITP or insurance.</p>
+          <a className="btn btn-small set-pill rem-add" href="#/reminder/new">
+            <Icon name="plus" />
+            Add reminder
+          </a>
+        </section>
+      )}
+      {GROUPS.map((g) => {
+        const group = items.filter((r) => g.statuses.includes(r.due.status));
+        if (!group.length) return null;
+        return (
+          <section key={g.title} className="card set-card">
+            <CardTitle>{g.title}</CardTitle>
+            <ReminderRows items={group} />
+          </section>
+        );
+      })}
     </main>
   );
 }
 
-export function ReminderRows({ items }) {
+function CardTitle({ children }) {
   return (
-    <ul className="list">
+    <div className="set-head">
+      <h2 className="set-title">{children}</h2>
+    </div>
+  );
+}
+
+function StatusPill({ status }) {
+  if (status === 'unknown') return null;
+  return <span className={`badge status-${status}`}>{STATUS_LABELS[status]}</span>;
+}
+
+function ReminderRows({ items }) {
+  return (
+    <ul className="rem-rows">
       {items.map((r) => (
         <li key={r.id}>
-          <a className="row" href={`#/reminder/${encodeURIComponent(r.id)}`}>
-            <span className="row-main">
-              <span className="row-title">{r.title}</span>
-              <span className="row-sub">{dueText(r.due)}</span>
+          <a className="set-row rem-row" href={`#/reminder/${encodeURIComponent(r.id)}`}>
+            <span className="set-row-text">
+              <span className="rem-row-title">{r.title}</span>
+              <span className="set-row-sub">{dueText(r.due)}</span>
             </span>
-            <span className={`badge status-${r.due.status}`}>{STATUS_LABELS[r.due.status]}</span>
+            <StatusPill status={r.due.status} />
+            <span className="set-chevron">
+              <Icon name="chevronRight" />
+            </span>
           </a>
         </li>
       ))}
@@ -217,9 +262,10 @@ function ReminderForm({ id }) {
   return (
     <main className="screen">
       <PageHeader back="/reminders" title={original ? 'Reminder' : 'New reminder'} subtitle={vehicle.name} />
-      <form className="form" onSubmit={save} noValidate>
-        <section className="card">
-          <Field label="Category">
+      <form className="form rem-form" onSubmit={save} noValidate>
+        <section className="card set-card">
+          <CardTitle>Reminder</CardTitle>
+          <Field label="Category" hint="Fills in the usual interval.">
             <Select value={f.category} onChange={pickCategory} options={CATEGORY_OPTIONS} />
           </Field>
           <Field label="Name" error={errors.title}>
@@ -230,8 +276,9 @@ function ReminderForm({ id }) {
             />
           </Field>
         </section>
-        <h2 className="section-title">Interval</h2>
-        <section className="card">
+
+        <section className="card set-card">
+          <CardTitle>Interval</CardTitle>
           <div className="field-row">
             <Field label="Every (km)" error={errors.intervalKm}>
               <NumInput integer value={f.intervalKm} onChange={set('intervalKm')} placeholder="15000" />
@@ -240,17 +287,20 @@ function ReminderForm({ id }) {
               <NumInput integer value={f.intervalMonths} onChange={set('intervalMonths')} placeholder="12" />
             </Field>
           </div>
+          <p className="muted small">Km, months or both; whichever comes first.</p>
         </section>
-        <h2 className="section-title">Last done</h2>
-        <section className="card">
+
+        <section className="card set-card">
+          <CardTitle>Last done</CardTitle>
           {fromEntry ? (
             <>
-              <p className="small">
+              <p className="muted small">
                 From your entry on {formatDate(effective.lastDoneDate)}
                 {effective.lastDoneOdometer != null ? ` at ${formatKm(effective.lastDoneOdometer)}` : ''}. Logging the
                 next one updates it.
               </p>
-              <button type="button" className="btn btn-small" onClick={() => setManual(true)}>
+              <button type="button" className="btn btn-small set-pill rem-add" onClick={() => setManual(true)}>
+                <Icon name="edit" />
                 Correct manually
               </button>
             </>
@@ -258,37 +308,41 @@ function ReminderForm({ id }) {
             <>
               <div className="field-row">
                 <Field label="Date">
-                  <input
-                    className="input"
-                    type="date"
-                    value={f.lastDoneDate}
-                    onChange={(e) => set('lastDoneDate')(e.target.value)}
-                  />
+                  <DateInput value={f.lastDoneDate} onChange={set('lastDoneDate')} />
                 </Field>
                 <Field label="Odometer">
-                  <NumInput integer value={f.lastDoneOdometer} onChange={set('lastDoneOdometer')} />
+                  <NumInput integer value={f.lastDoneOdometer} onChange={set('lastDoneOdometer')} placeholder="km" />
                 </Field>
               </div>
-              <button type="button" className="btn btn-block" onClick={markDone}>
+              <button type="button" className="btn btn-small set-pill rem-add" onClick={markDone}>
+                <Icon name="check" />
                 Done today{odo != null ? ` at ${formatKm(odo)}` : ''}
               </button>
             </>
           )}
-          <p className="small">
-            <span className={`badge status-${due.status}`}>{STATUS_LABELS[due.status]}</span> {dueText(due)}
-          </p>
+          <hr className="set-divider" />
+          <div className="set-row" aria-live="polite">
+            <span className="set-row-text">
+              <span className="rem-row-title">Next due</span>
+              <span className="set-row-sub">{dueText(due)}</span>
+            </span>
+            <StatusPill status={due.status} />
+          </div>
         </section>
-        <button type="submit" className="btn btn-primary btn-block">
-          Save
+
+        <button type="submit" className="btn btn-primary btn-block rem-submit">
+          {original ? 'Save' : 'Add reminder'}
         </button>
         {original && (
-          <button type="button" className="btn btn-danger btn-block" onClick={() => setConfirmDelete(true)}>
+          <button type="button" className="btn btn-block rem-delete" onClick={() => setConfirmDelete(true)}>
+            <Icon name="trash" />
             Delete reminder
           </button>
         )}
       </form>
       {confirmDelete && (
         <Dialog title="Delete reminder?" onClose={() => setConfirmDelete(false)}>
+          <p>Deletes “{original.title}”. Your logged entries stay.</p>
           <div className="btn-row">
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
               Cancel
