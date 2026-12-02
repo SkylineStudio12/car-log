@@ -1,7 +1,8 @@
-// Backup file: { schemaVersion, exportedAt, vehicles, entries, reminders, settings }
+// Backup file: { schemaVersion, exportedAt, vehicles, entries, reminders, storage, settings }
 // See docs/data-model.md. Pure functions; no IndexedDB or DOM here.
 import {
   SCHEMA_VERSION,
+  READABLE_SCHEMA_VERSIONS,
   ENTRY_TYPES,
   FUEL_TYPES,
   BRANDS,
@@ -11,14 +12,16 @@ import {
 } from '../domain/enums.js';
 import { toIsoLocal } from '../domain/format.js';
 import { DEFAULT_SETTINGS } from './schema.js';
+import { STORAGE_UNITS } from '../domain/storage.js';
 
-export function buildBackup({ vehicles, entries, reminders, settings }, now = new Date()) {
+export function buildBackup({ vehicles, entries, reminders, storage = [], settings }, now = new Date()) {
   return {
     schemaVersion: SCHEMA_VERSION,
     exportedAt: toIsoLocal(now),
     vehicles,
     entries,
     reminders,
+    storage,
     settings: { ...DEFAULT_SETTINGS, ...settings },
   };
 }
@@ -45,16 +48,17 @@ export function validateBackup(raw) {
   };
 
   if (!isObj(raw)) return { ok: false, errors: ['The file does not contain a JSON object.'], warnings };
-  if (raw.schemaVersion !== SCHEMA_VERSION) {
+  if (!READABLE_SCHEMA_VERSIONS.includes(raw.schemaVersion)) {
     const msg =
       typeof raw.schemaVersion === 'number' && raw.schemaVersion > SCHEMA_VERSION
         ? `The file is from a newer version (schemaVersion ${raw.schemaVersion}). Update the app.`
-        : `Missing or unknown schemaVersion (${JSON.stringify(raw.schemaVersion)}), expected ${SCHEMA_VERSION}.`;
+        : `Missing or unknown schemaVersion (${JSON.stringify(raw.schemaVersion)}), expected ${READABLE_SCHEMA_VERSIONS.join(' or ')}.`;
     return { ok: false, errors: [msg], warnings };
   }
   for (const k of ['vehicles', 'entries', 'reminders']) {
     if (!Array.isArray(raw[k])) err(`Missing list "${k}".`);
   }
+  if (raw.storage != null && !Array.isArray(raw.storage)) err('"storage" is not a list.');
   if (raw.settings != null && !isObj(raw.settings)) err('"settings" is not an object.');
   const avatar = raw.settings && raw.settings.avatar;
   if (avatar != null && !(typeof avatar === 'string' && avatar.startsWith('data:image/')))
@@ -97,6 +101,36 @@ export function validateBackup(raw) {
       tankCapacityL: v.tankCapacityL ?? null,
       purchase: v.purchase ?? null,
       sale: v.sale ?? null,
+    };
+  });
+
+  // Storage (v2; a v1 backup has none)
+  const storageIds = new Set();
+  const storage = (raw.storage || []).map((it, i) => {
+    const at = `Storage item #${i + 1}`;
+    if (!isObj(it)) return (err(`${at}: not an object.`), it);
+    if (!isStr(it.id)) err(`${at}: missing id.`);
+    else if (storageIds.has(it.id)) err(`${at}: duplicate id "${it.id}".`);
+    else storageIds.add(it.id);
+    if (!isStr(it.name)) err(`${at}: missing name.`);
+    if (typeof it.quantity !== 'number' || !Number.isFinite(it.quantity)) err(`${at}: quantity is not a number.`);
+    if (!STORAGE_UNITS.includes(it.unit)) err(`${at}: unknown unit "${it.unit}".`);
+    if (it.vehicleId != null && !vehicleIds.has(it.vehicleId)) err(`${at}: unknown vehicle "${it.vehicleId}".`);
+    if (!isNumOrNull(it.price) || !isNumOrNull(it.rateToRon)) err(`${at}: price is not a number.`);
+    if (!isDateOrNull(it.purchasedAt)) err(`${at}: invalid purchasedAt.`);
+    return {
+      id: it.id,
+      name: it.name,
+      category: it.category ?? null,
+      quantity: it.quantity,
+      unit: it.unit,
+      vehicleId: it.vehicleId ?? null,
+      price: it.price ?? null,
+      currency: it.currency || 'RON',
+      rateToRon: it.rateToRon ?? null,
+      purchasedAt: it.purchasedAt ?? null,
+      place: it.place ?? null,
+      notes: it.notes ?? null,
     };
   });
 
@@ -143,6 +177,16 @@ export function validateBackup(raw) {
       notes: e.notes ?? null,
       source: e.source || 'app',
     };
+    if (e.usedFromStorage != null) {
+      if (!Array.isArray(e.usedFromStorage)) err(`${at}: usedFromStorage is not a list.`);
+      else {
+        for (const u of e.usedFromStorage) {
+          if (!isObj(u) || !storageIds.has(u.itemId)) err(`${at}: usedFromStorage names an unknown item.`);
+          else if (!(typeof u.quantity === 'number' && u.quantity > 0)) err(`${at}: usedFromStorage quantity is invalid.`);
+        }
+        if (e.usedFromStorage.length) out.usedFromStorage = e.usedFromStorage.map((u) => ({ itemId: u.itemId, quantity: u.quantity }));
+      }
+    }
     if (e.type === 'refuel') {
       out.liters = e.liters ?? null;
       out.unitPrice = e.unitPrice ?? null;
@@ -178,11 +222,11 @@ export function validateBackup(raw) {
 
   const settings = { ...DEFAULT_SETTINGS, ...(raw.settings || {}), baseCurrency: 'RON' };
   if (errors.length) return { ok: false, errors, warnings };
-  return { ok: true, errors, warnings, data: { vehicles, entries, reminders, settings } };
+  return { ok: true, errors, warnings, data: { vehicles, entries, reminders, storage, settings } };
 }
 
 /** Summary shown before import. */
-export function summarize({ vehicles, entries, reminders }) {
+export function summarize({ vehicles, entries, reminders, storage = [] }) {
   const byType = Object.fromEntries(ENTRY_TYPES.map((t) => [t, 0]));
   // ISO strings with different offsets do not sort lexically; compare timestamps.
   let from = null;
@@ -198,6 +242,7 @@ export function summarize({ vehicles, entries, reminders }) {
     entries: entries.length,
     byType,
     reminders: reminders.length,
+    storage: storage.length,
     from,
     to,
   };

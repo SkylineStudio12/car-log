@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { watchParallaxRange } from './parallax.js';
+import { Storage } from './screens/Storage.jsx';
 import { useRoute } from './router.js';
 import { registerServiceWorker } from './sw-register.js';
 import { DataProvider, useData } from './store.jsx';
@@ -25,6 +26,7 @@ function Screen({ path }) {
   if (path.startsWith('/reminder')) return <Reminders />;
   if (path.startsWith('/vehicle')) return <Vehicles />;
   if (path.startsWith('/settings')) return <Settings />;
+  if (path.startsWith('/storage')) return <Storage />;
   return <Home />;
 }
 

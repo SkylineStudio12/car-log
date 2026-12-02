@@ -23,6 +23,7 @@ export function DataProvider({ children }) {
     vehicles: [],
     entries: [],
     reminders: [],
+    storage: [],
     settings: DEFAULT_SETTINGS,
   });
 
@@ -66,6 +67,8 @@ export function DataProvider({ children }) {
       deleteEntry: write(db.deleteEntry),
       saveReminder: write(db.putReminder),
       deleteReminder: write(db.deleteReminder),
+      saveStorageItem: write(db.putStorageItem),
+      deleteStorageItem: write(db.deleteStorageItem),
       saveSettings: write(db.saveSettings),
       replaceAll: write(db.replaceAll),
     };

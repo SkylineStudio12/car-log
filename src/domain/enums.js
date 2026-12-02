@@ -1,5 +1,7 @@
 // Enumerations from docs/data-model.md, with UI labels.
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+// Backups from these versions still import (v1 has no storage).
+export const READABLE_SCHEMA_VERSIONS = [1, 2];
 
 export const ENTRY_TYPES = ['refuel', 'service', 'expense', 'odometer', 'note'];
 export const ENTRY_TYPE_LABELS = {
