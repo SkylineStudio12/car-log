@@ -1360,10 +1360,22 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 .vehicle-hero-photo::before {
-  /* Starts at the photo's top edge, below the room left for the title. */
-  top: var(--photo-hero-offset);
-  height: var(--photo-fade-top);
-  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
+  /* No fade at the top: the photo runs up under the status bar. */
+  display: none;
+}
+
+/* The page runs under the iOS status bar (black-translucent), whose text is
+   white: a soft shade behind it keeps the clock readable on light pages. */
+.app::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: calc(env(safe-area-inset-top) + 8px);
+  background: linear-gradient(180deg, var(--status-scrim), transparent);
+  pointer-events: none;
 }
 
 .vehicle-hero-photo::after {
