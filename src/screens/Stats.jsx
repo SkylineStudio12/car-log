@@ -18,7 +18,11 @@ import {
   monthKey,
   monthRange,
   statsEnd,
-  periodStart,
+  periodRange,
+  periodSince,
+  yearTotals,
+  yearSpan,
+  monthsOfYear,
   cumulativeCost,
   lastMonths,
   movingAverage,
@@ -97,7 +101,26 @@ export function Stats() {
     setRangeState(key);
     savePeriod(key);
   };
+  // A year drilled into from the All time year columns. Not stored: a reload
+  // goes back to the drop-down period. Tied to the vehicle it was picked on.
+  const [drill, setDrill] = useState(null);
+  const year = drill && vehicle && drill.vehicleId === vehicle.id ? drill.year : null;
+  const period = year != null ? { year } : range;
+  const [selYear, setSelYear] = useState(null);
   const [selMonth, setSelMonth] = useState(null);
+  const chooseRange = (key) => {
+    setDrill(null);
+    setRange(key);
+  };
+  const openYear = (key) => {
+    setDrill({ vehicleId: vehicle.id, year: Number(key) });
+    setSelYear(String(key));
+    setSelMonth(null);
+  };
+  const closeYear = () => {
+    setDrill(null);
+    setSelMonth(null);
+  };
   const [selForecast, setSelForecast] = useState(null);
 
   const own = useMemo(() => (vehicle ? entries.filter((e) => e.vehicleId === vehicle.id) : []), [entries, vehicle]);
@@ -113,17 +136,18 @@ export function Stats() {
   // Everything that follows the period picked in the header.
   const p = useMemo(() => {
     if (!vehicle) return null;
-    const end = statsEnd(vehicle, own);
-    const start = periodStart(range, end, own);
+    const { start, end } = periodRange(period, statsEnd(vehicle, own), own);
     const segments = segmentsInRange(s.allSegments, start, end);
-    // Short periods read better month by month; a year or more, by year.
-    const byMonth = range !== '1Y' && range !== 'ALL';
+    // Short periods and a single calendar year read better month by month;
+    // the last 12 months or more, by year.
+    const byMonth = year != null || (range !== '1Y' && range !== 'ALL');
     const run = cumulativeCost(own, start, end);
     const km = kmInRange(own, start, end);
     const months = monthRange(monthKey(start.toISOString()), monthKey(end.toISOString())).length;
     return {
       end,
       start,
+      span: yearSpan(own, statsEnd(vehicle, own)),
       run,
       segments,
       byMonth,
@@ -131,9 +155,16 @@ export function Stats() {
       rows: consumptionByPeriod(segments, byMonth ? 'month' : 'year'),
       perKm: km ? run.total / km : null,
       split: categorySplit(own, start, end),
-      cols: lastMonths(own, end, Math.min(MAX_MONTH_COLS, months), start),
+      // Column chart: one column per year under All time, the 12 months of a
+      // drilled-in year, otherwise the last months of the period (max 6).
+      cols:
+        year != null
+          ? monthsOfYear(own, year, end)
+          : range === 'ALL'
+            ? yearTotals(own, start, end)
+            : lastMonths(own, end, Math.min(MAX_MONTH_COLS, months), start),
     };
-  }, [vehicle, own, s, range]);
+  }, [vehicle, own, s, range, year]);
 
   if (!vehicle) {
     return (
@@ -145,11 +176,15 @@ export function Stats() {
   }
 
   const { cost, years, forecast } = s;
-  const { run, segments, overall, rows, byMonth, perKm, split, cols } = p;
-  const period = PERIODS.find((x) => x.key === range);
-  const within = range === 'ALL' ? 'since you started logging' : `in the ${period.since}`;
+  const { run, segments, overall, rows, byMonth, perKm, split, cols, span } = p;
+  const since = periodSince(period);
+  const within = year != null ? `in ${year}` : range === 'ALL' ? 'since you started logging' : `in the ${since}`;
   const ticks = timeTicks(run.points);
-  const month = cols.find((r) => r.key === selMonth) || cols[cols.length - 1];
+  const yearly = year == null && range === 'ALL';
+  const shown = cols.filter((r) => !r.after);
+  const month = yearly
+    ? cols.find((r) => r.key === selYear) || cols[cols.length - 1]
+    : shown.find((r) => r.key === selMonth) || shown[shown.length - 1] || cols[0];
   const unconverted = cost.unconverted;
 
   const groupTotals = years.rows.reduce(
@@ -181,8 +216,8 @@ export function Stats() {
         </div>
         <select
           className="period-select"
-          value={range}
-          onChange={(e) => setRange(e.target.value)}
+          value={year != null ? `Y${year}` : range}
+          onChange={(e) => !e.target.value.startsWith('Y') && chooseRange(e.target.value)}
           aria-label="Statistics period"
         >
           {PERIODS.map((x) => (
@@ -190,11 +225,12 @@ export function Stats() {
               {x.label}
             </option>
           ))}
+          {year != null && <option value={`Y${year}`}>{year}</option>}
         </select>
       </header>
 
       <section className="stats-hero">
-        <div className="stats-hero-label">Running costs · {period.since}</div>
+        <div className="stats-hero-label">Running costs · {since}</div>
         <div className="stats-hero-value">
           {formatNumber(run.total, 0)}
           <small>RON</small>
@@ -212,20 +248,48 @@ export function Stats() {
       </section>
 
       <section className="stat-block">
+        {year != null && (
+          <div className="cols-toolbar">
+            <button type="button" className="cols-reset" onClick={closeYear}>
+              ← All years
+            </button>
+            <div className="year-stepper" role="group" aria-label="Year">
+              <button
+                type="button"
+                aria-label="Previous year"
+                disabled={year <= span.first}
+                onClick={() => openYear(year - 1)}
+              >
+                ‹
+              </button>
+              <span aria-live="polite">{year}</span>
+              <button
+                type="button"
+                aria-label="Next year"
+                disabled={year >= span.last}
+                onClick={() => openYear(year + 1)}
+              >
+                ›
+              </button>
+            </div>
+          </div>
+        )}
         <div className="card-head">
           <div>
-            <div className="muted small">{formatMonthKey(month.key)}</div>
+            <div className="muted small">{yearly ? month.key : formatMonthKey(month.key)}</div>
             <div className="month-total">
               {formatNumber(month.total, 0)}
               <small>RON</small>
             </div>
           </div>
-          <span className="muted small">Monthly costs</span>
+          <span className="muted small">{yearly ? 'Yearly costs' : 'Monthly costs'}</span>
         </div>
         <MonthColumns
-          rows={cols.map((r) => ({ ...r, label: monthShort(Number(r.key.slice(5)) - 1) }))}
+          rows={cols.map((r) => ({ ...r, label: yearly ? r.key : shortMonth(r.key), disabled: r.after }))}
           selected={month.key}
-          onSelect={setSelMonth}
+          onSelect={yearly ? openYear : setSelMonth}
+          label={yearly ? 'Years' : 'Months'}
+          className={yearly ? 'month-cols-years' : ''}
         />
         <div className="chips">
           {SERIES.map((x) => (

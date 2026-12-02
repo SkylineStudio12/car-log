@@ -159,9 +159,16 @@ export function statsEnd(vehicle, entries, now = new Date()) {
   return now;
 }
 
-/** Start of a period ending at `end`. 'ALL' starts at the first entry. */
-export function periodStart(key, end, entries) {
-  const p = PERIODS.find((x) => x.key === key);
+/**
+ * A Stats period is a preset key from PERIODS ('1M' … 'ALL') or one calendar
+ * year, { year: 2024 }, picked by tapping a year column under All time.
+ */
+export const isYearPeriod = (period) => period != null && typeof period === 'object' && Number.isInteger(period.year);
+
+/** Start of a period ending at `end`. 'ALL' starts at the first entry, a year on 1 Jan. */
+export function periodStart(period, end, entries) {
+  if (isYearPeriod(period)) return new Date(period.year, 0, 1);
+  const p = PERIODS.find((x) => x.key === period);
   if (!p || p.months == null) {
     const first = Math.min(...entries.map((e) => Date.parse(e.date)));
     return Number.isFinite(first) ? new Date(first) : new Date(end);
@@ -169,6 +176,33 @@ export function periodStart(key, end, entries) {
   const d = new Date(end);
   d.setMonth(d.getMonth() - p.months);
   return d;
+}
+
+/**
+ * The span of a period: { start, end }. `end` is the end of the Stats timeline
+ * (see statsEnd); a year ends on 31 Dec, or at `end` when that comes first.
+ */
+export function periodRange(period, end, entries) {
+  const start = periodStart(period, end, entries);
+  if (!isYearPeriod(period)) return { start, end };
+  const yearEnd = new Date(period.year, 11, 31, 23, 59, 59, 999);
+  return { start, end: yearEnd < end ? yearEnd : end };
+}
+
+/**
+ * Years a vehicle has Stats for: from the year of its first entry to the year
+ * of `end`. { first, last } as numbers; both the year of `end` with no entries.
+ */
+export function yearSpan(entries, end) {
+  const last = end.getFullYear();
+  const first = periodStart('ALL', end, entries).getFullYear();
+  return { first: Math.min(first, last), last };
+}
+
+/** "last 3 months", "all time", or the year: for "Running costs · …". */
+export function periodSince(period) {
+  if (isYearPeriod(period)) return String(period.year);
+  return (PERIODS.find((x) => x.key === period) || PERIODS.find((x) => x.key === DEFAULT_PERIOD)).since;
 }
 
 /**
@@ -193,6 +227,14 @@ export function cumulativeCost(entries, start, end) {
   return { points, total: y, count: list.length };
 }
 
+const emptyRow = (key) => ({ key, total: 0, groups: { fuel: 0, service: 0, expense: 0 } });
+
+/** Cost rows for the given month or year keys, in that order; empty ones filled. */
+function rowsFor(entries, unit, keys) {
+  const byKey = new Map(costsByPeriod(entries, unit).rows.map((r) => [r.key, r]));
+  return keys.map((k) => byKey.get(k) || emptyRow(k));
+}
+
 /**
  * Totals for the last `n` months ending with the month of `end`. With `from`,
  * months before the month of `from` are left out (so fewer than `n`).
@@ -204,10 +246,23 @@ export function lastMonths(entries, end, n = 6, from) {
   d.setMonth(d.getMonth() - (n - 1));
   let startKey = monthKey(d.toISOString());
   if (from) startKey = [startKey, monthKey(from.toISOString())].sort()[1];
-  const keys = monthRange(startKey, endKey);
-  const { rows } = costsByPeriod(entries, 'month');
-  const byKey = new Map(rows.map((r) => [r.key, r]));
-  return keys.map((k) => byKey.get(k) || { key: k, total: 0, groups: { fuel: 0, service: 0, expense: 0 } });
+  return rowsFor(entries, 'month', monthRange(startKey, endKey));
+}
+
+/** Totals per year, from the year of `from` to the year of `end`. */
+export function yearTotals(entries, from, end) {
+  return rowsFor(entries, 'year', yearRange(yearKey(from.toISOString()), yearKey(end.toISOString())));
+}
+
+/**
+ * Totals for the 12 months of `year`. Months after `end` (the future, or after
+ * a sale) are marked `after: true`.
+ */
+export function monthsOfYear(entries, year, end) {
+  const endKey = end ? monthKey(end.toISOString()) : null;
+  return rowsFor(entries, 'month', monthRange(`${year}-01`, `${year}-12`)).map((r) =>
+    endKey && r.key > endKey ? { ...r, after: true } : r,
+  );
 }
 
 /** Centered moving average of { t, y } points (window in points, odd). */
