@@ -2073,8 +2073,11 @@ img.themed-dark {
 }
 
 .gauge-overdue {
-  --gauge-ink: var(--color-danger);
-  --gauge-hatch: var(--color-danger);
+  --gauge-ink: var(--color-danger-text);
+  --gauge-hatch: var(--color-danger-text);
+  --gauge-track: rgba(255, 255, 255, 0.25);
+  background: var(--color-danger);
+  color: var(--color-danger-text);
 }
 
 .gauge-soon {
