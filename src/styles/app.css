@@ -630,11 +630,6 @@
   height: var(--glyph-size);
 }
 
-.type-refuel {
-  background: var(--color-type-refuel-bg);
-  color: var(--color-type-refuel-fg);
-}
-
 .month-header {
   font-family: var(--font-display);
   font-size: var(--font-size-input);
