@@ -63,6 +63,18 @@
   --tabbar-btn-ring: rgba(255, 255, 255, 0.05);
   --tab-plus-bg: rgba(255, 255, 255, 0.14);
 
+  /* Garage cards: dark in both themes, white text on frosted glass (Bike Log) */
+  --color-garage-card-bg:
+    radial-gradient(120% 90% at 85% -10%, rgba(239, 255, 59, 0.12), transparent 55%),
+    linear-gradient(165deg, var(--ink-soft) 0%, var(--ink) 62%);
+  --garage-card-scrim: linear-gradient(180deg, transparent 45%, rgba(10, 12, 10, 0.45) 100%);
+  --color-glass: rgba(15, 17, 15, 0.34);
+  --color-garage-go-bg: var(--white);
+  --color-garage-go-fg: var(--ink);
+  --color-danger-ring: rgba(229, 101, 78, 0.25);
+  /* Edge of the dark card: none on light pages, a hairline on dark ones. */
+  --color-garage-card-ring: transparent;
+
   /* Entry type icon circles */
   --color-type-bg: var(--tint);
   --color-type-fg: var(--ink);
@@ -170,6 +182,11 @@
   --switch-width: 48px;
   --switch-height: 28px;
   --switch-knob: 22px;
+  --garage-card-height: 240px;
+  --garage-card-sold-height: 130px;
+  --garage-card-glass-room: 72px;
+  --garage-card-icon: 72px;
+  --glass-blur: 22px;
 
   /* ---------- Motion ---------- */
   --ease-sheet: cubic-bezier(0.32, 0.72, 0.33, 1);
@@ -225,6 +242,7 @@
     --color-forecast-edge: rgba(239, 255, 59, 0.7);
     --tabbar-goo: #313531;
     --tabbar-bg: rgba(30, 33, 30, 0.92);
+    --color-garage-card-ring: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -270,4 +288,5 @@
   --color-forecast-edge: rgba(239, 255, 59, 0.7);
   --tabbar-goo: #313531;
   --tabbar-bg: rgba(30, 33, 30, 0.92);
+  --color-garage-card-ring: rgba(255, 255, 255, 0.08);
 }

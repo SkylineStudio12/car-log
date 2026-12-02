@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useData, useActiveVehicle } from '../store.jsx';
 import { useRoute, match, navigate, back } from '../router.js';
 import { FUEL_TYPES, FUEL_TYPE_LABELS } from '../domain/enums.js';
-import { formatKm, formatDate, parseDecimal, toInputNumber, toInputDate, fromInputDate } from '../domain/format.js';
+import { formatKm, parseDecimal, toInputNumber, toInputDate, fromInputDate } from '../domain/format.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { newId } from '../id.js';
 import { resizePhoto, imageSize } from '../photo.js';
@@ -13,40 +13,49 @@ import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } fro
 import { Dialog } from '../components/Dialog.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { ThemedImage } from '../components/ThemedImage.jsx';
+import { useDueReminders } from './Reminders.jsx';
+import { StorageShelf, storageSummary, STORAGE_LIST } from './Storage.jsx';
+import { isUsedUp } from '../domain/storage.js';
 
 export function Vehicles() {
   const path = useRoute();
   if (path === '/vehicle/new') return <VehicleForm />;
   const m = match('/vehicle/:id', path);
   if (m) return <VehicleForm id={m.id} />;
-  return <VehicleList />;
+  return <Garage tab={path === STORAGE_LIST ? 'storage' : 'cars'} />;
 }
 
-function VehicleList() {
-  const { vehicles, entries } = useData();
-  const [active] = useActiveVehicle();
-  const current = vehicles.filter((v) => v.status !== 'sold');
-  const sold = vehicles.filter((v) => v.status === 'sold');
+// ---------- Garage: Cars and Storage tabs ----------
 
-  const row = (v) => (
-    <li key={v.id}>
-      <a className="row" href={`#/vehicle/${encodeURIComponent(v.id)}`}>
-        <span className="vehicle-photo">
-          <ThemedImage light={v.photo} dark={v.photoDark} />
-        </span>
-        <span className="row-main">
-          <span className="row-title">
-            {v.name} {active && active.id === v.id && <span className="badge">selected</span>}
-          </span>
-          <span className="row-sub">
-            {[v.make, v.model, v.year].filter(Boolean).join(' · ')}
-            {v.status === 'sold' && v.sale?.date ? ` · sold ${formatDate(v.sale.date)}` : ''}
-          </span>
-        </span>
-        <span className="row-end small muted">{formatKm(currentOdometer(v, entries))}</span>
-      </a>
-    </li>
-  );
+// Each tab has its own route, so Back from a car or a storage item returns to
+// the tab it was opened from. Switching tabs replaces the history entry: Back
+// from the Garage still goes Home.
+const TABS = [
+  { key: 'cars', label: 'Cars', path: '/vehicles', add: '/vehicle/new', addLabel: 'Add car' },
+  { key: 'storage', label: 'Storage', path: STORAGE_LIST, add: '/storage/new', addLabel: 'Add storage item' },
+];
+
+/** Km driven since purchase; null when the purchase odometer is unknown. */
+function kmDriven(v, entries) {
+  const start = v.purchase?.odometer;
+  const end = currentOdometer(v, entries);
+  return start != null && end != null ? Math.max(0, end - start) : null;
+}
+
+function garageSummary(vehicles, entries) {
+  if (vehicles.length === 0) return 'No cars yet';
+  const cars = vehicles.filter((v) => v.status !== 'sold').length;
+  const sold = vehicles.length - cars;
+  const km = vehicles.reduce((s, v) => s + (kmDriven(v, entries) || 0), 0);
+  return [`${cars} car${cars === 1 ? '' : 's'}`, sold > 0 && `${sold} sold`, km > 0 && `${formatKm(km)} together`]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function Garage({ tab }) {
+  const { vehicles, entries, storage } = useData();
+  const current = TABS.find((t) => t.key === tab);
+  const counts = { cars: vehicles.length, storage: storage.filter((i) => !isUsedUp(i)).length };
 
   return (
     <main className="screen">
@@ -54,26 +63,103 @@ function VehicleList() {
         <a className="circle" href="#/" aria-label="Home">
           <Icon name="back" />
         </a>
-        <a className="circle" href="#/vehicle/new" aria-label="Add vehicle">
+        <a className="circle" href={`#${current.add}`} aria-label={current.addLabel}>
           <Icon name="plus" />
         </a>
       </header>
-      <h1 className="screen-title">Vehicles</h1>
-      {vehicles.length === 0 && <p className="empty">No vehicles. Add one or import a backup in Settings.</p>}
-      {current.length > 0 && <ul className="list">{current.map(row)}</ul>}
+      <h1 className="screen-title">Garage</h1>
+      <p className="screen-sub">{tab === 'cars' ? garageSummary(vehicles, entries) : storageSummary(storage)}</p>
+      <div className="tabs" role="group" aria-label="Garage">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            aria-pressed={t.key === tab}
+            onClick={() => navigate(t.path, { replace: true })}
+          >
+            {t.label}
+            <span className="count">{counts[t.key]}</span>
+          </button>
+        ))}
+      </div>
+      {tab === 'cars' ? <CarList /> : <StorageShelf />}
+    </main>
+  );
+}
+
+function CarList() {
+  const { vehicles } = useData();
+  const [active] = useActiveVehicle();
+  const current = vehicles.filter((v) => v.status !== 'sold');
+  const sold = vehicles.filter((v) => v.status === 'sold');
+  // With one car there is nothing to choose, so no "On Home" tag.
+  const activeId = vehicles.length > 1 && active ? active.id : null;
+
+  return (
+    <>
+      {vehicles.length === 0 && <p className="empty">No cars. Add one or import a backup in Settings.</p>}
+      {current.length > 0 && (
+        <div className="garage-cards">
+          {current.map((v) => (
+            <CarCard key={v.id} vehicle={v} onHome={v.id === activeId} />
+          ))}
+        </div>
+      )}
       {sold.length > 0 && (
         <>
-          <h2 className="section-title">Archive (sold)</h2>
-          <ul className="list">{sold.map(row)}</ul>
+          <h2 className="section-title">Sold</h2>
+          <div className="garage-cards">
+            {sold.map((v) => (
+              <CarCard key={v.id} vehicle={v} onHome={v.id === activeId} />
+            ))}
+          </div>
         </>
       )}
-      {vehicles.length > 1 && active && (
+      {activeId && (
         <p className="muted small">
-          Switch the vehicle shown on Home from the card on Home.
-          {current.length === 0 && ' All vehicles are sold; they are shown from the archive.'}
+          Switch the car shown on Home from its name on Home.
+          {current.length === 0 && ' All cars are sold; they are shown from the archive.'}
         </p>
       )}
-    </main>
+    </>
+  );
+}
+
+/** Bike Log's garage card: the photo fills the card, a frosted bar at the
+ * bottom holds the name, the odometer and a chevron. Opens the car's page. */
+function CarCard({ vehicle: v, onHome }) {
+  const { entries } = useData();
+  const due = useDueReminders(v);
+  const sold = v.status === 'sold';
+  // Sold cars keep their reminders but nothing is due on them any more.
+  const overdue = !sold && due.some((r) => r.due.status === 'overdue');
+  const odo = currentOdometer(v, entries);
+  const km = (sold && v.sale?.odometerEstimated ? '~' : '') + formatKm(odo);
+  const hasPhoto = !!(v.photo || v.photoDark);
+  return (
+    <a className={`garage-card${sold ? ' garage-card-sold' : ''}`} href={`#/vehicle/${encodeURIComponent(v.id)}`}>
+      {hasPhoto ? (
+        <>
+          <ThemedImage className="garage-card-photo" light={v.photo} dark={v.photoDark} />
+          <span className="garage-card-scrim" />
+        </>
+      ) : (
+        <span className="garage-card-empty">
+          <Icon name="vehicles" />
+        </span>
+      )}
+      {onHome && <span className="garage-card-tag">On Home</span>}
+      <span className="garage-card-glass">
+        <span className="garage-card-name">
+          {v.name}
+          <span>{sold ? `Sold · ${km}` : km}</span>
+        </span>
+        {overdue && <span className="garage-card-alert" role="img" aria-label="Reminder overdue" />}
+        <span className="circle circle-sm garage-card-go" aria-hidden="true">
+          <Icon name="chevronRight" />
+        </span>
+      </span>
+    </a>
   );
 }
 
