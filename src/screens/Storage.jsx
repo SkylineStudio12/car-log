@@ -1,7 +1,7 @@
 // Storage: parts and consumables bought but not yet fitted, like Bike Log's
-// shelf. Quantities go down when a cost entry says it used them (EntryForm,
+// shelf, shown as the Storage tab of the Garage (Vehicles.jsx). Quantities go down when a cost entry says it used them (EntryForm,
 // "From storage"); see src/domain/storage.js.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useData } from '../store.jsx';
 import { useRoute, match, back, navigate } from '../router.js';
 import { Field, NumInput, TextInput, TextArea, Select } from '../components/Fields.jsx';
@@ -12,12 +12,22 @@ import { STORAGE_UNITS, UNIT_LABELS, isUsedUp, sortStorage } from '../domain/sto
 import { formatNumber, formatDate, parseDecimal, toInputDate, fromInputDate } from '../domain/format.js';
 import { newId } from '../id.js';
 
+// The list itself lives in Garage › Storage (#/vehicles/storage); the item
+// form keeps its own routes so entries can link to an item.
+export const STORAGE_LIST = '/vehicles/storage';
+
 export function Storage() {
   const path = useRoute();
   if (path === '/storage/new') return <StorageForm />;
   const m = match('/storage/:id', path);
   if (m) return <StorageForm id={m.id} />;
-  return <StorageList />;
+  return <ToGarage />;
+}
+
+/** Old #/storage links (bookmarks, history) land on the Garage tab. */
+function ToGarage() {
+  useEffect(() => navigate(STORAGE_LIST, { replace: true }), []);
+  return null;
 }
 
 export const formatQty = (it) => `${formatNumber(it.quantity, 2, 0)} ${UNIT_LABELS[it.unit] || it.unit}`;
@@ -47,28 +57,23 @@ function StorageRow({ it }) {
   );
 }
 
-function StorageList() {
+/** "3 items · 2 on the shelf": the Garage subtitle on its Storage tab. */
+export function storageSummary(storage) {
+  if (storage.length === 0) return 'Nothing stored yet';
+  const shelf = storage.filter((i) => !isUsedUp(i)).length;
+  return `${storage.length} item${storage.length === 1 ? '' : 's'} · ${shelf} on the shelf`;
+}
+
+/** The shelf and the used-up items. Shown in Garage › Storage, which owns the
+ * page title and the + button. */
+export function StorageShelf() {
   const { storage } = useData();
   const [showUsed, setShowUsed] = useState(false);
   const sorted = sortStorage(storage);
   const shelf = sorted.filter((i) => !isUsedUp(i));
   const used = sorted.filter(isUsedUp);
   return (
-    <main className="screen">
-      <header className="screen-header">
-        <a className="circle" href="#/" aria-label="Home">
-          <Icon name="back" />
-        </a>
-        <a className="circle" href="#/storage/new" aria-label="Add item">
-          <Icon name="plus" />
-        </a>
-      </header>
-      <h1 className="screen-title">Storage</h1>
-      <p className="screen-sub">
-        {storage.length === 0
-          ? 'Nothing stored yet'
-          : `${storage.length} item${storage.length === 1 ? '' : 's'} · ${shelf.length} on the shelf`}
-      </p>
+    <>
       <h2 className="section-title">On the shelf</h2>
       {shelf.length === 0 ? (
         <p className="empty">Nothing on the shelf. Add oil, filters or parts you bought for later.</p>
@@ -102,7 +107,7 @@ function StorageList() {
           )}
         </>
       )}
-    </main>
+    </>
   );
 }
 
@@ -134,7 +139,7 @@ function StorageForm({ id }) {
     return (
       <main className="screen">
         <p className="empty">Item not found.</p>
-        <a className="btn" href="#/storage">
+        <a className="btn" href={`#${STORAGE_LIST}`}>
           Back
         </a>
       </main>
@@ -174,18 +179,18 @@ function StorageForm({ id }) {
       place: f.place.trim() || null,
       notes: f.notes.trim() || null,
     });
-    back('/storage');
+    back(STORAGE_LIST);
   }
 
   async function remove() {
     await data.deleteStorageItem(original.id);
-    navigate('/storage', { replace: true });
+    navigate(STORAGE_LIST, { replace: true });
   }
 
   return (
     <main className="screen">
       <header className="screen-header">
-        <button type="button" className="circle" aria-label="Back" onClick={() => back('/storage')}>
+        <button type="button" className="circle" aria-label="Back" onClick={() => back(STORAGE_LIST)}>
           <Icon name="back" />
         </button>
         <span />

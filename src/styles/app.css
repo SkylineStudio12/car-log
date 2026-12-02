@@ -606,12 +606,6 @@
   flex: none;
 }
 
-.list .vehicle-photo {
-  width: var(--touch-target);
-  height: var(--touch-target);
-  border-radius: var(--radius-md);
-}
-
 /* ---------- Timeline ---------- */
 .type-icon {
   width: var(--icon-size);
@@ -2073,6 +2067,149 @@ img.themed-dark {
 
 .storage-used-head [aria-expanded='true'] svg {
   transform: rotate(180deg);
+}
+
+/* ---------- Garage cards (Bike Log's garage) ----------
+   The photo fills the card; a frosted dark bar at the bottom holds the name,
+   the odometer and a chevron. The card is dark in both themes (Bike Log's
+   ink gradient) so the white text on the glass always reads, with or
+   without a photo. */
+.garage-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.garage-card {
+  position: relative;
+  min-height: var(--garage-card-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-garage-card-bg);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-garage-card-ring);
+  color: var(--color-on-dark);
+  text-decoration: none;
+  transition: transform var(--duration-fast) ease;
+}
+
+.garage-card:active {
+  transform: scale(0.985);
+}
+
+.garage-card:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-width);
+}
+
+.garage-card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.garage-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--garage-card-scrim);
+}
+
+/* No photo: the car icon, faint, above the glass bar. */
+.garage-card-empty {
+  position: absolute;
+  inset: 0 0 var(--garage-card-glass-room);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-on-dark-muted);
+  opacity: 0.5;
+}
+
+.garage-card-empty svg {
+  width: var(--garage-card-icon);
+  height: var(--garage-card-icon);
+  stroke-width: 1.5;
+}
+
+.garage-card-tag {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xxs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-caps);
+  text-transform: uppercase;
+}
+
+.garage-card-glass {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: var(--border-width) solid var(--color-on-dark-line);
+}
+
+.garage-card-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: var(--font-size-input);
+  font-weight: var(--font-weight-bold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.garage-card-name span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-on-dark-muted);
+}
+
+.garage-card-alert {
+  width: var(--space-2);
+  height: var(--space-2);
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-danger);
+  box-shadow: 0 0 0 var(--space-1) var(--color-danger-ring);
+}
+
+.garage-card-go {
+  background: var(--color-garage-go-bg);
+  color: var(--color-garage-go-fg);
+  box-shadow: var(--shadow-soft);
+}
+
+.garage-card-sold {
+  min-height: var(--garage-card-sold-height);
+}
+
+.garage-card-sold .garage-card-photo {
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+/* A sold card is too short for the placeholder icon above the glass bar. */
+.garage-card-sold .garage-card-empty {
+  display: none;
 }
 
 /* ---------- Coming up cards (Bike Log component style) ---------- */
