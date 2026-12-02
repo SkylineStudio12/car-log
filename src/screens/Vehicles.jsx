@@ -9,7 +9,7 @@ import { resizePhoto, imageSize } from '../photo.js';
 
 // The Home photo is ~1170 px wide on a 3x iPhone; below this it looks soft.
 const LOW_RES_WIDTH = 1000;
-import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields } from '../components/Fields.jsx';
+import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields, DateInput } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -517,21 +517,6 @@ function CardTitle({ children }) {
     <div className="set-head">
       <h2 className="set-title">{children}</h2>
     </div>
-  );
-}
-
-/** Native date input with a calendar icon, and "Select date" while empty. */
-function DateInput({ value, onChange }) {
-  return (
-    <span className={value ? 'veh-date' : 'veh-date veh-date-empty'}>
-      <Icon name="calendar" />
-      <input className="input" type="date" value={value} onChange={(e) => onChange(e.target.value)} />
-      {!value && (
-        <span className="veh-date-ph" aria-hidden="true">
-          Select date
-        </span>
-      )}
-    </span>
   );
 }
 

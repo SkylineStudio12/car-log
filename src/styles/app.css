@@ -3241,8 +3241,9 @@ img.themed-dark {
   flex: none;
 }
 
-/* Selects get a chevron (fuel, currency). */
-.veh-form select.input {
+/* Selects get a chevron (fuel, currency; the reminder category too). */
+.veh-form select.input,
+.rem-form select.input {
   padding-right: calc(var(--space-3) * 2 + 18px);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f958f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -3302,14 +3303,52 @@ img.themed-dark {
   display: none;
 }
 
-.veh-submit {
+.veh-submit,
+.rem-submit {
   min-height: var(--veh-submit-h);
   margin-top: var(--space-2);
 }
 
-.btn.veh-delete {
+.btn.veh-delete,
+.btn.rem-delete {
   background: var(--color-danger-soft);
   color: var(--color-danger);
+}
+
+/* ---------- Reminders (screens/Reminders.jsx) ----------
+   #/reminders and the reminder form in the Settings card style: one card per
+   group (Due, Coming up, In good shape, Not tracked yet) with rows split by
+   the Settings divider, then the form's Reminder, Interval and Last done
+   cards. Save and Delete share the vehicle form's pills (.rem-submit,
+   .rem-delete above), and its select chevron and date field. */
+.rem-rows {
+  margin: calc(var(--space-3) * -1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rem-rows > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.rem-row {
+  padding: var(--space-3) 0;
+}
+
+.rem-row-title {
+  font-weight: var(--font-weight-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rem-row .badge {
+  flex: none;
+}
+
+/* Pills in a card column keep their own width, at the left edge. */
+.rem-add {
+  align-self: flex-start;
 }
 
 /* ---------- Page transitions (View Transitions API) ----------
