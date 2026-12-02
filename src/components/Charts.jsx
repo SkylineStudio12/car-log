@@ -307,20 +307,28 @@ export function AreaChart({
  * Month columns: rounded bars, hatched when not selected, the selected one
  * solid in the accent color. rows: [{ key, label, total }].
  */
-export function MonthColumns({ rows, selected, onSelect }) {
+export function MonthColumns({ rows, selected, onSelect, label = 'Months', className = '' }) {
   const max = Math.max(1, ...rows.map((r) => r.total));
+  // More than 6 columns (the 12 months of a year, many years): narrower bars.
   return (
-    <div className="month-cols" role="group" aria-label="Months">
+    <div
+      className={['month-cols', rows.length > 6 && 'month-cols-dense', className].filter(Boolean).join(' ')}
+      role="group"
+      aria-label={label}
+    >
       {rows.map((r) => (
         <button
           key={r.key}
           type="button"
           className="month-col"
           aria-pressed={r.key === selected}
+          disabled={r.disabled}
           onClick={() => onSelect(r.key)}
         >
           <span className="month-col-track">
-            <span className="month-col-bar" style={{ height: `${Math.max(14, (r.total / max) * 100)}%` }} />
+            {!r.disabled && (
+              <span className="month-col-bar" style={{ height: `${Math.max(14, (r.total / max) * 100)}%` }} />
+            )}
           </span>
           <span className="month-col-label">{r.label}</span>
         </button>

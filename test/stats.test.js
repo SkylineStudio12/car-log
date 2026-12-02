@@ -201,3 +201,69 @@ test('periods have drop-down labels; the default is a year', () => {
   );
   assert.equal(PERIODS.find((p) => p.key === DEFAULT_PERIOD).since, 'last year');
 });
+
+import { isYearPeriod, periodRange, periodSince, yearTotals, monthsOfYear, yearSpan } from '../src/domain/stats.js';
+
+test('a year period runs 1 Jan to 31 Dec, or to the end of the timeline', () => {
+  assert.equal(isYearPeriod({ year: 2022 }), true);
+  assert.equal(isYearPeriod('ALL'), false);
+  assert.equal(isYearPeriod(null), false);
+  const now = d('2025-07-01T12:00:00+03:00');
+  const past = periodRange({ year: 2023 }, now, wagon());
+  assert.equal(past.start.toISOString(), d('2023-01-01T00:00:00+02:00').toISOString());
+  assert.equal(past.end.toISOString(), d('2023-12-31T23:59:59.999+02:00').toISOString());
+  const current = periodRange({ year: 2025 }, now, wagon());
+  assert.equal(current.start.toISOString(), d('2025-01-01T00:00:00+02:00').toISOString());
+  assert.equal(current.end, now);
+  // Presets are unchanged: periodStart up to `end`
+  const all = periodRange('ALL', now, wagon());
+  assert.equal(all.start.toISOString(), periodStart('ALL', now, wagon()).toISOString());
+  assert.equal(all.end, now);
+  // A year period filters like any other: the sold wagon's 2022
+  const sold = d('2022-04-15T12:00:00+03:00');
+  const y = periodRange({ year: 2022 }, sold, wagon());
+  assert.equal(cumulativeCost(wagon(), y.start, y.end).total, 4500);
+});
+
+test('period labels: presets by their "since", a year as the year', () => {
+  assert.equal(periodSince('3M'), 'last 3 months');
+  assert.equal(periodSince('ALL'), 'all time');
+  assert.equal(periodSince({ year: 2024 }), '2024');
+  assert.equal(periodSince('nope'), 'last year');
+});
+
+test('year totals: one row per year from the first to the end year, gaps filled', () => {
+  const rows = yearTotals(wagon(), d('2021-06-01T00:00:00+03:00'), d('2023-02-01T00:00:00+02:00'));
+  assert.deepEqual(
+    rows.map((r) => [r.key, r.total]),
+    [
+      ['2021', 0],
+      ['2022', 4500],
+      ['2023', 0],
+    ],
+  );
+  assert.deepEqual(rows[1].groups, costsByPeriod(wagon(), 'year').rows[0].groups);
+});
+
+test('months of a year: 12 rows, months after `end` marked', () => {
+  const rows = monthsOfYear(wagon(), 2022, d('2022-04-15T12:00:00+03:00'));
+  assert.equal(rows.length, 12);
+  assert.equal(rows[0].key, '2022-01');
+  assert.equal(rows[11].key, '2022-12');
+  assert.equal(rows[1].total, 1244);
+  assert.deepEqual(
+    rows.filter((r) => r.after).map((r) => r.key),
+    ['2022-05', '2022-06', '2022-07', '2022-08', '2022-09', '2022-10', '2022-11', '2022-12'],
+  );
+  assert.equal(
+    rows.reduce((s, r) => s + r.total, 0),
+    4500,
+  );
+  // No end: nothing marked
+  assert.equal(monthsOfYear(wagon(), 2021).filter((r) => r.after).length, 0);
+});
+
+test('year span: first entry year to the end year', () => {
+  assert.deepEqual(yearSpan(wagon(), d('2025-07-01T12:00:00+03:00')), { first: 2022, last: 2025 });
+  assert.deepEqual(yearSpan([], d('2025-07-01T12:00:00+03:00')), { first: 2025, last: 2025 });
+});
