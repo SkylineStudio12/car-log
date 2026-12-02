@@ -4,15 +4,19 @@ import { VehiclePicker } from '../components/VehiclePicker.jsx';
 import { Donut, AreaChart, MonthColumns, BandChart } from '../components/Charts.jsx';
 import { InfoHead, SectionTitle } from '../components/SectionTitle.jsx';
 import { forecastCosts } from '../domain/forecast.js';
-import { consumptionSegments, overallConsumption } from '../domain/consumption.js';
+import { consumptionSegments, overallConsumption, segmentsInRange } from '../domain/consumption.js';
 import { costOfOwnership } from '../domain/cost.js';
+import { kmInRange } from '../domain/odometer.js';
 import {
   costsByPeriod,
   categorySplit,
-  consumptionByYear,
+  consumptionByPeriod,
   GROUPS,
   GROUP_LABELS,
   PERIODS,
+  DEFAULT_PERIOD,
+  monthKey,
+  monthRange,
   statsEnd,
   periodStart,
   cumulativeCost,
@@ -34,13 +38,29 @@ const GROUP_COLORS = {
   expense: 'var(--color-chart-accent)',
 };
 const SERIES = GROUPS.map((g) => ({ key: g, label: GROUP_LABELS[g], color: GROUP_COLORS[g] }));
-const PERIOD_LABELS = {
-  '1M': 'last month',
-  '3M': 'last 3 months',
-  '6M': 'last 6 months',
-  '1Y': 'last year',
-  ALL: 'all time',
-};
+
+// Stats period: a setting for this device, like the theme (see theme.js).
+const PERIOD_KEY = 'car-log:stats-period';
+
+function getPeriod() {
+  try {
+    const v = localStorage.getItem(PERIOD_KEY);
+    return PERIODS.some((p) => p.key === v) ? v : DEFAULT_PERIOD;
+  } catch {
+    return DEFAULT_PERIOD;
+  }
+}
+
+function savePeriod(key) {
+  try {
+    localStorage.setItem(PERIOD_KEY, key);
+  } catch {
+    /* private mode: applies for this session only */
+  }
+}
+
+/** Most month columns that fit across the Monthly costs card. */
+const MAX_MONTH_COLS = 6;
 
 /** 12.3K style axis labels. */
 const compact = (v) => (v >= 1000 ? `${formatNumber(v / 1000, 1, 0)}K` : formatNumber(v, 0));
@@ -72,24 +92,48 @@ function timeTicks(points) {
 export function Stats() {
   const { entries, reminders } = useData();
   const [vehicle] = useActiveVehicle();
-  const [range, setRange] = useState('1Y');
+  const [range, setRangeState] = useState(getPeriod);
+  const setRange = (key) => {
+    setRangeState(key);
+    savePeriod(key);
+  };
   const [selMonth, setSelMonth] = useState(null);
   const [selForecast, setSelForecast] = useState(null);
 
   const own = useMemo(() => (vehicle ? entries.filter((e) => e.vehicleId === vehicle.id) : []), [entries, vehicle]);
   const s = useMemo(() => {
     if (!vehicle) return null;
-    const segments = consumptionSegments(own);
     return {
-      segments,
-      overall: overallConsumption(segments),
-      byYear: consumptionByYear(segments),
+      allSegments: consumptionSegments(own),
       cost: costOfOwnership(vehicle, own),
       years: costsByPeriod(own, 'year'),
-      split: categorySplit(own),
       forecast: forecastCosts({ vehicle, entries: own, reminders, now: new Date() }),
     };
   }, [vehicle, own, reminders]);
+  // Everything that follows the period picked in the header.
+  const p = useMemo(() => {
+    if (!vehicle) return null;
+    const end = statsEnd(vehicle, own);
+    const start = periodStart(range, end, own);
+    const segments = segmentsInRange(s.allSegments, start, end);
+    // Short periods read better month by month; a year or more, by year.
+    const byMonth = range !== '1Y' && range !== 'ALL';
+    const run = cumulativeCost(own, start, end);
+    const km = kmInRange(own, start, end);
+    const months = monthRange(monthKey(start.toISOString()), monthKey(end.toISOString())).length;
+    return {
+      end,
+      start,
+      run,
+      segments,
+      byMonth,
+      overall: overallConsumption(segments),
+      rows: consumptionByPeriod(segments, byMonth ? 'month' : 'year'),
+      perKm: km ? run.total / km : null,
+      split: categorySplit(own, start, end),
+      cols: lastMonths(own, end, Math.min(MAX_MONTH_COLS, months), start),
+    };
+  }, [vehicle, own, s, range]);
 
   if (!vehicle) {
     return (
@@ -100,11 +144,11 @@ export function Stats() {
     );
   }
 
-  const { segments, overall, byYear, cost, years, split, forecast } = s;
-  const end = statsEnd(vehicle, own);
-  const run = cumulativeCost(own, periodStart(range, end, own), end);
+  const { cost, years, forecast } = s;
+  const { run, segments, overall, rows, byMonth, perKm, split, cols } = p;
+  const period = PERIODS.find((x) => x.key === range);
+  const within = range === 'ALL' ? 'since you started logging' : `in the ${period.since}`;
   const ticks = timeTicks(run.points);
-  const cols = lastMonths(own, end, 6);
   const month = cols.find((r) => r.key === selMonth) || cols[cols.length - 1];
   const unconverted = cost.unconverted;
 
@@ -135,17 +179,29 @@ export function Stats() {
           <VehiclePicker />
           <span className="muted small">Statistics</span>
         </div>
+        <select
+          className="period-select"
+          value={range}
+          onChange={(e) => setRange(e.target.value)}
+          aria-label="Statistics period"
+        >
+          {PERIODS.map((x) => (
+            <option key={x.key} value={x.key}>
+              {x.label}
+            </option>
+          ))}
+        </select>
       </header>
 
       <section className="stats-hero">
-        <div className="stats-hero-label">Running costs · {PERIOD_LABELS[range]}</div>
+        <div className="stats-hero-label">Running costs · {period.since}</div>
         <div className="stats-hero-value">
           {formatNumber(run.total, 0)}
           <small>RON</small>
         </div>
         <div className="stats-hero-sub">
           <span className="stats-hero-pill">{run.count} entries</span>
-          {cost.perKm != null && <span>{formatNumber(cost.perKm, 2, 2)} RON/km</span>}
+          {perKm != null && <span>{formatNumber(perKm, 2, 2)} RON/km</span>}
           {overall.lPer100 != null && <span>{formatConsumption(overall.lPer100)}</span>}
         </div>
         {run.points.length > 2 ? (
@@ -153,13 +209,6 @@ export function Stats() {
         ) : (
           <p className="empty">No costs in this period.</p>
         )}
-        <div className="periods" role="group" aria-label="Period">
-          {PERIODS.map((p) => (
-            <button key={p.key} type="button" aria-pressed={range === p.key} onClick={() => setRange(p.key)}>
-              {p.label}
-            </button>
-          ))}
-        </div>
       </section>
 
       <section className="stat-block">
@@ -193,7 +242,9 @@ export function Stats() {
       )}
 
       <section className="stat-block">
-        <h2 className="section-title">Cost of ownership</h2>
+        <InfoHead label="Cost of ownership" aside={<span className="muted small">Lifetime</span>}>
+          <h2 className="section-title">Cost of ownership</h2>
+        </InfoHead>
         <div className="donut-wrap">
           <Donut segments={donut}>
             <span className="donut-value">{formatNumber(cost.total, 0)}</span>
@@ -251,33 +302,35 @@ export function Stats() {
           title="Consumption"
           info={
             linePoints.length
-              ? `Line: average over ${trendWindow} fills. Dots: each full tank. Dashed: overall ${formatConsumption(overall.lPer100)}.`
+              ? `Full tanks ${within}. Line: average over ${trendWindow} fills. Dots: each full tank. Dashed: average for the period, ${formatConsumption(overall.lPer100)}.`
               : null
           }
         />
         {linePoints.length ? (
           <>
-            <AreaChart
-              points={movingAverage(linePoints, trendWindow)}
-              dots={linePoints}
-              ticks={timeTicks(linePoints)}
-              zeroBased={false}
-              reference={overall.lPer100}
-              format={(v) => formatNumber(v, 2, 0)}
-            />
+            {linePoints.length > 1 && (
+              <AreaChart
+                points={movingAverage(linePoints, trendWindow)}
+                dots={linePoints}
+                ticks={timeTicks(linePoints)}
+                zeroBased={false}
+                reference={overall.lPer100}
+                format={(v) => formatNumber(v, 2, 0)}
+              />
+            )}
             <table className="table">
               <thead>
                 <tr>
-                  <th>Year</th>
+                  <th>{byMonth ? 'Month' : 'Year'}</th>
                   <th>Km</th>
                   <th>Liters</th>
                   <th>L/100 km</th>
                 </tr>
               </thead>
               <tbody>
-                {byYear.map((y) => (
+                {rows.map((y) => (
                   <tr key={y.key}>
-                    <td>{y.key}</td>
+                    <td>{byMonth ? `${shortMonth(y.key)} ${y.key.slice(0, 4)}` : y.key}</td>
                     <td>{formatNumber(y.km)}</td>
                     <td>{formatNumber(y.liters, 0)}</td>
                     <td>{formatNumber(y.lPer100, 2, 2)}</td>
@@ -297,7 +350,11 @@ export function Stats() {
             </table>
           </>
         ) : (
-          <p className="muted small">You need at least two full tanks with an odometer reading.</p>
+          <p className="muted small">
+            {s.allSegments.length
+              ? 'No full-to-full fills in this period.'
+              : 'You need at least two full tanks with an odometer reading.'}
+          </p>
         )}
       </section>
 
@@ -306,7 +363,7 @@ export function Stats() {
           title="By category"
           info={
             split.length
-              ? 'Everything you spent on this car since you started logging, converted to RON. Bars are scaled to the largest category; the percentage is its share of the total.'
+              ? `Everything you spent on this car ${within}, converted to RON. Bars are scaled to the largest category; the percentage is its share of the total.`
               : null
           }
         />
@@ -329,7 +386,7 @@ export function Stats() {
             ))}
           </ul>
         ) : (
-          <p className="muted small">No expenses yet.</p>
+          <p className="muted small">{range === 'ALL' ? 'No expenses yet.' : 'No expenses in this period.'}</p>
         )}
       </section>
     </main>

@@ -112,3 +112,92 @@ test('moving average is centered and shrinks at the edges', () => {
     [4, 5, 6, 7, 8],
   );
 });
+
+import { inRange, consumptionByPeriod, PERIODS, DEFAULT_PERIOD } from '../src/domain/stats.js';
+import { segmentsInRange } from '../src/domain/consumption.js';
+import { kmInRange } from '../src/domain/odometer.js';
+
+const d = (iso) => new Date(iso);
+
+test('inRange includes both bounds; a missing bound is open', () => {
+  const from = d('2022-03-01T00:00:00+02:00');
+  const to = d('2022-03-31T00:00:00+03:00');
+  assert.equal(inRange('2022-03-01T00:00:00+02:00', from, to), true);
+  assert.equal(inRange('2022-03-31T00:00:00+03:00', from, to), true);
+  assert.equal(inRange('2022-02-28T23:59:00+02:00', from, to), false);
+  assert.equal(inRange('2022-04-01T00:00:00+03:00', from, to), false);
+  assert.equal(inRange('1999-01-01T00:00:00Z', null, to), true);
+  assert.equal(inRange('2099-01-01T00:00:00Z', from, undefined), true);
+});
+
+test('category split limited to a range', () => {
+  const split = categorySplit(wagon(), d('2022-03-01T00:00:00+02:00'), d('2022-03-31T00:00:00+03:00'));
+  // March: refuels 210 + 245 + 70, tires 200
+  assert.deepEqual(
+    split.map((c) => [c.key, c.total]),
+    [
+      ['fuel', 525],
+      ['service:tires', 200],
+    ],
+  );
+  assert.ok(near(split[0].share, 525 / 725));
+  assert.deepEqual(categorySplit(wagon(), d('2023-01-01T00:00:00Z'), d('2023-02-01T00:00:00Z')), []);
+  // No bounds: same as before
+  assert.deepEqual(categorySplit(wagon(), undefined, undefined), categorySplit(wagon()));
+});
+
+test('consumption by month groups segments by the month they end in', () => {
+  const m = consumptionByPeriod(consumptionSegments(wagon()), 'month');
+  assert.deepEqual(
+    m.map((r) => [r.key, r.km, r.liters]),
+    [
+      ['2022-01', 800, 48],
+      ['2022-02', 600, 42],
+      ['2022-03', 500, 35],
+      ['2022-04', 1000, 55],
+    ],
+  );
+  assert.ok(near(m[3].lPer100, 5.5));
+  assert.deepEqual(consumptionByPeriod(consumptionSegments(wagon())), consumptionByYear(consumptionSegments(wagon())));
+});
+
+test('segments in range are picked by their end date', () => {
+  const segs = segmentsInRange(
+    consumptionSegments(wagon()),
+    d('2022-02-01T00:00:00+02:00'),
+    d('2022-03-31T00:00:00+03:00'),
+  );
+  assert.deepEqual(
+    segs.map((s) => s.endId),
+    ['w-r4', 'w-r6'],
+  );
+  assert.equal(segmentsInRange(consumptionSegments(wagon())).length, 4);
+});
+
+test('last months stop at the month of `from`', () => {
+  const rows = lastMonths(wagon(), d('2022-04-15T12:00:00+03:00'), 6, d('2022-02-10T00:00:00+02:00'));
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    ['2022-02', '2022-03', '2022-04'],
+  );
+  // `from` earlier than n months back changes nothing
+  assert.equal(lastMonths(wagon(), d('2022-04-15T12:00:00+03:00'), 2, d('2020-01-01T00:00:00Z')).length, 2);
+});
+
+test('km in range: from the last reading at the start to the highest in the range', () => {
+  const end = d('2022-04-15T12:00:00+03:00');
+  // w-r5 at 102000 is exactly at the start, the note at 104000 is the last
+  assert.equal(kmInRange(wagon(), d('2022-03-01T10:00:00+02:00'), end), 2000);
+  assert.equal(kmInRange(wagon(), periodStart('ALL', end, wagon()), end), 3990);
+  // No reading before the start: lowest reading in the range is the base
+  assert.equal(kmInRange(wagon(), d('2021-01-01T00:00:00Z'), d('2022-01-31T00:00:00+02:00')), 800);
+  assert.equal(kmInRange(wagon(), d('2023-01-01T00:00:00Z'), d('2023-02-01T00:00:00Z')), null);
+});
+
+test('periods have drop-down labels; the default is a year', () => {
+  assert.deepEqual(
+    PERIODS.map((p) => p.label),
+    ['1 month', '3 months', '6 months', '1 year', 'All time'],
+  );
+  assert.equal(PERIODS.find((p) => p.key === DEFAULT_PERIOD).since, 'last year');
+});

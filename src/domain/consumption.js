@@ -14,6 +14,8 @@
 //   segment; the open segment is dropped. If its odometer is known it starts
 //   the next chain (the tank is full either way).
 
+import { inRange } from './stats.js';
+
 const byDate = (a, b) => {
   const d = Date.parse(a.date) - Date.parse(b.date);
   if (d) return d;
@@ -79,6 +81,11 @@ export function consumptionSegments(refuels) {
     restartAt(r);
   }
   return segments;
+}
+
+/** Segments that end in [from, to]; a missing bound is open. */
+export function segmentsInRange(segments, from, to) {
+  return segments.filter((s) => inRange(s.endDate, from, to));
 }
 
 /** Overall consumption: total liters over total km of all valid segments. */
