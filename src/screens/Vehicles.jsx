@@ -183,6 +183,17 @@ function VehicleForm({ id }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [, setActive] = useActiveVehicle();
   const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  // Photos of an existing vehicle save as soon as they are picked or deleted,
+  // on their own: the rest of the form still waits for Save.
+  const setPhoto = (k) => async (v) => {
+    set(k)(v);
+    if (!original) return false;
+    const next = { ...original };
+    if (v) next[k] = v;
+    else delete next[k];
+    await data.saveVehicle(next);
+    return true;
+  };
 
   if (id && !original) return <NotFound />;
   const entryCount = original ? data.entries.filter((e) => e.vehicleId === original.id).length : 0;
@@ -227,12 +238,17 @@ function VehicleForm({ id }) {
 
       <form className="form" onSubmit={save} noValidate>
         <section className="card">
-          <PhotoField label="Photo" hint="Shown on Home in the light theme." value={f.photo} onChange={set('photo')} />
+          <PhotoField
+            label="Photo"
+            hint="Shown on Home in the light theme."
+            value={f.photo}
+            onChange={setPhoto('photo')}
+          />
           <PhotoField
             label="Photo for dark theme"
             hint="Optional. Shown instead in the dark theme, e.g. the same car on a dark background."
             value={f.photoDark}
-            onChange={set('photoDark')}
+            onChange={setPhoto('photoDark')}
           />
           <Field label="Name" error={errors.name}>
             <TextInput
@@ -364,6 +380,11 @@ function NotFound() {
 function PhotoField({ label, hint, value, onChange }) {
   const [error, setError] = useState(null);
   const [size, setSize] = useState(null);
+  const [saved, setSaved] = useState(false);
+  async function change(v) {
+    setSaved(false);
+    setSaved(await onChange(v));
+  }
   useEffect(() => {
     let live = true;
     if (value) imageSize(value).then((sz) => live && setSize(sz));
@@ -379,7 +400,7 @@ function PhotoField({ label, hint, value, onChange }) {
     if (!file) return;
     try {
       setError(null);
-      onChange(await resizePhoto(file));
+      await change(await resizePhoto(file));
     } catch (err) {
       setError(err.message);
     }
@@ -396,7 +417,7 @@ function PhotoField({ label, hint, value, onChange }) {
             <input type="file" accept="image/*" hidden onChange={onFile} />
           </label>
           {value && (
-            <button type="button" className="btn btn-small btn-danger" onClick={() => onChange(null)}>
+            <button type="button" className="btn btn-small btn-danger" onClick={() => change(null)}>
               Delete
             </button>
           )}
@@ -405,11 +426,11 @@ function PhotoField({ label, hint, value, onChange }) {
       {error && <span className="field-error">{error}</span>}
       {value && size ? (
         <span className={size.width < LOW_RES_WIDTH ? 'field-error' : 'field-hint'}>
-          Stored at {size.width} × {size.height} px
+          {saved ? 'Saved · ' : ''}Stored at {size.width} × {size.height} px
           {size.width < LOW_RES_WIDTH && '. Low resolution: pick a larger photo for a sharp Home screen.'}
         </span>
       ) : (
-        <span className="field-hint">{hint}</span>
+        <span className="field-hint">{saved ? 'Photo deleted.' : hint}</span>
       )}
     </div>
   );
