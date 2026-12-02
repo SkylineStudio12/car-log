@@ -15,6 +15,8 @@ import { VoiceRecorder } from './VoiceRecorder.jsx';
 export const HOLD_MS = 350;
 // A press that moves further than this before the hold is a scroll, not a hold.
 const MOVE_CANCEL = 10;
+// How long the mic shows on the button before the voice panel covers it.
+const ARM_MS = 280;
 // Items sit on an arc this far from the button centre, close enough to
 // stretch a liquid neck as they leave it, far enough to part at rest.
 const RADIUS = 90;
@@ -28,20 +30,23 @@ const HUB_Y = BOX_H - ITEM / 2 - 8;
 // How long the droplets take to fall back in before the menu unmounts.
 const CLOSE_MS = 320;
 
-// Left to right; refuel, the common one, at the top. Notes come by voice
-// (hold +) and reminders from the Reminders screen.
+// Left to right on an arc; refuel, the common one, in the accent. Voice is
+// the same as holding +, for whoever doesn't know the hold. Notes come by
+// voice and reminders from the Reminders screen.
 const ITEMS = [
   { key: 'cost', label: 'Cost', icon: 'expense', path: '/entry/new/cost' },
   { key: 'refuel', label: 'Refuel', icon: 'refuel', path: '/entry/new/refuel' },
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
+  { key: 'voice', label: 'Voice entry', icon: 'mic', voice: true },
 ];
 
-// Around the button like the reference: upper left, above, upper right.
-// Home and Stats are tucked behind the + while the menu is open (TabBar).
+// Around the button on an arc above it. Home and Stats are tucked behind
+// the + while the menu is open (TabBar).
 const SPOTS = [
-  { x: -76, y: -48 },
-  { x: 0, y: -90 },
-  { x: 76, y: -48 },
+  { x: -92, y: -30 },
+  { x: -36, y: -88 },
+  { x: 36, y: -88 },
+  { x: 92, y: -30 },
 ];
 const OFFSETS = SPOTS.slice(0, ITEMS.length);
 
@@ -84,12 +89,17 @@ export function PlusButton({ active, onOpenChange }) {
     setOpen(false);
   }
 
-  function go(path) {
+  function go(item) {
     close();
-    navigate(path);
+    if (item.voice) {
+      // A tap is a user gesture: wake audio now so the mic can start.
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      setVoice('open');
+    } else navigate(item.path);
   }
 
-  // Voice entry: the recorder is up.
+  // Voice entry: false, 'arming' (mic on the button) or 'open' (panel up).
   const [voice, setVoice] = useState(false);
 
   function onPointerDown(e) {
@@ -109,7 +119,9 @@ export function PlusButton({ active, onOpenChange }) {
     p.timer = setTimeout(() => {
       p.held = true;
       if (navigator.vibrate) navigator.vibrate(10);
-      setVoice(true);
+      // The + becomes a mic first, then the panel slides up over the bar.
+      setVoice('arming');
+      setTimeout(() => setVoice((v) => (v === 'arming' ? 'open' : v)), ARM_MS);
     }, HOLD_MS);
     press.current = p;
   }
@@ -148,7 +160,7 @@ export function PlusButton({ active, onOpenChange }) {
       <button
         ref={btn}
         type="button"
-        className={`tab-plus${open ? ' tab-plus-open' : ''}`}
+        className={`tab-plus${open ? ' tab-plus-open' : ''}${voice ? ' tab-plus-voice' : ''}`}
         aria-current={active ? 'page' : undefined}
         aria-label={open ? 'Close menu' : 'Add entry (hold to speak)'}
         aria-expanded={open}
@@ -159,7 +171,10 @@ export function PlusButton({ active, onOpenChange }) {
         onClick={onClick}
         onContextMenu={(e) => e.preventDefault()}
       >
-        <Icon name="plus" />
+        {/* The + turns into a mic the moment a hold starts voice entry. */}
+        <span className="tab-plus-icon" key={voice ? 'mic' : 'plus'}>
+          <Icon name={voice ? 'mic' : 'plus'} />
+        </span>
       </button>
       {shown &&
         center &&
@@ -198,7 +213,7 @@ export function PlusButton({ active, onOpenChange }) {
                     data-radial={item.key}
                     aria-label={item.label}
                     className={`radial-item${item.key === 'refuel' ? ' radial-item-main' : ''}`}
-                    onClick={() => go(item.path)}
+                    onClick={() => go(item)}
                   >
                     <Icon name={item.icon} />
                   </button>
@@ -208,7 +223,7 @@ export function PlusButton({ active, onOpenChange }) {
           </div>,
           document.body,
         )}
-      {voice && <VoiceRecorder onClose={() => setVoice(false)} />}
+      {voice === 'open' && <VoiceRecorder onClose={() => setVoice(false)} />}
     </>
   );
 }
