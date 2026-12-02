@@ -1798,6 +1798,29 @@ img.themed-dark {
   transform: rotate(45deg);
 }
 
+.tab-plus-icon {
+  display: flex;
+  animation: plus-icon-in 0.22s var(--ease-sheet);
+}
+
+.tabbar .tab-plus-voice {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+@keyframes plus-icon-in {
+  from {
+    transform: scale(0.4) rotate(-45deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-plus-icon {
+    animation: none;
+  }
+}
+
 .tabbar-menu-open {
   z-index: 40;
 }
