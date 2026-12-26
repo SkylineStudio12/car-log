@@ -7,7 +7,7 @@ import { useRoute, match, back, navigate } from '../router.js';
 import { Field, NumInput, TextInput, TextArea, Select } from '../components/Fields.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
-import { Icon } from '../components/Icons.jsx';
+import { Icon, iconFor } from '../components/Icons.jsx';
 import { SERVICE_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_LABELS } from '../domain/enums.js';
 import { STORAGE_UNITS, UNIT_LABELS, isUsedUp, sortStorage } from '../domain/storage.js';
 import { formatNumber, formatDate, parseDecimal, toInputDate, fromInputDate } from '../domain/format.js';
@@ -33,11 +33,6 @@ function ToGarage() {
 
 export const formatQty = (it) => `${formatNumber(it.quantity, 2, 0)} ${UNIT_LABELS[it.unit] || it.unit}`;
 
-function iconFor(category) {
-  if (!category) return 'shelf';
-  return SERVICE_CATEGORIES.includes(category) ? 'service' : 'expense';
-}
-
 function StorageRow({ it }) {
   const meta = [it.category ? CATEGORY_LABELS[it.category] : null, it.purchasedAt ? formatDate(it.purchasedAt) : null]
     .filter(Boolean)
@@ -46,7 +41,7 @@ function StorageRow({ it }) {
     <li>
       <a className="row" href={`#/storage/${encodeURIComponent(it.id)}`}>
         <span className="type-icon">
-          <Icon name={iconFor(it.category)} />
+          <Icon name={it.category ? iconFor(it) : 'shelf'} />
         </span>
         <span className="row-main">
           <span className="row-title">{it.name}</span>

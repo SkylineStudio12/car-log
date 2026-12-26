@@ -1,7 +1,7 @@
 // Number and date formatting: comma decimal separator, dot grouping, dd.mm.yyyy
 // (Romanian conventions, kept with the English UI).
 // Units are joined with a no-break space so values never wrap mid-number.
-const NBSP = '\u00a0';
+export const NBSP = '\u00a0';
 const nf = new Map();
 function numberFormat(min, max) {
   const k = min + ':' + max;

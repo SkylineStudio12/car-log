@@ -1,6 +1,6 @@
-/* Design tokens. Palette and type shared with Bike Log; layout language
-   (light cards, regular-weight titles, tags, black action buttons) from the
-   car-inspection concept. Every color, spacing, radius and type
+/* Design tokens. Palette and type shared with Bike Log: near-black, neon
+   yellow, coral for what is due; large light-weight numbers, round controls
+   and hatched bars. Every color, spacing, radius and type
    size used by the app lives here.
    Primitives (first block) are Bike Log's palette under the same names.
    Semantic tokens below reference them; components only use semantic tokens. */
@@ -8,15 +8,15 @@
   color-scheme: light;
   /* ---------- Primitives (Bike Log) ---------- */
   --paper: #f2f3f1;
-  --ink: #0f110f;
+  --ink: #0e100f;
   --ink-soft: #1b1e1b;
   --mute: #878d87;
   --line: #e2e4e0;
   --tint: #ebeee8;
   --white: #ffffff;
   --accent: #efff3b;
-  --accent-ink: #2e3300;
-  --warn: #e5654e;
+  --accent-ink: #0e100f;
+  --warn: #ef6a50;
 
   /* ---------- Color ---------- */
   --color-bg: var(--paper);
@@ -29,27 +29,41 @@
   --color-text-muted: var(--mute);
   --color-border: var(--line);
   --color-accent: var(--accent);
-  --color-accent-text: var(--accent-ink);
+  --color-accent-text: var(--ink);
   --color-accent-text-soft: rgba(46, 51, 0, 0.12);
-  --color-primary: var(--ink);
-  --color-primary-text: var(--white);
+  --color-primary: var(--accent);
+  --color-primary-text: var(--ink);
   --color-danger: var(--warn);
   --color-danger-text: var(--white);
   --color-danger-soft: rgba(229, 101, 78, 0.12);
   --color-success: #4fb52e;
   --color-success-soft: rgba(79, 181, 46, 0.14);
   --color-focus: var(--accent-ink);
-  --color-overlay: rgba(10, 12, 10, 0.55);
+  --color-overlay: rgba(10, 12, 10, 0.6);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 10px 30px rgba(15, 17, 15, 0.06);
+  --shadow-card: none;
+
+  /* The picked option of a group (tabs, segments, top navigation) */
+  --color-select: var(--ink);
+  --color-select-text: var(--white);
+  /* Hatched bars: used part, the leading one, and the track under them */
+  --color-bar: var(--ink);
+  --color-bar-hot: var(--ink);
+  --color-block: #c9cec8;
+  /* One kilometer: value lost, fuel, service, fixed costs, extras */
+  --color-km-value: #d9ddd7;
+  --color-km-value-hatch: #aab0a9;
+  --color-km-fuel: var(--accent);
+  --color-km-service: var(--ink);
+  --color-km-service-text: var(--white);
+  --color-km-fixed: #8f958f;
+  --color-km-extras: #b4bab3;
 
   /* Buttons */
-  --color-icon-btn: var(--tint);
-  --color-action: var(--ink);
-  --color-action-text: var(--white);
+  --color-icon-btn: var(--white);
   --color-tag-bg: var(--paper);
   --color-tag-text: #5f655f;
-  --color-photo-bg: linear-gradient(180deg, #f4f5f3 0%, #e4e6e2 100%);
+  --color-photo-bg: #1a1d1b;
 
   /* Dark surfaces: tab bar, toast */
   --color-dark: var(--ink);
@@ -58,16 +72,14 @@
   --color-on-dark-line: rgba(255, 255, 255, 0.08);
   --tabbar-bg: rgba(18, 20, 18, 0.9);
   --tabbar-shadow: 0 12px 32px rgba(15, 17, 15, 0.28);
-  --tabbar-goo: #1b1e1b;
+  --tabbar-goo: #3a3f3b;
   --tabbar-goo-opacity: 1;
-  --tabbar-btn: rgba(255, 255, 255, 0.06);
-  --tabbar-btn-ring: rgba(255, 255, 255, 0.05);
-  --tab-plus-bg: rgba(255, 255, 255, 0.14);
+  --tabbar-btn: #343835;
+  --tabbar-btn-ring: transparent;
+  --tab-plus-bg: #484d49;
 
   /* Garage cards: dark in both themes, white text on frosted glass (Bike Log) */
-  --color-garage-card-bg:
-    radial-gradient(120% 90% at 85% -10%, rgba(239, 255, 59, 0.12), transparent 55%),
-    linear-gradient(165deg, var(--ink-soft) 0%, var(--ink) 62%);
+  --color-garage-card-bg: #0e100f;
   /* Darkens the blurred copy of the photo that fills the card under the bar. */
   --garage-card-backdrop-shade: rgba(10, 12, 10, 0.42);
   --color-glass: rgba(15, 17, 15, 0.34);
@@ -80,29 +92,13 @@
   /* Entry type icon circles */
   --color-type-bg: var(--tint);
   --color-type-fg: var(--ink);
-  --color-type-refuel-bg: var(--accent);
-  --color-type-refuel-fg: var(--accent-ink);
 
   /* Charts (drawn on white cards) */
-  --color-chart-1: var(--ink);
   --color-chart-2: #9ba19b;
-  --color-chart-3: #d6d9d3;
-  --color-chart-4: #5f655f;
-  --color-chart-5: var(--warn);
-  --color-chart-6: #b9beb8;
-  --color-chart-7: #3a3f3a;
-  --color-chart-accent: var(--accent);
   --color-chart-line: var(--ink);
-  --color-bubble-bg: var(--ink);
-  --color-bubble-text: var(--white);
-  --color-hatch: rgba(15, 17, 15, 0.12);
-  --color-forecast-hatch: rgba(15, 17, 15, 0.22);
-  --color-forecast-edge: #9ba19b;
-  --color-col-selected: var(--accent);
-  --color-col-selected-text: var(--accent-ink);
   --color-chart-grid: var(--line);
   --color-chart-text: var(--mute);
-  --color-bar-track: var(--tint);
+  --color-bar-track: rgba(128, 134, 128, 0.2);
 
   /* ---------- Spacing ---------- */
   --space-1: 4px;
@@ -112,50 +108,47 @@
   --space-5: 24px;
   --space-6: 32px;
   --pad: 16px;
-  --card-pad-x: 18px;
+  --card-pad-x: 20px;
 
   /* ---------- Radius ---------- */
   --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-panel: 22px;
-  --radius-lg: 28px;
-  --radius-xl: 32px;
+  --radius-md: 18px;
+  --radius-panel: 26px;
+  --radius-lg: 30px;
   --radius-pill: 999px;
 
   /* ---------- Type ---------- */
   --font-family: 'Lufga', system-ui, -apple-system, sans-serif;
   --font-display: 'Lufga', system-ui, -apple-system, sans-serif;
   --font-size-xxs: 11px;
-  --font-size-xs: 12px;
+  --font-size-xs: 13px;
   --font-size-sm: 14px;
-  --font-size-md: 15px;
+  --font-size-md: 16px;
   --font-size-input: 16px;
   --font-size-lg: 18px;
   --font-size-xl: 22px;
-  --font-size-xxl: 28px;
-  --font-size-display: 36px;
-  --font-size-card-title: 26px;
+  --font-size-display: 46px;
+  --font-size-card-title: 24px;
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
-  --font-weight-display: 400;
+  --font-weight-display: 300;
   --line-height: 1.35;
-  --letter-display: -0.02em;
+  --letter-display: -0.045em;
   --letter-tight: -0.01em;
   --letter-caps: 0.05em;
-  --letter-wide: 0.3em;
 
   /* ---------- Sizes ---------- */
-  --touch-target: 48px;
-  --circle-sm: 40px;
-  --tabbar-height: 64px;
-  --tabbar-inset: 16px;
+  --touch-target: 50px;
+  --circle-sm: 42px;
+  --tabbar-height: 62px;
+  --tabbar-inset: 24px;
   --tabbar-classic-gap: 24px;
   --tab-plus-icon: 24px;
-  --icon-size: 40px;
-  --glyph-size: 20px;
-  --tab-icon-size: 21px;
+  --icon-size: 44px;
+  --glyph-size: 22px;
+  --tab-icon-size: 24px;
   --focus-ring-width: 2px;
   --disabled-opacity: 0.45;
   --photo-size: 72px;
@@ -165,37 +158,21 @@
   --veh-thumb-w: 88px;
   --veh-thumb-h: 60px;
   --veh-submit-h: 54px;
-  --photo-hero-height: 220px;
-  --photo-hero-max-height: 60vh;
-  --photo-hero-focus: 60%;
-  --photo-fade-top: 30%;
-  --photo-fade-bottom: 16%;
-  --stat-cards-overlap: 0px;
-  --donut-size: 150px;
-  --bar-height: 4px;
-  --count-size: 20px;
-  --month-col-height: 140px;
-  --font-size-hero: 44px;
-  --font-size-hero-title: 48px;
-  --photo-hero-offset: 16px;
+  --count-size: 18px;
   --parallax-photo: 0.4;
   --parallax-title: 0.6;
   --parallax-title-fade: 220;
-  --stat-icon-size: 32px;
-  --stat-glyph-size: 16px;
   --content-max-width: 430px;
   --border-width: 1px;
-  --switch-width: 48px;
-  --switch-height: 28px;
-  --switch-knob: 22px;
+  --switch-width: 52px;
+  --switch-height: 30px;
+  --switch-knob: 24px;
   --garage-card-height: 240px;
   --garage-card-sold-height: 130px;
-  --garage-card-glass-room: 72px;
   /* How much of the photo's bottom edge the glass bar overlaps. */
   --garage-card-overlap: 16px;
   --garage-card-sold-photo: 96px;
   --garage-card-backdrop-blur: 28px;
-  --garage-card-icon: 72px;
   --glass-blur: 22px;
 
   /* ---------- Motion ---------- */
@@ -218,47 +195,44 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-bg: #0f110f;
-    --color-bg-transparent: rgba(15, 17, 15, 0);
+    --color-bg: #0e100f;
+    --color-bg-transparent: rgba(14, 16, 15, 0);
     --status-scrim: transparent;
-    --color-surface: #191c19;
-    --color-surface-muted: #242824;
-    --color-text: #f2f3f1;
-    --color-text-muted: #9ba19b;
-    --color-border: rgba(255, 255, 255, 0.1);
-    --color-primary: #f2f3f1;
-    --color-primary-text: #0f110f;
+    --color-surface: #1a1d1b;
+    --color-select: #ffffff;
+    --color-select-text: #0e100f;
+    --color-bar: #ffffff;
+    --color-bar-hot: var(--accent);
+    --color-block: #4a4f4b;
+    --color-km-value: #2b2f2c;
+    --color-km-value-hatch: #7b817c;
+    --color-km-service: #ffffff;
+    --color-km-service-text: #0e100f;
+    --color-km-fixed: #a9afaa;
+    --color-km-extras: #7d837e;
+    --color-surface-muted: #262a27;
+    --color-text: #ffffff;
+    --color-text-muted: #969c97;
+    --color-border: #2b2f2c;
+    --color-primary: var(--accent);
+    --color-primary-text: var(--ink);
     --color-focus: var(--accent);
     --color-overlay: rgba(0, 0, 0, 0.6);
     --shadow-soft: none;
     --shadow-card: none;
-    --color-icon-btn: #1e211e;
-    --color-action: #f2f3f1;
-    --color-action-text: #0f110f;
-    --color-tag-bg: #242824;
-    --color-tag-text: #9ba19b;
-    --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
-    --color-type-bg: #242824;
-    --color-type-fg: #f2f3f1;
-    --color-chart-1: #f2f3f1;
+    --color-icon-btn: #262a27;
+    --color-tag-bg: #262a27;
+    --color-tag-text: #969c97;
+    --color-photo-bg: #262a27;
+    --color-type-bg: #262a27;
+    --color-type-fg: #ffffff;
     --color-chart-2: #9ba19b;
-    --color-chart-3: #4a504a;
-    --color-chart-4: #6f756f;
-    --color-chart-6: #3a3f3a;
-    --color-chart-7: #c9cdc8;
     --color-chart-line: var(--accent);
-    --color-chart-grid: rgba(255, 255, 255, 0.08);
-    --color-chart-text: #878d87;
-    --color-bar-track: #242824;
-    --color-bubble-bg: var(--accent);
-    --color-bubble-text: var(--accent-ink);
-    --color-hatch: rgba(255, 255, 255, 0.16);
-    --color-forecast-hatch: rgba(239, 255, 59, 0.4);
-    --color-forecast-edge: rgba(239, 255, 59, 0.7);
-    --tabbar-goo: #313531;
+    --color-chart-grid: #2b2f2c;
+    --color-chart-text: #969c97;
+    --color-bar-track: rgba(128, 134, 128, 0.24);
     --tabbar-bg: rgba(30, 33, 30, 0.92);
-    --color-garage-card-ring: rgba(255, 255, 255, 0.08);
-    --color-danger-soft: rgba(229, 101, 78, 0.16);
+    --color-danger-soft: rgba(239, 106, 80, 0.16);
     --color-success: #74d04f;
     --color-success-soft: rgba(116, 208, 79, 0.16);
   }
@@ -266,47 +240,44 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #0f110f;
-  --color-bg-transparent: rgba(15, 17, 15, 0);
+  --color-bg: #0e100f;
+  --color-bg-transparent: rgba(14, 16, 15, 0);
   --status-scrim: transparent;
-  --color-surface: #191c19;
-  --color-surface-muted: #242824;
-  --color-text: #f2f3f1;
-  --color-text-muted: #9ba19b;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-primary: #f2f3f1;
-  --color-primary-text: #0f110f;
+  --color-surface: #1a1d1b;
+  --color-select: #ffffff;
+  --color-select-text: #0e100f;
+  --color-bar: #ffffff;
+  --color-bar-hot: var(--accent);
+  --color-block: #4a4f4b;
+  --color-km-value: #2b2f2c;
+  --color-km-value-hatch: #7b817c;
+  --color-km-service: #ffffff;
+  --color-km-service-text: #0e100f;
+  --color-km-fixed: #a9afaa;
+  --color-km-extras: #7d837e;
+  --color-surface-muted: #262a27;
+  --color-text: #ffffff;
+  --color-text-muted: #969c97;
+  --color-border: #2b2f2c;
+  --color-primary: var(--accent);
+  --color-primary-text: var(--ink);
   --color-focus: var(--accent);
   --color-overlay: rgba(0, 0, 0, 0.6);
   --shadow-soft: none;
   --shadow-card: none;
-  --color-icon-btn: #1e211e;
-  --color-action: #f2f3f1;
-  --color-action-text: #0f110f;
-  --color-tag-bg: #242824;
-  --color-tag-text: #9ba19b;
-  --color-photo-bg: linear-gradient(180deg, #1b1e1b 0%, #0f110f 100%);
-  --color-type-bg: #242824;
-  --color-type-fg: #f2f3f1;
-  --color-chart-1: #f2f3f1;
+  --color-icon-btn: #262a27;
+  --color-tag-bg: #262a27;
+  --color-tag-text: #969c97;
+  --color-photo-bg: #262a27;
+  --color-type-bg: #262a27;
+  --color-type-fg: #ffffff;
   --color-chart-2: #9ba19b;
-  --color-chart-3: #4a504a;
-  --color-chart-4: #6f756f;
-  --color-chart-6: #3a3f3a;
-  --color-chart-7: #c9cdc8;
   --color-chart-line: var(--accent);
-  --color-chart-grid: rgba(255, 255, 255, 0.08);
-  --color-chart-text: #878d87;
-  --color-bar-track: #242824;
-  --color-bubble-bg: var(--accent);
-  --color-bubble-text: var(--accent-ink);
-  --color-hatch: rgba(255, 255, 255, 0.16);
-  --color-forecast-hatch: rgba(239, 255, 59, 0.4);
-  --color-forecast-edge: rgba(239, 255, 59, 0.7);
-  --tabbar-goo: #313531;
+  --color-chart-grid: #2b2f2c;
+  --color-chart-text: #969c97;
+  --color-bar-track: rgba(128, 134, 128, 0.24);
   --tabbar-bg: rgba(30, 33, 30, 0.92);
-  --color-garage-card-ring: rgba(255, 255, 255, 0.08);
-  --color-danger-soft: rgba(229, 101, 78, 0.16);
+  --color-danger-soft: rgba(239, 106, 80, 0.16);
   --color-success: #74d04f;
   --color-success-soft: rgba(116, 208, 79, 0.16);
 }

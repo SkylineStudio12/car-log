@@ -90,6 +90,14 @@ export function validateBackup(raw) {
       if (p.currency != null && p.currency !== 'RON' && p.price != null && p.rateToRon == null)
         warnings.push(`${v.name || at}: ${part} in ${p.currency} has no rate, left out of costs.`);
     }
+    if (v.valueToday != null) {
+      if (!isObj(v.valueToday)) err(`${at}: valueToday is not an object.`);
+      else {
+        if (!isDateOrNull(v.valueToday.date)) err(`${at}: invalid valueToday.date.`);
+        for (const k of ['price', 'rateToRon'])
+          if (!isNumOrNull(v.valueToday[k])) err(`${at}: valueToday.${k} is not a number.`);
+      }
+    }
     if (v.photo != null && !(typeof v.photo === 'string' && v.photo.startsWith('data:image/')))
       err(`${at}: photo must be a data URL.`);
     if (v.photoDark != null && !(typeof v.photoDark === 'string' && v.photoDark.startsWith('data:image/')))
@@ -182,9 +190,11 @@ export function validateBackup(raw) {
       else {
         for (const u of e.usedFromStorage) {
           if (!isObj(u) || !storageIds.has(u.itemId)) err(`${at}: usedFromStorage names an unknown item.`);
-          else if (!(typeof u.quantity === 'number' && u.quantity > 0)) err(`${at}: usedFromStorage quantity is invalid.`);
+          else if (!(typeof u.quantity === 'number' && u.quantity > 0))
+            err(`${at}: usedFromStorage quantity is invalid.`);
         }
-        if (e.usedFromStorage.length) out.usedFromStorage = e.usedFromStorage.map((u) => ({ itemId: u.itemId, quantity: u.quantity }));
+        if (e.usedFromStorage.length)
+          out.usedFromStorage = e.usedFromStorage.map((u) => ({ itemId: u.itemId, quantity: u.quantity }));
       }
     }
     if (e.type === 'refuel') {

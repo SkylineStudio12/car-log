@@ -19,12 +19,12 @@ const MOVE_CANCEL = 10;
 const ARM_MS = 280;
 // Items sit on an arc this far from the button centre, close enough to
 // stretch a liquid neck as they leave it, far enough to part at rest.
-const RADIUS = 90;
-const ITEM = 56;
+const RADIUS = 112;
+const ITEM = 62;
 // The liquid group's box: wide and tall enough for the whole arc, with the
 // button centre at HUB_X, HUB_Y inside it.
-const BOX_W = 2 * (RADIUS + ITEM);
-const BOX_H = RADIUS + ITEM + ITEM / 2 + 8;
+const BOX_W = 320;
+const BOX_H = RADIUS + ITEM + ITEM / 2 + 34;
 const HUB_X = BOX_W / 2;
 const HUB_Y = BOX_H - ITEM / 2 - 8;
 // How long the droplets take to fall back in before the menu unmounts.
@@ -37,16 +37,16 @@ const ITEMS = [
   { key: 'cost', label: 'Cost', icon: 'expense', path: '/entry/new/cost' },
   { key: 'refuel', label: 'Refuel', icon: 'refuel', path: '/entry/new/refuel' },
   { key: 'odometer', label: 'Odometer', icon: 'odometer', path: '/entry/new/odometer' },
-  { key: 'voice', label: 'Voice entry', icon: 'mic', voice: true },
+  { key: 'voice', label: 'Voice', icon: 'mic', voice: true },
 ];
 
 // Around the button on an arc above it. Home and Stats are tucked behind
 // the + while the menu is open (TabBar).
 const SPOTS = [
-  { x: -92, y: -30 },
-  { x: -36, y: -88 },
-  { x: 36, y: -88 },
-  { x: 92, y: -30 },
+  { x: -94, y: -48 },
+  { x: -38, y: -RADIUS },
+  { x: 38, y: -RADIUS },
+  { x: 94, y: -48 },
 ];
 const OFFSETS = SPOTS.slice(0, ITEMS.length);
 
@@ -172,8 +172,8 @@ export function PlusButton({ active, onOpenChange }) {
         onContextMenu={(e) => e.preventDefault()}
       >
         {/* The + turns into a mic the moment a hold starts voice entry. */}
-        <span className="tab-plus-icon" key={voice ? 'mic' : 'plus'}>
-          <Icon name={voice ? 'mic' : 'plus'} />
+        <span className="tab-plus-icon" key={voice ? 'mic' : open ? 'close' : 'plus'}>
+          <Icon name={voice ? 'mic' : open ? 'close' : 'plus'} />
         </span>
       </button>
       {shown &&
@@ -216,6 +216,9 @@ export function PlusButton({ active, onOpenChange }) {
                     onClick={() => go(item)}
                   >
                     <Icon name={item.icon} />
+                    <span className={`radial-label${OFFSETS[i].y === -RADIUS ? ' radial-label-top' : ''}`}>
+                      {item.label}
+                    </span>
                   </button>
                 </Liquid.Item>
               ))}

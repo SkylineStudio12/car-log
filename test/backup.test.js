@@ -14,7 +14,15 @@ test('fixture validates and round-trips through buildBackup', () => {
 
 test('buildBackup has the documented top-level shape', () => {
   const b = buildBackup({ vehicles: [], entries: [], reminders: [], settings: {} }, new Date('2026-11-28T07:00:00Z'));
-  assert.deepEqual(Object.keys(b), ['schemaVersion', 'exportedAt', 'vehicles', 'entries', 'reminders', 'storage', 'settings']);
+  assert.deepEqual(Object.keys(b), [
+    'schemaVersion',
+    'exportedAt',
+    'vehicles',
+    'entries',
+    'reminders',
+    'storage',
+    'settings',
+  ]);
   assert.equal(b.schemaVersion, 2);
   assert.deepEqual(b.storage, []);
   assert.equal(b.exportedAt, '2026-11-28T09:00:00+02:00');
@@ -69,4 +77,14 @@ test('settings.avatar must be a data URL when present', () => {
   const f = fixture();
   assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'data:image/jpeg;base64,AAAA' } }).ok, true);
   assert.equal(validateBackup({ ...f, settings: { ...f.settings, avatar: 'https://example.com/a.jpg' } }).ok, false);
+});
+
+test('worth today is kept by a backup and checked', () => {
+  const f = fixture();
+  f.vehicles[0].valueToday = { price: 9000, currency: 'EUR', rateToRon: 5, date: '2026-01-01T00:00:00+02:00' };
+  const ok = validateBackup(f);
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.data.vehicles[0].valueToday, f.vehicles[0].valueToday);
+  f.vehicles[0].valueToday = { price: 'a lot' };
+  assert.equal(validateBackup(f).ok, false);
 });

@@ -13,6 +13,8 @@ import { Field, NumInput, TextInput, TextArea, Select, Toggle, MoneyFields, Date
 import { Dialog } from '../components/Dialog.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
+import { SaveButton } from '../components/SaveButton.jsx';
+import { useHomePicture, setHomePicture, coverHome } from '../cover.js';
 import { ThemedImage } from '../components/ThemedImage.jsx';
 import { useDueReminders } from './Reminders.jsx';
 import { StorageShelf, storageSummary, STORAGE_LIST } from './Storage.jsx';
@@ -67,7 +69,7 @@ function Garage({ tab }) {
         title="Garage"
         subtitle={tab === 'cars' ? garageSummary(vehicles, entries) : storageSummary(storage)}
         right={
-          <a className="circle page-head-btn" href={`#${current.add}`} aria-label={current.addLabel}>
+          <a className="circle" href={`#${current.add}`} aria-label={current.addLabel}>
             <Icon name="plus" />
           </a>
         }
@@ -80,8 +82,7 @@ function Garage({ tab }) {
             aria-pressed={t.key === tab}
             onClick={() => navigate(t.path, { replace: true })}
           >
-            {t.label}
-            <span className="count">{counts[t.key]}</span>
+            {t.label} {counts[t.key]}
           </button>
         ))}
       </div>
@@ -141,7 +142,7 @@ function CarCard({ vehicle: v, onHome }) {
   const overdue = !sold && due.some((r) => r.due.status === 'overdue');
   const odo = currentOdometer(v, entries);
   const km = (sold && v.sale?.odometerEstimated ? '~' : '') + formatKm(odo);
-  const hasPhoto = !!(v.photo || v.photoDark);
+  const hasPhoto = useHomePicture() === 'photo' && !!(v.photo || v.photoDark);
   return (
     <a
       className={`garage-card${sold ? ' garage-card-sold' : ''}${hasPhoto ? ' garage-card-has-photo' : ''}`}
@@ -157,9 +158,7 @@ function CarCard({ vehicle: v, onHome }) {
           </span>
         </>
       ) : (
-        <span className="garage-card-empty">
-          <Icon name="vehicles" />
-        </span>
+        <img className="garage-card-cover" src={coverHome} alt="" />
       )}
       {onHome && <span className="garage-card-tag">On Home</span>}
       <span className="garage-card-glass">
@@ -346,6 +345,7 @@ function VehicleForm({ id }) {
       <form className="form veh-form" onSubmit={save} noValidate>
         <section className="card set-card">
           <CardTitle>Photos</CardTitle>
+          <PictureChoice hasPhoto={!!(f.photo || f.photoDark)} />
           <PhotoRow
             title="Main photo"
             sub="Light theme"
@@ -361,8 +361,8 @@ function VehicleForm({ id }) {
             vtId={original?.id}
           />
           <p className="muted small">
-            Shown on Home. The dark theme photo replaces the main one in the dark theme, e.g. the same car on a dark
-            background.{original && ' Photo changes save right away.'}
+            The dark theme photo replaces the main one in the dark theme, e.g. the same car on a dark background.
+            {original && ' Photo changes save right away.'}
           </p>
         </section>
 
@@ -453,9 +453,7 @@ function VehicleForm({ id }) {
           )}
         </section>
 
-        <button type="submit" className="btn btn-primary btn-block veh-submit">
-          {original ? 'Save' : 'Add vehicle'}
-        </button>
+        <SaveButton>{original ? 'Save' : 'Add vehicle'}</SaveButton>
         {original && (
           <button type="button" className="btn btn-block veh-delete" onClick={() => setConfirmDelete(true)}>
             <Icon name="trash" />
@@ -473,7 +471,7 @@ function VehicleForm({ id }) {
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" onClick={remove}>
+            <button type="button" className="btn btn-delete" onClick={remove}>
               Delete
             </button>
           </div>
@@ -501,7 +499,7 @@ function HomeButton({ original, count, onHome, onToggle }) {
   return (
     <button
       type="button"
-      className="circle page-head-btn veh-home"
+      className="circle veh-home"
       aria-label={label}
       title={label}
       aria-pressed={onHome}
@@ -528,6 +526,29 @@ function NotFound() {
         Back to vehicles
       </a>
     </main>
+  );
+}
+
+/** What Home and the Garage show: the covered car or the car's own photo. */
+function PictureChoice({ hasPhoto }) {
+  const picture = useHomePicture();
+  return (
+    <div className="segmented" role="group" aria-label="Picture on Home">
+      {[
+        ['cover', 'Covered car'],
+        ['photo', 'My photo'],
+      ].map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={(hasPhoto ? picture : 'cover') === key}
+          disabled={key === 'photo' && !hasPhoto}
+          onClick={() => setHomePicture(key)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 

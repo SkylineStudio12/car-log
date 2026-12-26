@@ -4,6 +4,7 @@
    Values come from tokens.css. */
 
 /* ---------- Shell ---------- */
+
 .app {
   min-height: 100vh;
   min-height: 100dvh;
@@ -67,6 +68,7 @@
 }
 
 /* ---------- Circle buttons ---------- */
+
 .circle {
   width: var(--touch-target);
   height: var(--touch-target);
@@ -88,10 +90,6 @@
   height: var(--circle-sm);
 }
 
-.circle-white {
-  background: var(--color-surface);
-}
-
 .circle:active {
   transform: scale(0.94);
 }
@@ -104,6 +102,7 @@
 /* ---------- Tab bar (three melted circles) ----------
    --tab-btn, --tab-gap and --tab-bleed come from TabBar.jsx. The liquid
    behind the buttons is drawn by liquid-gooey ([data-gooey-svg]). */
+
 .tabbar {
   position: fixed;
   left: 0;
@@ -131,6 +130,7 @@
 }
 
 /* Only the buttons take taps, not the shadow room around them. */
+
 .tabbar-liquid a,
 .tabbar-liquid .tab-plus {
   pointer-events: auto;
@@ -143,6 +143,7 @@
 
 /* The buttons fade as they slide under the +; their liquid keeps the shape,
    so it reads as melting into the +. */
+
 .tabbar-liquid .tab-side a {
   transition:
     opacity 0.2s ease,
@@ -177,6 +178,7 @@
 
 /* Dim inactive icons with opacity (as Bike Log does) so overlapping strokes
    don't get denser. */
+
 .tabbar a svg,
 .tabbar .tab-plus svg {
   width: var(--tab-icon-size);
@@ -219,6 +221,7 @@
 
 /* Classic bar (Settings > Melted tab bar off): no blob; the buttons sit in
    one dark frosted pill, inactive ones transparent, + a little larger. */
+
 :root[data-tabbar='separate'] .tabbar-liquid {
   gap: var(--tabbar-classic-gap);
 }
@@ -259,6 +262,7 @@
 }
 
 /* ---------- Banners and toast ---------- */
+
 .banner {
   display: flex;
   align-items: center;
@@ -310,6 +314,7 @@
 }
 
 /* ---------- Buttons (pills) ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -332,15 +337,6 @@
 .btn-primary {
   background: var(--color-primary);
   color: var(--color-primary-text);
-}
-
-.btn-accent {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.btn-light {
-  background: var(--color-surface);
 }
 
 .btn-danger {
@@ -387,6 +383,7 @@
 }
 
 /* ---------- Cards and flat lists ---------- */
+
 .card {
   background: var(--color-surface);
   border-radius: var(--radius-lg);
@@ -455,6 +452,7 @@
 }
 
 /* Timeline rows: fixed two lines, nothing wraps. */
+
 .entry-row {
   padding: var(--space-3) 0;
 }
@@ -490,6 +488,7 @@
 }
 
 /* ---------- Tabs with counts ---------- */
+
 .tabs {
   display: flex;
   gap: var(--space-1);
@@ -523,26 +522,8 @@
   background: var(--color-surface);
 }
 
-.count {
-  min-width: var(--count-size);
-  height: var(--count-size);
-  padding: 0 var(--space-1);
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-surface);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xxs);
-  font-variant-numeric: tabular-nums;
-}
-
-.tabs button[aria-pressed='true'] .count {
-  background: var(--color-action);
-  color: var(--color-action-text);
-}
-
 /* Vehicle switcher: a select styled as text. */
+
 .vehicle-select,
 .vehicle-name {
   font-family: var(--font-display);
@@ -564,33 +545,8 @@
   color: inherit;
 }
 
-/* As a PageHeader subtitle (Reminders): muted body text. 16px keeps iOS
-   from zooming in when it opens. */
-.page-head-sub .vehicle-select-sub {
-  font-family: var(--font-family);
-  font-size: var(--font-size-input);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: 0;
-  color: var(--color-text-muted);
-  min-height: auto;
-}
-
-.vehicle-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.vehicle-photo {
-  width: var(--photo-size);
-  height: var(--photo-size);
-  border-radius: var(--radius-panel);
-  object-fit: cover;
-  background: var(--color-photo-bg);
-  flex: none;
-}
-
 /* ---------- Timeline ---------- */
+
 .type-icon {
   width: var(--icon-size);
   height: var(--icon-size);
@@ -634,17 +590,8 @@
   white-space: nowrap;
 }
 
-.status-overdue {
-  background: var(--color-danger);
-  color: var(--color-danger-text);
-}
-
-.status-soon {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
 /* ---------- Forms ---------- */
+
 .form {
   display: flex;
   flex-direction: column;
@@ -689,6 +636,7 @@
 }
 
 /* Inside white cards, inputs sit on the page color like Bike Log's sheets. */
+
 .card .input {
   background: var(--color-bg);
   border-color: transparent;
@@ -716,11 +664,8 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   gap: var(--space-3);
 }
 
-.field-row-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 /* Toggle row with an iOS-style switch, as in Bike Log. */
+
 .toggle {
   display: flex;
   align-items: center;
@@ -822,6 +767,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 /* ---------- Bottom sheet ---------- */
+
 .dialog-backdrop {
   position: fixed;
   inset: 0;
@@ -845,9 +791,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   animation: sheet-in var(--duration-sheet) var(--ease-sheet);
 }
 
-/* Import sheet: distortion-waves carries the confirmation into the receipt.
-   The wave element is the sheet; each view brings the sheet's padding and an
-   opaque background, as the library needs. */
 .dialog-wave {
   padding: 0;
   overflow: hidden;
@@ -911,52 +854,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   background: var(--color-bg);
 }
 
-/* ---------- Stats (light cards) ---------- */
-.kpis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.kpi {
-  background: var(--color-surface);
-  border-radius: var(--radius-panel);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  gap: var(--space-1);
-}
-
-.kpi-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-regular);
-  letter-spacing: var(--letter-display);
-}
-
-.kpi-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.kpi-accent {
-  background: var(--color-accent);
-}
-
-.kpi-accent .kpi-label {
-  color: var(--color-accent-text);
-}
-
-.stat-block {
-  background: var(--color-surface);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5) var(--card-pad-x) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
 .card-head {
   display: flex;
   align-items: center;
@@ -964,7 +861,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   gap: var(--space-3);
 }
 
-.stat-block .section-title,
 .card-head .section-title {
   margin: 0;
 }
@@ -1008,109 +904,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   color: var(--color-text);
 }
 
-.info-note {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-icon-btn);
-  color: var(--color-text-muted);
-}
-
-.stat-block .list {
-  padding: 0;
-}
-
-/* Donut with the total in the middle */
-.donut-wrap {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.donut {
-  position: relative;
-  width: var(--donut-size);
-  height: var(--donut-size);
-  flex: none;
-}
-
-.donut svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.donut-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-lg);
-  letter-spacing: var(--letter-display);
-}
-
-.donut-label {
-  font-size: var(--font-size-xxs);
-  color: var(--color-text-muted);
-}
-
-/* Thin percentage bars */
-.bars {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
-}
-
-.bar-name {
-  font-size: var(--font-size-sm);
-}
-
-.bar-value {
-  font-size: var(--font-size-sm);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.bar-value small {
-  color: var(--color-text-muted);
-  margin-left: var(--space-2);
-}
-
-.bar-track {
-  grid-column: 1 / -1;
-  height: var(--bar-height);
-  border-radius: var(--radius-pill);
-  background: var(--color-bar-track);
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--color-chart-1);
-}
-
-.bar-fill-accent {
-  background: var(--color-chart-accent);
-}
-
 .chart {
   width: 100%;
   height: auto;
@@ -1125,24 +918,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 
 .chart .grid {
   stroke: var(--color-chart-grid);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.legend-swatch {
-  display: inline-block;
-  width: var(--space-3);
-  height: var(--space-3);
-  border-radius: var(--radius-pill);
-  margin-right: var(--space-1);
-  vertical-align: middle;
-  flex: none;
 }
 
 .table {
@@ -1171,6 +946,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 /* ---------- Motion ---------- */
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -1198,6 +974,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   .update-banner {
     animation: none;
   }
+
   .circle,
   .toggle input,
   .toggle input::after,
@@ -1207,6 +984,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 /* Empty state card (no vehicles yet) */
+
 .intro-card {
   align-items: center;
   text-align: center;
@@ -1218,83 +996,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   max-width: 260px;
   color: var(--color-text-muted);
   line-height: 1.5;
-}
-
-/* Vehicle hero: the photo sits directly on the page, full width, fading
-   into the page color at the top and bottom; the frosted panel overlaps its
-   lower edge at content width. */
-.vehicle-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.vehicle-hero-photo {
-  position: relative;
-  /* Room above the car for the title */
-  padding-top: var(--photo-hero-offset);
-  margin: calc(var(--space-5) * -1 - env(safe-area-inset-top)) calc(var(--pad) * -1) 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  color: var(--color-chart-3);
-}
-
-.vehicle-hero-photo img {
-  /* Full width at the photo's own ratio, so the whole car shows and the
-     fades sit on the photo's edges. Tall photos are capped and cropped. */
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: var(--photo-hero-max-height);
-  object-fit: cover;
-  object-position: center var(--photo-hero-focus);
-}
-
-/* No photo: a placeholder area with the car icon. */
-.vehicle-hero-empty {
-  height: calc(var(--photo-hero-height) + env(safe-area-inset-top));
-}
-
-.vehicle-hero-photo > svg {
-  width: 30%;
-  height: 30%;
-  margin-top: env(safe-area-inset-top);
-}
-
-/* Parallax: the photo moves at a fraction of the scroll speed and the title
-   a little slower still, fading out (--scroll comes from Home.jsx). */
-.vehicle-hero-photo img {
-  transform: translate3d(0, calc(var(--scroll, 0) * var(--parallax-photo) * 1px), 0);
-  will-change: transform;
-}
-
-.hero-title {
-  transform: translate3d(0, calc(var(--scroll, 0) * var(--parallax-title) * 1px), 0);
-  opacity: calc(1 - var(--scroll, 0) / var(--parallax-title-fade));
-}
-
-/* Where the browser can tie an animation to the page scroll (Safari 26+),
-   the parallax runs there instead: it moves in step with the scroll on the
-   compositor, so it doesn't lag or shake. Same distances as above over the
-   first 600 px, or the page's whole scroll if shorter (src/parallax.js): photo 0.4x, title 0.6x, title gone by 36.7%. Home.jsx
-   then skips its scroll listener. */
-@supports (animation-timeline: scroll()) {
-  .vehicle-hero-photo img {
-    transform: none;
-    animation: hero-photo-parallax linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
-  }
-
-  .hero-title {
-    transform: none;
-    opacity: 1;
-    animation: hero-title-parallax linear both;
-    animation-timeline: scroll(root block);
-    animation-range: 0 calc(var(--parallax-range, 600) * 1px);
-  }
 }
 
 @keyframes hero-photo-parallax {
@@ -1313,42 +1014,9 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .vehicle-hero-photo img,
-  .hero-title {
-    transform: none;
-    opacity: 1;
-    animation: none;
-  }
-}
-
-.vehicle-sold .vehicle-hero-photo img {
-  filter: grayscale(1);
-}
-
-/* Fades into the page color */
-.vehicle-hero-photo::before,
-.vehicle-hero-photo::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.vehicle-hero-photo::before {
-  /* Under the status bar the photo runs to the top edge with no fade. When
-     iOS keeps the page below an opaque status bar (safe area 0, e.g. the app
-     was added to the home screen before the switch), a short fade softens
-     the cut: max() turns it off as soon as there is a safe area. */
-  top: var(--photo-hero-offset);
-  height: max(0px, calc(28px - env(safe-area-inset-top) * 100));
-  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
-}
-
 /* The page runs under the iOS status bar (black-translucent), whose text is
    white: a soft shade behind it keeps the clock readable on light pages. */
+
 .status-scrim {
   position: fixed;
   top: 0;
@@ -1360,156 +1028,6 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   height: env(safe-area-inset-top);
   background: linear-gradient(180deg, var(--status-scrim), transparent);
   pointer-events: none;
-}
-
-.vehicle-hero-photo::after {
-  bottom: 0;
-  height: var(--photo-fade-bottom);
-  background: linear-gradient(0deg, var(--color-bg) 0%, var(--color-bg-transparent) 100%);
-}
-
-/* Odometer, average and cost: three separate cards overlapping the bottom
-   of the photo. */
-.stat-cards {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-top: calc(var(--stat-cards-overlap) * -1);
-}
-
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.stat-card-icon {
-  width: var(--stat-icon-size);
-  height: var(--stat-icon-size);
-  margin-bottom: var(--space-1);
-  border-radius: var(--radius-pill);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-type-refuel-bg);
-  color: var(--color-type-refuel-fg);
-}
-
-.stat-card-icon svg {
-  width: var(--stat-glyph-size);
-  height: var(--stat-glyph-size);
-}
-
-.stat-card-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.stat-card-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-tight);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stat-card-value small {
-  margin-left: 2px;
-  font-size: var(--font-size-xxs);
-  font-weight: var(--font-weight-regular);
-  color: var(--color-text-muted);
-  letter-spacing: 0;
-}
-
-/* Vehicle name over the top-left of the photo, under the top bar. */
-.hero-title {
-  position: absolute;
-  top: calc(var(--touch-target) + var(--space-3));
-  left: 0;
-  right: 30%;
-  z-index: 2;
-  /* Taps go through to the photo link, except on the vehicle switcher. */
-  /* Ink picked from the photo's brightness behind the title (Home.jsx). */
-  color: var(--hero-ink-light, var(--color-text));
-  pointer-events: none;
-}
-
-.hero-title-make {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-wide);
-  text-transform: uppercase;
-}
-
-.hero-title-name {
-  margin-top: var(--space-1);
-  font-family: var(--font-display);
-  font-size: var(--font-size-hero-title);
-  font-weight: var(--font-weight-display);
-  line-height: 1;
-  letter-spacing: var(--letter-display);
-  overflow-wrap: anywhere;
-}
-
-.hero-title-switch {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  pointer-events: auto;
-  font-size: var(--font-size-input);
-}
-
-.hero-title-name {
-  position: relative;
-}
-
-.hero-title-year {
-  margin-top: var(--space-2);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .hero-title {
-    color: var(--hero-ink-dark, var(--color-text));
-  }
-}
-
-:root[data-theme='dark'] .hero-title {
-  color: var(--hero-ink-dark, var(--color-text));
-}
-
-/* Home top bar over the faded top of the vehicle photo */
-.home-topbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.home-topbar-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.home-topbar .circle {
-  position: relative;
 }
 
 .notif-badge {
@@ -1531,6 +1049,7 @@ input[type='datetime-local']::-webkit-date-and-time-value {
 }
 
 /* Avatar */
+
 .avatar {
   width: var(--touch-target);
   height: var(--touch-target);
@@ -1570,266 +1089,9 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   outline-offset: 2px;
 }
 
-/* ---------- Page header (components/PageHeader.jsx) ----------
-   Title with a muted subtitle under it and a white pill or round buttons on
-   the right, on the plain page background. Back, when there is one, sits in
-   its own row above. Below the status bar through .app's safe-area padding. */
-.page-head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.page-head-nav {
-  display: flex;
-}
-
-.page-head-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.page-head-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.page-head-title,
-.page-head-text > .vehicle-select,
-.page-head-text > .vehicle-name {
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-display);
-  letter-spacing: var(--letter-display);
-  min-height: auto;
-  overflow-wrap: anywhere;
-}
-
-/* Keep the vehicle chevron next to the name, clear of the right slot. */
-.page-head-text > .vehicle-select {
-  align-self: flex-start;
-}
-
-.page-head-sub {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.page-head-right {
-  flex: none;
-  align-self: flex-start;
-  display: flex;
-  gap: var(--space-2);
-}
-
-/* Round buttons in the right slot: white, like the Stats period pill. */
-.page-head-btn {
-  width: var(--circle-sm);
-  height: var(--circle-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-}
-
-.page-head-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Period for the whole Stats page: a native select styled as a small pill.
-   16px text keeps iOS from zooming in when it opens. */
-.period-select {
-  flex: none;
-  appearance: none;
-  -webkit-appearance: none;
-  align-self: flex-start;
-  min-height: var(--circle-sm);
-  padding: 0 calc(var(--space-5) + var(--space-1)) 0 var(--space-4);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23878d87' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right var(--space-3) center / 16px;
-  box-shadow: var(--shadow-soft);
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-}
-
-.period-select:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.stats-hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats-hero-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.stats-hero-value {
-  font-family: var(--font-display);
-  font-size: var(--font-size-hero);
-  font-weight: var(--font-weight-display);
-  letter-spacing: var(--letter-display);
-  line-height: 1.05;
-  font-variant-numeric: tabular-nums;
-}
-
-.stats-hero-value small,
-.month-total small {
-  font-size: var(--font-size-md);
-  color: var(--color-text-muted);
-  margin-left: var(--space-1);
-  letter-spacing: 0;
-}
-
-.stats-hero-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.stats-hero-pill {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-pill);
-  background: var(--color-col-selected);
-  color: var(--color-col-selected-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
 .area-chart {
   margin: var(--space-2) calc(var(--pad) * -1) 0 0;
   width: calc(100% + var(--pad));
-}
-
-.chart-bubble rect {
-  fill: var(--color-bubble-bg);
-}
-
-.chart .chart-bubble text {
-  fill: var(--color-bubble-text);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-/* ---------- Month columns ---------- */
-.month-total {
-  font-family: var(--font-display);
-  font-size: var(--font-size-xxl);
-  letter-spacing: var(--letter-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.month-cols {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.month-col {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font-family: var(--font-family);
-  font-size: var(--font-size-xs);
-  cursor: pointer;
-}
-
-.month-col-track {
-  width: 100%;
-  height: var(--month-col-height);
-  display: flex;
-  align-items: flex-end;
-}
-
-.month-col-bar {
-  width: 100%;
-  border-radius: var(--radius-pill);
-  background: repeating-linear-gradient(-55deg, var(--color-hatch) 0 2px, transparent 2px 7px);
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-hatch);
-  transition: background var(--duration-fast);
-}
-
-.month-col[aria-pressed='true'] .month-col-bar {
-  background: var(--color-col-selected);
-  box-shadow: none;
-}
-
-.month-col[aria-pressed='true'] {
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-/* 12 months of a year (or many years): narrower bars and gaps so all fit
-   across the card at phone width. */
-.month-cols-dense {
-  gap: var(--space-1);
-}
-
-.month-cols-dense .month-col {
-  font-size: 11px;
-}
-
-.month-cols-dense .month-col-bar {
-  width: 70%;
-  margin: 0 auto;
-}
-
-/* Year columns: few years would make very wide bars, so cap them. */
-.month-cols-years .month-col-bar {
-  max-width: 56px;
-  margin: 0 auto;
-}
-
-/* Months after today (or after a sale) in a drilled-in year. */
-.month-col:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.month-col:disabled .month-col-track {
-  border-bottom: var(--border-width) dashed var(--color-hatch);
-}
-
-/* Drilled into a year: "← All years" and the "‹ 2024 ›" stepper. */
-.cols-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.cols-reset {
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-tag-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
 }
 
 .year-stepper {
@@ -1862,26 +1124,14 @@ input[type='datetime-local']::-webkit-date-and-time-value {
   cursor: default;
 }
 
-.cols-reset:focus-visible,
 .year-stepper button:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: 2px;
 }
 
-/* Thumbnails: .vehicle-photo is a frame around an optional img. */
-.vehicle-photo {
-  display: inline-flex;
-  overflow: hidden;
-}
-
-.vehicle-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* Light/dark photo pair: the dark one shows when the dark theme is active,
    by device setting or by the manual override in Settings. */
+
 img.themed-dark {
   display: none;
 }
@@ -1890,6 +1140,7 @@ img.themed-dark {
   :root:not([data-theme='light']) img.themed-light {
     display: none;
   }
+
   :root:not([data-theme='light']) img.themed-dark {
     display: block;
   }
@@ -1903,18 +1154,13 @@ img.themed-dark {
   display: block;
 }
 
-/* Inside a card the area chart spans the card's content width. */
-.stat-block .area-chart {
-  margin: 0;
-  width: 100%;
-}
-
 .chart-dot {
   fill: var(--color-chart-line);
   opacity: 0.28;
 }
 
 /* ---------- + button and its radial menu ---------- */
+
 .tabbar button.tab-plus {
   border: 0;
   padding: 0;
@@ -1997,6 +1243,7 @@ img.themed-dark {
 }
 
 /* liquid-gooey group: sized and placed from PlusMenu.jsx. */
+
 .radial-liquid {
   position: fixed !important;
   pointer-events: none;
@@ -2044,6 +1291,7 @@ img.themed-dark {
 
 /* Icons show once the droplets are out and hide as they fall back in;
    the accent button turns back into plain liquid on the way. */
+
 .radial:not(.radial-open) .radial-item svg {
   opacity: 0;
 }
@@ -2059,6 +1307,7 @@ img.themed-dark {
 }
 
 /* Refuel, the common one, in the accent. */
+
 .radial-item-main {
   background: var(--color-accent);
   color: var(--color-accent-text);
@@ -2069,95 +1318,6 @@ img.themed-dark {
   .radial-backdrop {
     transition: none;
   }
-}
-
-/* ---------- Voice entry (hold +) ----------
-   A bottom panel with the voice ring (voice-ring) on top. */
-.voice-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.voice-backdrop {
-  position: absolute;
-  inset: 0;
-  background: var(--color-overlay);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  animation: fade-in var(--duration-fast) ease;
-}
-
-.voice-panel {
-  position: relative;
-  width: 100%;
-  max-width: var(--content-max-width);
-  margin: 0 auto;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  animation: sheet-in var(--duration-sheet) var(--ease-sheet);
-}
-
-.voice-panel-body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  min-height: 400px;
-  padding: var(--space-6) var(--card-pad-x) calc(var(--space-6) + env(safe-area-inset-bottom));
-  border-radius: inherit;
-  background: var(--color-bg);
-}
-
-.voice-panel-body p {
-  margin: 0;
-}
-
-.voice-ring {
-  display: block;
-  margin: calc(var(--space-2) * -1) 0;
-}
-
-.voice-title {
-  font-family: var(--font-display);
-  font-size: var(--font-size-input);
-  font-weight: var(--font-weight-medium);
-}
-
-.voice-heard {
-  font-style: italic;
-}
-
-.voice-actions {
-  align-self: stretch;
-  margin-top: auto;
-}
-
-.voice-banner {
-  align-items: flex-start;
-  justify-content: flex-start;
-}
-
-.voice-banner svg {
-  flex: none;
-  width: var(--glyph-size);
-  height: var(--glyph-size);
-}
-
-.voice-banner-heard {
-  display: block;
-  margin-top: var(--space-1);
-  font-style: italic;
-  color: var(--color-text-muted);
-}
-
-/* ---------- Storage ---------- */
-.entry-view a.form-row {
-  color: inherit;
-  text-decoration: none;
 }
 
 .storage-use-row {
@@ -2192,6 +1352,7 @@ img.themed-dark {
    overlapping only its bottom edge. The card is dark in both themes (Bike Log's
    ink gradient) so the white text on the glass always reads, with or
    without a photo. */
+
 .garage-cards {
   display: flex;
   flex-direction: column;
@@ -2223,6 +1384,7 @@ img.themed-dark {
 }
 
 /* With a photo the card is as tall as the photo plus the bar. */
+
 .garage-card-has-photo {
   min-height: 0;
   justify-content: flex-start;
@@ -2260,28 +1422,12 @@ img.themed-dark {
 
 /* The whole photo, full width, at its own aspect ratio. Its bottom edge
    fades into the blurred copy where the bar overlaps it. */
+
 .garage-card-photo {
   width: 100%;
   height: auto;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
   mask-image: linear-gradient(180deg, #000 calc(100% - var(--garage-card-overlap) * 2), transparent);
-}
-
-/* No photo: the car icon, faint, above the glass bar. */
-.garage-card-empty {
-  position: absolute;
-  inset: 0 0 var(--garage-card-glass-room);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-on-dark-muted);
-  opacity: 0.5;
-}
-
-.garage-card-empty svg {
-  width: var(--garage-card-icon);
-  height: var(--garage-card-icon);
-  stroke-width: 1.5;
 }
 
 .garage-card-tag {
@@ -2357,6 +1503,7 @@ img.themed-dark {
 
 /* Sold: a short card. The whole car, small and grey, centred on the blurred
    copy; its sides fade out so the photo's own edges do not show. */
+
 .garage-card-sold .garage-card-photo {
   width: auto;
   max-width: 100%;
@@ -2378,490 +1525,23 @@ img.themed-dark {
   filter: blur(var(--garage-card-backdrop-blur)) grayscale(1);
 }
 
-/* A sold card is too short for the placeholder icon above the glass bar. */
-.garage-card-sold .garage-card-empty {
-  display: none;
-}
-
-/* ---------- Coming up cards (Bike Log component style) ---------- */
-.coming-up {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.reminder-card,
-.good-shape {
+.reminder-card {
   color: inherit;
   text-decoration: none;
 }
 
-.reminder-card-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.reminder-card-head .badge {
-  text-transform: uppercase;
-}
-
-.reminder-card-also {
-  margin: 0;
-}
-
-.gauge {
-  --gauge-ink: var(--color-text);
-  --gauge-hatch: var(--color-text);
-  --gauge-track: var(--color-surface);
-  padding: var(--space-4);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface-muted);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.gauge-overdue {
-  --gauge-ink: var(--color-danger-text);
-  --gauge-hatch: var(--color-danger-text);
-  --gauge-track: rgba(255, 255, 255, 0.25);
-  background: var(--color-danger);
-  color: var(--color-danger-text);
-}
-
-.gauge-soon {
-  --gauge-hatch: var(--color-accent-text);
-  --gauge-track: var(--color-accent-text-soft);
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.gauge-head {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.gauge-label {
-  font-size: var(--font-size-sm);
-  opacity: 0.7;
-}
-
-.gauge-value {
-  font-family: var(--font-display);
-  font-size: 34px;
-  font-weight: var(--font-weight-medium);
-  letter-spacing: var(--letter-tight);
-  line-height: 1.15;
-  color: var(--gauge-ink);
-}
-
-.gauge-soon .gauge-value {
-  color: inherit;
-}
-
-.gauge-value small {
-  margin-left: 4px;
-  font-size: var(--font-size-sm);
-  opacity: 0.7;
-}
-
-.gauge-interval {
-  text-align: right;
-  font-weight: var(--font-weight-medium);
-}
-
-.gauge-bar {
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: var(--gauge-track);
-  overflow: hidden;
-}
-
-.gauge-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: repeating-linear-gradient(-55deg, var(--gauge-hatch) 0 3px, transparent 3px 7px);
-}
-
-.gauge-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--font-size-xs);
-  opacity: 0.7;
-  margin-top: calc(var(--space-2) * -1);
-}
-
-.good-shape {
-  flex-direction: row;
-  align-items: center;
-}
-
-.good-shape svg {
-  width: var(--glyph-size);
-  height: var(--glyph-size);
-  transform: rotate(-90deg);
-  color: var(--color-text-muted);
-}
-
-/* ---------- Forecast band ---------- */
-.band-chart {
-  width: 100%;
-  margin-top: var(--space-2);
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.band-hatch {
-  stroke: var(--color-forecast-hatch);
-}
-
-.band-area {
-  stroke: none;
-}
-
-.band-edge {
-  stroke: var(--color-forecast-edge);
-  stroke-width: 1.4;
-}
-
-.band-now {
-  stroke: var(--color-chart-grid);
-  stroke-dasharray: 3 3;
-}
-
-.band-marker {
-  stroke: var(--color-chart-line);
-  stroke-width: 1;
-  opacity: 0.5;
-}
-
-.band-dot {
-  fill: var(--color-chart-line);
-  stroke: var(--color-surface);
-  stroke-width: 1.5;
-}
-
-.band-dot-partial {
-  fill: var(--color-surface);
-  stroke: var(--color-chart-line);
-}
-
-.band-edge-dot circle {
-  fill: var(--color-surface);
-  stroke: var(--color-forecast-edge);
-  stroke-width: 1.4;
-}
-
-.band-edge-dot-sel circle {
-  fill: var(--color-chart-line);
-  stroke: var(--color-surface);
-}
-
-.chart .band-label-sel {
-  fill: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.forecast-parts {
-  list-style: none;
-  margin: var(--space-3) 0 0;
-  padding: 0;
-}
-
-.forecast-parts li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-  border-top: var(--border-width) solid var(--color-border);
-  font-size: var(--font-size-sm);
-}
-
-.forecast-parts li span:last-child {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 /* ---------- Entry form (refuel first) ---------- */
+
 /* Entry pages have no tab bar: no room kept for it at the bottom. */
+
 .app-no-tabbar {
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
 }
 
 /* Rows inside the form cards: icon, label, value. */
+
 .entry-card {
   gap: var(--space-2);
-}
-
-.form-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-medium);
-  text-align: left;
-}
-
-.form-row > svg,
-.form-field > svg,
-.form-block-label svg {
-  width: var(--glyph-size);
-  height: var(--glyph-size);
-  flex: none;
-  color: var(--color-text-muted);
-}
-
-.form-row-label {
-  flex: 1;
-  min-width: 0;
-}
-
-.form-row-value {
-  font-weight: var(--font-weight-regular);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-}
-
-.form-row-line {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-/* Invisible native picker over the whole row: iOS opens its own wheel. */
-.form-row-overlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-  font-size: var(--font-size-input);
-}
-
-.odo-row {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-.odo-input {
-  width: 9ch;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  outline: none;
-}
-
-.odo-unit {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.trio {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.trio-one {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.trio-tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  transition: background var(--duration-fast);
-}
-
-.trio-tile:focus-within {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-}
-
-.trio-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.trio-label svg {
-  width: var(--stat-glyph-size);
-  height: var(--stat-glyph-size);
-}
-
-.trio-value {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.trio-value small {
-  font-size: var(--font-size-xxs);
-  color: var(--color-text-muted);
-}
-
-.trio-input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font-family: var(--font-display);
-  font-size: var(--font-size-xl);
-  font-variant-numeric: tabular-nums;
-  outline: none;
-}
-
-.trio-tile-hot {
-  background: var(--color-accent);
-  color: var(--color-accent-text);
-}
-
-.trio-tile-hot .trio-label,
-.trio-tile-hot .trio-value small {
-  color: var(--color-accent-text);
-  opacity: 0.75;
-}
-
-.form-block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) 0;
-}
-
-.form-block-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-/* Place and note: icon, small label, borderless input on the page color. */
-.form-field {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-}
-
-.form-field > svg {
-  margin-top: 2px;
-}
-
-.form-field-body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.form-field-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.form-field-input {
-  width: 100%;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-size-input);
-  resize: none;
-  outline: none;
-}
-
-.form-disclosure {
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-bg);
-  cursor: pointer;
-}
-
-.form-disclosure > svg:last-child {
-  transition: transform var(--duration-fast);
-}
-
-.form-disclosure[aria-expanded='true'] > svg:last-child {
-  transform: rotate(180deg);
-}
-
-.form-more {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding-top: var(--space-2);
-}
-
-.entry-actions {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.entry-actions .btn {
-  flex: 1;
-}
-
-.page-head-btn-danger {
-  color: var(--color-danger);
-}
-
-/* Read-only refuel: no input wells. Values sit on the card as text, tiles
-   are outlined; the filled wells only appear in the edit form. */
-.entry-view .form-row-value {
-  text-align: right;
-}
-
-.entry-view .odo-row {
-  padding: 0;
-  background: none;
-}
-
-.entry-view .trio-tile:not(.trio-tile-hot) {
-  background: none;
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
-}
-
-.entry-view .form-field {
-  padding: var(--space-2) 0;
-  background: none;
-}
-
-.entry-view-text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.entry-actions .btn svg {
-  width: var(--glyph-size);
-  height: var(--glyph-size);
 }
 
 .entry-source {
@@ -2873,6 +1553,7 @@ img.themed-dark {
    Short cards with a section title; the longer text lives on the sub-pages
    behind the chevrons. Title, rows, badges and icons all start at the card's
    left padding edge. */
+
 .set-card {
   padding: var(--space-5) var(--card-pad-x);
   gap: var(--space-4);
@@ -2922,6 +1603,7 @@ img.themed-dark {
 }
 
 /* Profile: photo with its two pills. */
+
 .set-profile {
   display: flex;
   align-items: center;
@@ -2976,6 +1658,7 @@ img.themed-dark {
 /* A row inside a card: badge or icon, text, then a chevron or a link. The
    icon sits flush left in a badge-wide slot so row text lines up with the
    backup row's. */
+
 .set-row {
   display: flex;
   align-items: center;
@@ -3042,6 +1725,7 @@ img.themed-dark {
 }
 
 /* No backup yet, or an old one: the banner's accent dot. */
+
 .set-badge-due {
   background: var(--color-surface-muted);
 }
@@ -3109,46 +1793,8 @@ img.themed-dark {
   text-align: center;
 }
 
-/* ---------- Vehicle form (screens/Vehicles.jsx, VehicleForm) ----------
-   #/vehicle/new and #/vehicle/:id in the Settings card style (.set-card,
-   .set-title): Photos, Vehicle details, Purchase and Sale cards, then a black
-   Save pill and a soft red Delete. Everything starts at the card's left
-   padding edge. */
-
-/* The Home bookmark sits at the top right, level with the back button, and
-   matches it; filled while this car is (or will be) the one on Home. */
-.page-head:has(.veh-home) {
-  position: relative;
-}
-
-.page-head:has(.page-head-nav .circle) .page-head-right:has(.veh-home) {
-  position: absolute;
-  top: 0;
-  right: 0;
-}
-
-.circle.veh-home {
-  width: var(--touch-target);
-  height: var(--touch-target);
-  background: var(--color-icon-btn);
-  box-shadow: none;
-}
-
-.veh-home svg {
-  width: var(--glyph-size);
-  height: var(--glyph-size);
-}
-
-.veh-home[aria-pressed='true'] svg {
-  fill: currentColor;
-}
-
-.veh-home:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 /* Photos: thumbnail, title and theme, then round change and delete. */
+
 .veh-photo {
   display: flex;
   flex-direction: column;
@@ -3242,6 +1888,7 @@ img.themed-dark {
 }
 
 /* Selects get a chevron (fuel, currency; the reminder category too). */
+
 .veh-form select.input,
 .rem-form select.input {
   padding-right: calc(var(--space-3) * 2 + 18px);
@@ -3252,6 +1899,7 @@ img.themed-dark {
 }
 
 /* Date with a calendar icon in front, and "Select date" while empty. */
+
 .veh-date {
   position: relative;
   display: block;
@@ -3284,6 +1932,7 @@ img.themed-dark {
 
 /* Desktop browsers: their picker button covers the whole field, unseen,
    so the calendar icon in front is the only one and any tap opens it. */
+
 .veh-date .input::-webkit-calendar-picker-indicator {
   position: absolute;
   inset: 0;
@@ -3303,8 +1952,7 @@ img.themed-dark {
   display: none;
 }
 
-.veh-submit,
-.rem-submit {
+.veh-submit {
   min-height: var(--veh-submit-h);
   margin-top: var(--space-2);
 }
@@ -3315,42 +1963,6 @@ img.themed-dark {
   color: var(--color-danger);
 }
 
-/* ---------- Reminders (screens/Reminders.jsx) ----------
-   #/reminders and the reminder form in the Settings card style: one card per
-   group (Due, Coming up, In good shape, Not tracked yet) with rows split by
-   the Settings divider, then the form's Reminder, Interval and Last done
-   cards. Save and Delete share the vehicle form's pills (.rem-submit,
-   .rem-delete above), and its select chevron and date field. */
-.rem-rows {
-  margin: calc(var(--space-3) * -1) 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rem-rows > li + li {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.rem-row {
-  padding: var(--space-3) 0;
-}
-
-.rem-row-title {
-  font-weight: var(--font-weight-medium);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rem-row .badge {
-  flex: none;
-}
-
-/* Pills in a card column keep their own width, at the left edge. */
-.rem-add {
-  align-self: flex-start;
-}
-
 /* ---------- Page transitions (View Transitions API) ----------
    src/pageTransition.js runs every route change through
    document.startViewTransition where the browser has it. <html data-nav>
@@ -3359,6 +1971,7 @@ img.themed-dark {
 
 /* The page itself slides in from the side it is coming from, so the
    screen's own fade-in would only add a second fade. */
+
 :root[data-nav] .screen {
   animation: none;
 }
@@ -3387,6 +2000,7 @@ img.themed-dark {
 }
 
 /* Tab switches and redirects: a plain crossfade. */
+
 :root[data-nav='replace']::view-transition-old(root) {
   animation-name: vt-fade-out;
 }
@@ -3438,6 +2052,7 @@ img.themed-dark {
 /* Shared elements: the car photo and the entry's title move and grow into
    the next page's header (Back: shrink back into the list). The row's icon
    just goes with the page. */
+
 ::view-transition-group(car-photo),
 ::view-transition-group(entry-title) {
   animation-duration: var(--duration-morph);
@@ -3446,6 +2061,7 @@ img.themed-dark {
 
 /* Fill the moving box and crop instead of stretching when the two ends
    differ in shape (a capped hero photo). */
+
 ::view-transition-old(car-photo),
 ::view-transition-new(car-photo) {
   width: 100%;
@@ -3457,6 +2073,7 @@ img.themed-dark {
 
 /* Titles scale with the box's height (the font size), from the left edge,
    whatever their widths: the row's small title grows into the page's. */
+
 ::view-transition-old(entry-title),
 ::view-transition-new(entry-title) {
   width: auto;
@@ -3467,6 +2084,7 @@ img.themed-dark {
 /* The tab bar and the status-bar shade stay where they are. Named only
    while a transition runs: a view-transition-name would otherwise cut the
    tab bar's glass off from the page behind it. */
+
 :root[data-vt-active] .tabbar {
   view-transition-name: tabbar;
 }
@@ -3485,6 +2103,7 @@ img.themed-dark {
 }
 
 /* Pages without a tab bar (entries): it fades out or back in. */
+
 ::view-transition-old(tabbar):only-child {
   animation: vt-fade-out var(--duration-page) var(--ease-page) both;
 }
@@ -3495,6 +2114,7 @@ img.themed-dark {
 
 /* Reduced motion: no slide and no morph (pageTransition.js names no shared
    elements then), only a quick crossfade. */
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   :root[data-nav]::view-transition-old(root) {
