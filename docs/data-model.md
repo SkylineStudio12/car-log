@@ -16,6 +16,7 @@ Scope: v1 is local-only (IndexedDB), hosted on GitHub Pages. No backend. Backup 
 - `status` (active | sold)
 - `purchase`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `notes`
 - `sale`: `date`, `price`, `currency`, `rateToRon`, `odometer`, `odometerEstimated`, `notes`
+- `valueToday` (optional): `price`, `currency`, `rateToRon`, `date`; what the owner says the car is worth now, used for the value lost in the cost per km. Ignored once sold.
 - `photo` (optional, image data URL string (JPEG, or the original PNG/WebP/JPEG when already within size), max 1600 px; included in the backup as-is)
 - `photoDark` (optional, same format as `photo`; shown instead of `photo` when the dark theme is active)
 
@@ -59,13 +60,14 @@ Current `schemaVersion`: 1.
 
 ## Computed values
 - Consumption: full-to-full. Sum liters of all refuels after a full fill up to and including the next full fill, divide by km between the two full fills. Partial fills are included in the liters, never used as boundaries. A `missedPrevious` refuel breaks the chain. A refuel with unknown liters after the last full fill is ignored for consumption.
-- Cost per km: (purchase − sale + all entry amounts in RON) / (sale or current odometer − purchase odometer).
+- Cost per km: (value lost + all entry amounts in RON) / (sale or current odometer − purchase odometer). Value lost is purchase − sale once sold, purchase − `valueToday` while the car is owned, or the whole purchase price when `valueToday` is not filled in.
 
 ## Device-only settings (not in the database or backups)
 
 Kept in `localStorage` on the device; never exported:
 
 - `car-log:theme`, `car-log:tabbar-melted`: appearance.
+- `car-log:home-picture`: `cover` (the covered car, default) or `photo` (the car's own photo).
 - `car-log:openai-key`: the user's own OpenAI API key for voice entry (hold +). Sent only to api.openai.com. A voice entry creates no new fields: the spoken note fills a normal new-entry form, which the user reviews and saves (`source: app`).
 
 ## Storage (schemaVersion 2)

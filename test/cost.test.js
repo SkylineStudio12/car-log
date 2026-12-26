@@ -81,3 +81,30 @@ test('sale details on an active vehicle are ignored', () => {
   assert.equal(c.km, 1000);
   assert.equal(c.perKm, 11);
 });
+
+test('worth today replaces the full purchase price while the car is owned', () => {
+  const f = fixture();
+  const v = { ...f.vehicles.find((x) => x.status === 'active' && x.purchase?.price) };
+  const before = costOfOwnership(v, f.entries);
+  assert.equal(before.valueRon, null);
+  assert.ok(near(before.parts.value, before.purchaseRon));
+  v.valueToday = { price: 1000, currency: 'EUR', rateToRon: 5, date: '2026-01-01T00:00:00+02:00' };
+  const after = costOfOwnership(v, f.entries);
+  assert.ok(near(after.total, before.total - 5000));
+  assert.ok(near(after.parts.value, before.purchaseRon - 5000));
+});
+
+test('the parts of a kilometer add up to the total', () => {
+  const f = fixture();
+  for (const v of f.vehicles) {
+    const c = costOfOwnership(v, f.entries);
+    assert.ok(
+      near(
+        Object.values(c.parts).reduce((a, b) => a + b, 0),
+        c.total,
+        1e-6,
+      ),
+      v.id,
+    );
+  }
+});

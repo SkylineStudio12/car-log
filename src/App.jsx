@@ -5,8 +5,11 @@ import { useRoute } from './router.js';
 import { registerServiceWorker } from './sw-register.js';
 import { DataProvider, useData } from './store.jsx';
 import { TabBar } from './components/TabBar.jsx';
-import { Home } from './screens/Home.jsx';
+import { DeskNav } from './components/DeskNav.jsx';
+import { useWide } from './useWide.js';
+import { Home, LogPage } from './screens/Home.jsx';
 import { Stats } from './screens/Stats.jsx';
+import { ForecastPage, KmPage } from './screens/CostPages.jsx';
 import { Reminders } from './screens/Reminders.jsx';
 import { Vehicles } from './screens/Vehicles.jsx';
 import { Settings } from './screens/Settings.jsx';
@@ -22,6 +25,9 @@ function Screen({ path }) {
     );
   if (!ready) return null;
   if (path.startsWith('/entry/')) return <EntryRoute />;
+  if (path === '/log') return <LogPage />;
+  if (path === '/stats/forecast') return <ForecastPage />;
+  if (path === '/stats/km') return <KmPage />;
   if (path.startsWith('/stats')) return <Stats />;
   if (path.startsWith('/reminder')) return <Reminders />;
   if (path.startsWith('/vehicle')) return <Vehicles />;
@@ -32,6 +38,7 @@ function Screen({ path }) {
 
 export function App() {
   const path = useRoute();
+  const wide = useWide();
   const [applyUpdate, setApplyUpdate] = useState(null);
 
   useEffect(() => {
@@ -48,9 +55,10 @@ export function App() {
 
   return (
     <DataProvider>
-      <div className={path.startsWith('/entry/') ? 'app app-no-tabbar' : 'app'}>
+      <div className={`app${wide ? ' app-wide' : ''}${path.startsWith('/entry/') ? ' app-no-tabbar' : ''}`}>
         {/* Shade behind the iOS status bar (app.css). */}
         <div className="status-scrim" aria-hidden="true" />
+        {wide && <DeskNav path={path} />}
         <Screen path={path} />
         {applyUpdate && (
           <button type="button" className="update-banner" onClick={applyUpdate}>
@@ -58,7 +66,7 @@ export function App() {
           </button>
         )}
         {/* Entry forms end in their own Save button: no tab bar there. */}
-        {!path.startsWith('/entry/') && <TabBar path={path} />}
+        {!wide && !path.startsWith('/entry/') && <TabBar path={path} />}
       </div>
     </DataProvider>
   );

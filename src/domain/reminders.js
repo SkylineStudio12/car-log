@@ -86,3 +86,22 @@ export function withLastDone(r, entries, now = new Date()) {
     lastDoneEntryId: latest.id,
   };
 }
+
+/**
+ * The measure to show: km or time, whichever is further used up. Returns
+ * { kind, used, interval, unit } plus the other measure's due text, if any.
+ */
+export function gauge(r) {
+  const d = r.due;
+  const km =
+    r.intervalKm && d.kmLeft != null ? { kind: 'km', used: r.intervalKm - d.kmLeft, interval: r.intervalKm } : null;
+  let time = null;
+  if (d.dueDate && r.lastDoneDate) {
+    const span = Math.round((d.dueDate.getTime() - Date.parse(r.lastDoneDate)) / DAY);
+    if (span > 0) time = { kind: 'time', used: span - d.daysLeft, interval: span, months: r.intervalMonths };
+  }
+  const frac = (g) => (g ? g.used / g.interval : -Infinity);
+  const main = frac(km) >= frac(time) ? km : time;
+  const other = main === km ? time : km;
+  return { main, other };
+}

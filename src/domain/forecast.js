@@ -50,7 +50,7 @@ export function kmPerMonth(entries, since, now) {
 
 /**
  * @returns {null | { insufficient: true, historyMonths } | {
- *   months: [{ key, low, high, parts: [{ label, low, high, kind }] }],
+ *   months: [{ key, low, high, parts: [{ label, low, high, kind, category?, date? }] }],
  *   low, high, basis }}
  * null for a sold vehicle (no future to forecast).
  */
@@ -131,7 +131,14 @@ export function forecastCosts({ vehicle, entries, reminders = [], now = new Date
     if (!out.has(k)) continue;
     projectedCats.add(e.category);
     const amount = entryRon(latest.get(`${e.type}:${e.category}`)) ?? r;
-    add(k, { label: CATEGORY_LABELS[e.category], kind: 'recurring', low: amount, high: amount * 1.1 });
+    add(k, {
+      label: CATEGORY_LABELS[e.category],
+      category: e.category,
+      date: next,
+      kind: 'recurring',
+      low: amount,
+      high: amount * 1.1,
+    });
   }
 
   // Reminders
@@ -154,7 +161,14 @@ export function forecastCosts({ vehicle, entries, reminders = [], now = new Date
       .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
     const amount = past ? entryRon(past) : null;
     if (amount == null) continue;
-    add(k, { label: rem.title, kind: 'reminder', low: amount * 0.9, high: amount * 1.1 });
+    add(k, {
+      label: rem.title,
+      category: rem.category,
+      date: when,
+      kind: 'reminder',
+      low: amount * 0.9,
+      high: amount * 1.1,
+    });
   }
 
   const list = [...out.values()];

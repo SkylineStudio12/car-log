@@ -6,6 +6,8 @@ import { Field, NumInput, TextInput, Select, DateInput } from '../components/Fie
 import { Dialog } from '../components/Dialog.jsx';
 import { PageHeader } from '../components/PageHeader.jsx';
 import { Icon } from '../components/Icons.jsx';
+import { DueCard, ReminderBar } from '../components/Due.jsx';
+import { SaveButton } from '../components/SaveButton.jsx';
 import { nextDue, sortByUrgency, withLastDone, REMINDER_DEFAULTS } from '../domain/reminders.js';
 import { currentOdometer } from '../domain/odometer.js';
 import { SERVICE_CATEGORIES, EXPENSE_CATEGORIES, CATEGORY_LABELS } from '../domain/enums.js';
@@ -60,59 +62,65 @@ export function dueText(due) {
 
 export const STATUS_LABELS = { overdue: 'Overdue', soon: 'Soon', ok: 'OK', unknown: '–' };
 
-/** List groups, in order; empty ones are left out. Each status has its own
- * pill except "unknown", whose group title already says it. */
-const GROUPS = [
-  { title: 'Due', statuses: ['overdue'] },
-  { title: 'Coming up', statuses: ['soon'] },
-  { title: 'In good shape', statuses: ['ok'] },
-  { title: 'Not tracked yet', statuses: ['unknown'] },
-];
-
 function ReminderList() {
   const [vehicle] = useActiveVehicle();
   const items = useDueReminders(vehicle);
+  const by = (...st) => items.filter((r) => st.includes(r.due.status));
+  const due = by('overdue', 'soon');
+  const good = by('ok');
+  const unknown = by('unknown');
 
   return (
-    <main className="screen">
+    <main className="screen screen-narrow">
       <PageHeader
         back="#/"
-        title="Reminders"
+        title={
+          <h1 className="page-head-title">
+            Coming <b>up</b>
+          </h1>
+        }
         subtitle={<VehiclePicker sub />}
         right={
           vehicle && (
-            <a className="circle page-head-btn" href="#/reminder/new" aria-label="Add reminder">
+            <a className="circle" href="#/reminder/new" aria-label="Add reminder">
               <Icon name="plus" />
             </a>
           )
         }
       />
-      {!vehicle && (
-        <section className="card set-card">
-          <p className="muted">No vehicles.</p>
-        </section>
-      )}
+      {!vehicle && <p className="empty">No vehicles.</p>}
       {vehicle && items.length === 0 && (
-        <section className="card set-card">
-          <CardTitle>No reminders</CardTitle>
-          <p className="muted small">Track an oil service, ITP or insurance.</p>
-          <a className="btn btn-small set-pill rem-add" href="#/reminder/new">
+        <section className="card intro-card">
+          <p>Track an oil service, ITP or insurance, by kilometers, by months or both.</p>
+          <a className="btn btn-primary btn-block" href="#/reminder/new">
             <Icon name="plus" />
             Add reminder
           </a>
         </section>
       )}
-      {GROUPS.map((g) => {
-        const group = items.filter((r) => g.statuses.includes(r.due.status));
-        if (!group.length) return null;
-        return (
-          <section key={g.title} className="card set-card">
-            <CardTitle>{g.title}</CardTitle>
-            <ReminderRows items={group} />
-          </section>
-        );
-      })}
+      {due.length > 0 && (
+        <div className="rem-group">
+          <DueCard r={due[0]} />
+          {due.slice(1).map((r) => (
+            <ReminderBar key={r.id} r={r} />
+          ))}
+        </div>
+      )}
+      <ReminderGroup title="In good shape" items={good} />
+      <ReminderGroup title="Not tracked yet" items={unknown} />
     </main>
+  );
+}
+
+function ReminderGroup({ title, items }) {
+  if (!items.length) return null;
+  return (
+    <section className="rem-group">
+      <h2 className="group-title">{title}</h2>
+      {items.map((r) => (
+        <ReminderBar key={r.id} r={r} />
+      ))}
+    </section>
   );
 }
 
@@ -127,27 +135,6 @@ function CardTitle({ children }) {
 function StatusPill({ status }) {
   if (status === 'unknown') return null;
   return <span className={`badge status-${status}`}>{STATUS_LABELS[status]}</span>;
-}
-
-function ReminderRows({ items }) {
-  return (
-    <ul className="rem-rows">
-      {items.map((r) => (
-        <li key={r.id}>
-          <a className="set-row rem-row" href={`#/reminder/${encodeURIComponent(r.id)}`}>
-            <span className="set-row-text">
-              <span className="rem-row-title">{r.title}</span>
-              <span className="set-row-sub">{dueText(r.due)}</span>
-            </span>
-            <StatusPill status={r.due.status} />
-            <span className="set-chevron">
-              <Icon name="chevronRight" />
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 const CATEGORY_OPTIONS = [
@@ -330,9 +317,7 @@ function ReminderForm({ id }) {
           </div>
         </section>
 
-        <button type="submit" className="btn btn-primary btn-block rem-submit">
-          {original ? 'Save' : 'Add reminder'}
-        </button>
+        <SaveButton>{original ? 'Save' : 'Add reminder'}</SaveButton>
         {original && (
           <button type="button" className="btn btn-block rem-delete" onClick={() => setConfirmDelete(true)}>
             <Icon name="trash" />
@@ -347,7 +332,7 @@ function ReminderForm({ id }) {
             <button type="button" className="btn" onClick={() => setConfirmDelete(false)}>
               Cancel
             </button>
-            <button type="button" className="btn btn-primary" onClick={remove}>
+            <button type="button" className="btn btn-delete" onClick={remove}>
               Delete
             </button>
           </div>

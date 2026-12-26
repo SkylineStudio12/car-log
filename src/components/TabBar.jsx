@@ -48,10 +48,10 @@ function useHideOnScroll(path) {
 
 // Geometry of the bar: three circles of BTN px, GAP px apart. The liquid
 // behind them (liquid-gooey) bridges circles that sit closer than its blur.
-const BTN = 56;
-const GAP = 2;
+const BTN = 62;
+const GAP = 4;
 const BLEED = 16; // room below the bar for the goo and its shadow when hidden
-const GOO_BLUR = 12;
+const GOO_BLUR = 13;
 const TUCK = 'smooth';
 const GOO_SHADOW = '0 10px 18px rgba(15, 17, 15, 0.3)';
 
@@ -73,15 +73,14 @@ export function TabBar({ path }) {
       className={cls.join(' ')}
       style={{ '--tab-btn': `${BTN}px`, '--tab-gap': `${GAP}px`, '--tab-bleed': `${BLEED}px` }}
     >
-      <Liquid
-        className="tabbar-liquid"
-        blur={GOO_BLUR}
-        contrast={40}
-        fill="var(--tabbar-goo)"
-        shadow={GOO_SHADOW}
-      >
+      <Liquid className="tabbar-liquid" blur={GOO_BLUR} contrast={40} fill="var(--tabbar-goo)" shadow={GOO_SHADOW}>
         <Liquid.Item className="tab-side" x={tuck} transition={TUCK}>
-          <a href="#/" tabIndex={menuOpen ? -1 : undefined} aria-current={!onStats && !onRefuel ? 'page' : undefined} aria-label="Home">
+          <a
+            href="#/"
+            tabIndex={menuOpen ? -1 : undefined}
+            aria-current={!onStats && !onRefuel ? 'page' : undefined}
+            aria-label="Home"
+          >
             <Icon name="home" />
             <span className="sr-only">Home</span>
           </a>
@@ -96,7 +95,12 @@ export function TabBar({ path }) {
           )}
         </Liquid.Item>
         <Liquid.Item className="tab-side" x={-tuck} transition={TUCK}>
-          <a href="#/stats" tabIndex={menuOpen ? -1 : undefined} aria-current={onStats ? 'page' : undefined} aria-label="Stats">
+          <a
+            href="#/stats"
+            tabIndex={menuOpen ? -1 : undefined}
+            aria-current={onStats ? 'page' : undefined}
+            aria-label="Stats"
+          >
             <Icon name="stats" />
             <span className="sr-only">Stats</span>
           </a>
